@@ -85,6 +85,13 @@ struct SandboxGatewayFrames {
         self.seq = seq
     }
 
+    /// Ack lampiran: lampiran tidak punya salinan di stream tiruan, jadi seq-nya dialokasikan di sini supaya pesan
+    /// berikutnya tidak memakai seq yang sama (bridge akan menganggapnya salinan lampiran dan melepas kartunya).
+    mutating func attachmentAck() -> Data {
+        seq += 1
+        return Data(#"{"success":true,"data":{"message_id":"attachment","seq":"\#(seq)"}}"#.utf8)
+    }
+
     mutating func ack() -> Data {
         Data(#"{"success":true,"data":{"message_id":"ack","seq":"\#(seq + 1)"}}"#.utf8)
     }

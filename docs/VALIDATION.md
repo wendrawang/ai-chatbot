@@ -1089,3 +1089,8 @@ ikut terhapus saat percakapan berganti dan saat bridge dilepas), `ChatAttachment
 `FileManagerChatAttachmentTests.adoptedCopyMovesIntoTheOwnerFolder`. UI test `ChatScrollUITests`,
 `LiveAgentUITests`, dan `StartingPointUITests` tetap lulus setelah tombol panah dipindah ke `LatestMessageButton`.
 Picker sistem tidak diotomasi di UI test, jadi alur pilih file diperiksa manual.
+
+Tindak lanjut review PR #84 (30 November 2026): "Coba lagi" diikat ke sesi agen asal
+(`TanyaAIBridgeAttachmentTests.failedCardIsNotRetriedAfterTheAgentSessionEnds`, gagal tanpa perbaikan), dan ack
+lampiran di Sandbox memakai seq sendiri (`TanyaAIUseCaseChatTests.attachmentAndTheNextQuestionGetDifferentSeqs`).
+Ack 2xx yang tidak terbaca tetap dianggap terkirim, sama seperti kirim teks.

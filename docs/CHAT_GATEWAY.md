@@ -208,7 +208,9 @@ File yang lolos langsung tampil sebagai kartu lampiran rata kanan (`FileCard` De
 pertanyaan teks, tanpa turn lock karena hanya selama `AGENT_ACTIVE`. Status: "Mengirim…" (spinner, kartu tidak bisa
 diketuk) selama `TanyaAIBridge.sendAttachment` meng-encode base64 di luar main thread dan menunggu
 `TanyaAIChatTransport.sendAttachment`; terkirim tepat saat ack datang (format file + "Lihat Detail"), tanpa menunggu
-salinan stream; gagal = garis merah dan "Coba lagi" yang mengirim ulang file dan `client_msg_id` yang sama. Upload
+salinan stream; gagal = garis merah dan "Coba lagi" yang mengirim ulang file dan `client_msg_id` yang sama, hanya
+selama sesi agen asalnya (`AgentSessionKey` saat dikirim) masih `AGENT_ACTIVE`. Setelah sesi berakhir atau berganti,
+kartu gagal tanpa aksi, supaya lampiran tidak terkirim ke bot atau ke sesi lain. Upload
 base64 tidak memberi progress, jadi tidak ada persen. "Lihat Detail" membuka salinan lokal di QuickLook
 (`quickLookPreview` di `ChatScreen`), jadi tidak perlu mengunduh dari server. Salinan dipindah ke
 `TanyaAIBridge.attachmentFolder` dan dihapus saat kartu keluar dari daftar (percakapan berganti) atau bridge dilepas
@@ -219,8 +221,10 @@ Bentuk pesan lampiran di stream/history belum ada di contract v1.5.3. Salinan st
 jadi kartu tetap tampil selama halaman hidup; setelah halaman dibuka ulang lampiran belum tampil dari history.
 TODO setelah contract ada: renderer pesan lampiran dari history (unduh dari URL saat "Lihat Detail", cache per id)
 dan pemetaan salinan lokal ke pesan stream supaya kiriman dari halaman ini tetap dibuka tanpa unduh.
-Sandbox: upload dummy menjawab ack setelah `SandboxOptions.attachmentUploadDelay` (2 detik); `--reject-attachment`
-menolak upload (400) untuk melihat kartu gagal.
+Sandbox: upload dummy menjawab ack setelah `SandboxOptions.attachmentUploadDelay` (2 detik) dengan seq sendiri
+(`attachmentAck`), supaya pesan berikutnya tidak memakai seq yang sama dan dianggap salinan lampiran;
+`--reject-attachment` menolak upload (400) untuk melihat kartu gagal. Ack 2xx yang body-nya tidak terbaca tetap
+dianggap terkirim, sama seperti kirim teks: server sudah menerimanya, jadi kirim ulang akan menggandakan file.
 
 Event `typing` dari agen menampilkan "Agen sedang mengetik..." miring di bawah pesan terakhir. Indikator hilang saat
 `typing:false`, pesan agen datang, state kembali ke bot, atau `ttl_s` habis tanpa kabar baru (dibaca per frame;

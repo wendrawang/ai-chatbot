@@ -58,6 +58,24 @@ struct TanyaAIBridgeAttachmentTests {
         #expect(bridge.retryAttachment(card.id) == nil, "kartu terkirim tidak dikirim ulang")
     }
 
+    /// Setelah sesi agen asal berakhir, kartu gagal tidak lagi menawarkan "Coba lagi" dan tidak dikirim ke bot.
+    @Test
+    func failedCardIsNotRetriedAfterTheAgentSessionEnds() async throws {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        let card = try #require(bridge.localQuestions.first)
+        #expect(localRow(in: bridge)?.isRetryable == true)
+
+        transport.attachmentResult = .success(WireFixture.ack())
+        transport.emit(WireFixture.stateFrame(seq: 3, state: "ASSISTANT_ACTIVE", previous: "AGENT_ACTIVE"))
+        await waitUntil { bridge.conversationState == .assistantActive }
+        #expect(localRow(in: bridge)?.isRetryable == false)
+        #expect(bridge.retryAttachment(card.id) == nil)
+        #expect(transport.attachmentClientMessageIDs == [card.id])
+    }
+
     /// Bentuk pesan lampiran di stream belum ada: salinan tanpa tampilan tidak menghapus kartu dari daftar.
     @Test
     func streamCopyWithoutAViewKeepsTheCard() async throws {
@@ -114,6 +132,14 @@ private extension TanyaAIBridgeAttachmentTests {
         Task { await bridge.run() }
         await waitUntil { bridge.connection == .live }
         return (transport, bridge)
+    }
+
+    /// Kiriman lokal pertama seperti yang dirender daftar (status "Coba lagi" ikut dihitung).
+    func localRow(in bridge: TanyaAIBridge) -> LocalQuestion? {
+        bridge.rows.lazy.compactMap { row -> LocalQuestion? in
+            guard case .local(let question) = row else { return nil }
+            return question
+        }.first
     }
 
     /// Salinan seperti hasil picker: satu folder unik per file di folder sementara.

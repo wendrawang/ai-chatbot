@@ -24,6 +24,8 @@ struct FileCardTests {
         #expect(sending.width == CustomSizes.FileCard.width.scaledToArtwork)
         #expect(ready == sending)
         #expect(failed == sending)
+        let expired = size(of: FileCard(name: "Slip.pdf", status: .failed(note: "Gagal", action: nil)) {})
+        #expect(expired == sending)
     }
 
     @Test

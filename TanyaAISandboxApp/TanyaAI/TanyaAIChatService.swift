@@ -97,7 +97,7 @@ final class TanyaAIChatService {
                     ))
                 return
             }
-            onSuccess(self.frames.ack())
+            onSuccess(self.frames.attachmentAck())
         }
     }
 

@@ -21,7 +21,13 @@ extension TanyaAIBridge {
         }
         let file = ChatAttachmentFile(url: FileManager.default.adoptChatAttachment(picked.url, into: attachmentFolder))
         let clientMessageID = UUID().uuidString
-        localQuestions.append(LocalQuestion(id: clientMessageID, attachment: file, afterSeq: messages.latestSeq))
+        let question = LocalQuestion(
+            id: clientMessageID,
+            attachment: file,
+            afterSeq: messages.latestSeq,
+            agentSession: agentSessionKey
+        )
+        localQuestions.append(question)
         latestSentQuestionID = clientMessageID
         return Task {
             await deliverAttachment(file, clientMessageID: clientMessageID, conversationID: conversationID)
@@ -29,17 +35,26 @@ extension TanyaAIBridge {
     }
 
     /// "Coba lagi" pada kartu gagal: file dan `client_msg_id` yang sama, jadi posisi kartu tetap dan gateway bisa
-    /// mengenali kiriman ganda. Nil = bukan kartu gagal atau belum tersambung.
+    /// mengenali kiriman ganda. Nil = bukan kartu gagal, belum tersambung, atau sesi agen asalnya sudah berakhir atau
+    /// berganti (lampiran tidak boleh terkirim ke bot atau ke sesi lain).
     @discardableResult
     func retryAttachment(_ clientMessageID: String) -> Task<Void, Never>? {
         guard isReady, let conversationID,
             let question = localQuestions.first(where: { $0.id == clientMessageID }), question.isFailed,
-            let file = question.attachment
+            isRetryAllowed(for: question), let file = question.attachment
         else { return nil }
         updateQuestion(clientMessageID) { $0.isFailed = false }
         return Task {
             await deliverAttachment(file, clientMessageID: clientMessageID, conversationID: conversationID)
         }
+    }
+
+    /// Salinan kiriman untuk daftar: "Coba lagi" hanya pada lampiran gagal yang sesi agen asalnya masih melayani.
+    /// Dihitung saat baris disusun, jadi kartu langsung berubah saat sesi berakhir tanpa state tambahan.
+    func withRetryState(_ question: LocalQuestion) -> LocalQuestion {
+        var question = question
+        question.isRetryable = question.isFailed && isRetryAllowed(for: question)
+        return question
     }
 
     /// Salinan lampiran yang tidak tampil lagi (mis. percakapan berganti) dibuang dari folder sementara.
@@ -56,6 +71,11 @@ extension TanyaAIBridge {
 // MARK: - Delivery
 
 private extension TanyaAIBridge {
+    /// Sesi agen berakhir lalu antrean baru dimulai = sesi lain (`queueStartSeq` baru), jadi tidak kembali berlaku.
+    func isRetryAllowed(for question: LocalQuestion) -> Bool {
+        conversationState == .agentActive && question.agentSession == agentSessionKey
+    }
+
     func deliverAttachment(_ file: ChatAttachmentFile, clientMessageID: String, conversationID: String) async {
         do {
             let attachment = try await file.encodedForUpload()

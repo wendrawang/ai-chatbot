@@ -9,7 +9,8 @@ import DesignKit
 import SwiftUI
 
 /// Lampiran yang dikirim nasabah: kartu file rata kanan. Selama dikirim kartu tidak bisa diketuk; setelah ack
-/// diketuk = buka salinan lokalnya; gagal diketuk = kirim ulang dengan `client_msg_id` yang sama.
+/// diketuk = buka salinan lokalnya; gagal diketuk = kirim ulang dengan `client_msg_id` yang sama, selama sesi agen
+/// asalnya masih melayani (setelah itu kartu gagal tanpa aksi).
 @MainActor
 struct AttachmentMessageRow: View {
     @Environment(\.locale) private var locale
@@ -32,7 +33,7 @@ private extension AttachmentMessageRow {
         if question.isFailed {
             return .failed(
                 note: String(ChatCopy.attachmentFailed, locale: locale),
-                action: String(ChatCopy.attachmentRetry, locale: locale)
+                action: question.isRetryable ? String(ChatCopy.attachmentRetry, locale: locale) : nil
             )
         }
         guard question.isSent else { return .sending(note: String(ChatCopy.attachmentSending, locale: locale)) }
@@ -44,8 +45,12 @@ private extension AttachmentMessageRow {
         return question.isSent ? ChatElementIdentifier.attachment : ChatElementIdentifier.sendingAttachment
     }
 
+    /// Gagal tanpa kesempatan kirim ulang tidak melakukan apa pun (mis. diaktifkan VoiceOver).
     func tap() {
-        if question.isFailed { return onRetry(question.id) }
+        if question.isFailed {
+            guard question.isRetryable else { return }
+            return onRetry(question.id)
+        }
         onOpen(file.url)
     }
 }

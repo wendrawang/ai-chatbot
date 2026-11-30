@@ -8,9 +8,9 @@
 import SwiftUI
 
 /// Kartu satu file di antara pesan: kotak ikon, nama file satu baris (dipotong di tengah supaya ekstensi tetap
-/// terlihat), lalu baris status dari `FileCardStatus`. Seluruh kartu adalah tombol yang tidak menerima sentuhan selama
-/// diproses; arti ketukan milik pemakai (mis. buka detail atau kirim ulang). Lebar tetap; rata kiri-kanan milik
-/// pemakai.
+/// terlihat), lalu baris status dari `FileCardStatus`. Seluruh kartu adalah tombol yang hanya menerima sentuhan bila
+/// statusnya punya aksi; arti ketukan milik pemakai (mis. buka detail atau kirim ulang). Lebar tetap; rata kiri-kanan
+/// milik pemakai.
 /// TODO: Cocokkan ukuran, warna kotak ikon, dan peran teks dengan Figma; sementara mengikuti mockup tim iOS.
 @MainActor
 public struct FileCard: View {
@@ -37,8 +37,8 @@ public struct FileCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // Bukan `.disabled`: gaya plain memudarkan kartu nonaktif, padahal status kirim harus tetap terbaca.
-        .allowsHitTesting(!status.isSending)
+        // Bukan `.disabled`: gaya plain memudarkan kartu nonaktif, padahal status harus tetap terbaca.
+        .allowsHitTesting(status.action != nil)
         .accessibilityElement(children: .combine)
     }
 

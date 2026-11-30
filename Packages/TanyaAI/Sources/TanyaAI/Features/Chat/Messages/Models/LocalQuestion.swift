@@ -10,7 +10,7 @@ import Foundation
 /// Kiriman nasabah yang langsung tampil saat dikirim, sebelum salinannya datang dari stream: pertanyaan teks atau
 /// lampiran. Salinan stream (dicocokkan lewat `client_msg_id` atau seq ack) menggantikannya. Teks yang gagal tetap
 /// tampil abu-abu tanpa retry selama halaman hidup, karena gateway tidak pernah menyimpannya; lampiran yang gagal
-/// bisa dikirim ulang dengan id yang sama.
+/// bisa dikirim ulang dengan id yang sama selama sesi agen asalnya masih melayani.
 struct LocalQuestion: Identifiable, Equatable {
     /// `client_msg_id` yang dikirim ke gateway.
     let id: String
@@ -24,6 +24,10 @@ struct LocalQuestion: Identifiable, Equatable {
     var isFailed: Bool
     /// True setelah ack kirim diterima. Kartu lampiran tampil terkirim sejak ack, tanpa menunggu salinan stream.
     var isSent = false
+    /// Sesi agen tempat lampiran dikirim; nil untuk pertanyaan teks. Kirim ulang hanya selama sesi ini masih melayani.
+    let agentSession: AgentSessionKey?
+    /// "Coba lagi" tersedia pada lampiran gagal; diisi bridge saat menyusun baris (lihat `withRetryState`).
+    var isRetryable = false
 
     init(id: String, text: String, afterSeq: Int?, sentAt: Date = Date(), isFailed: Bool = false) {
         self.id = id
@@ -31,14 +35,16 @@ struct LocalQuestion: Identifiable, Equatable {
         self.afterSeq = afterSeq
         self.sentAt = sentAt
         self.isFailed = isFailed
+        agentSession = nil
     }
 
-    init(id: String, attachment: ChatAttachmentFile, afterSeq: Int?) {
+    init(id: String, attachment: ChatAttachmentFile, afterSeq: Int?, agentSession: AgentSessionKey) {
         self.id = id
         content = .attachment(attachment)
         self.afterSeq = afterSeq
         sentAt = Date()
         isFailed = false
+        self.agentSession = agentSession
     }
 
     /// Nil untuk lampiran.

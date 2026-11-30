@@ -15,7 +15,7 @@ extension TanyaAIBridge {
     var turnPhase: ChatTurnPhase { turn.phase }
 
     /// Daftar tampil: pesan gateway dengan pertanyaan lokal di posisi saat dikirim.
-    var rows: [ChatRow] { messages.rows(with: localQuestions) }
+    var rows: [ChatRow] { messages.rows(with: localQuestions.map(withRetryState)) }
 
     /// Replay stream dimulai setelah pesan atau event terakhir yang sudah diterima.
     var lastEventID: String? {

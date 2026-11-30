@@ -12,8 +12,9 @@ public enum FileCardStatus: Equatable {
     case sending(note: String)
     /// Siap: keterangan (mis. format file) lalu aksi kartu (mis. lihat detail).
     case ready(note: String, action: String)
-    /// Gagal: keterangan merah lalu aksi kartu (mis. coba lagi), dengan garis tepi merah.
-    case failed(note: String, action: String)
+    /// Gagal: keterangan merah lalu aksi kartu (mis. coba lagi), dengan garis tepi merah. Aksi nil = tidak ada yang
+    /// bisa dilakukan lagi (mis. kesempatan kirim ulang sudah lewat), jadi kartu tidak bisa diketuk.
+    case failed(note: String, action: String?)
 
     var note: String {
         switch self {
@@ -22,12 +23,14 @@ public enum FileCardStatus: Equatable {
         }
     }
 
-    /// Nil selama diproses: tidak ada aksi yang bisa dilakukan.
+    /// Nil selama diproses atau saat gagal tanpa aksi: kartu tidak bisa diketuk.
     var action: String? {
         switch self {
         case .sending:
             return nil
-        case .ready(_, let action), .failed(_, let action):
+        case .ready(_, let action):
+            return action
+        case .failed(_, let action):
             return action
         }
     }
