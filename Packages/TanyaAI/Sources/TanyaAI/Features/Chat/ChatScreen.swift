@@ -66,7 +66,7 @@ public struct ChatScreen<Content: View>: View {
             ChatSheetModifier(
                 sheet: $sheet,
                 bridge: bridge,
-                attachmentSession: isAgentSession ? bridge.agentSessionKey : nil,
+                attachmentSession: attachmentSession,
                 leaveSession: isBannerVisible ? bridge.agentSessionKey : nil,
                 onPick: attach,
                 onReject: { snackbar = SnackbarMessage(rejection: $0, locale: locale) },
@@ -154,8 +154,8 @@ public struct ChatScreen<Content: View>: View {
 private extension ChatScreen {
     var isBannerVisible: Bool { bridge.isAgentSessionBannerVisible }
 
-    /// Lampiran hanya selama `AGENT_ACTIVE`; bar sesi agen sudah tampil sejak sapaan otomatis selama antre.
-    var isAgentSession: Bool { bridge.conversationState == .agentActive }
+    /// Sesi tempat lampiran boleh dipilih (lihat `TanyaAIBridge.attachmentSession(isEnabled:)`).
+    var attachmentSession: AgentSessionKey? { bridge.attachmentSession(isEnabled: isEnabled) }
 
     var rowActions: ChatRowActions {
         ChatRowActions(
@@ -232,9 +232,9 @@ private extension ChatScreen {
         Task { [bridge] in await bridge.leaveAgent(from: session) }
     }
 
-    /// Lampiran (PDF/gambar) hanya saat dilayani agen; nil = tombol tidak tampil. Ketuk = bottom sheet Galeri / File.
+    /// Lampiran (PDF/gambar) hanya bila `attachmentSession` ada; nil = tombol tidak tampil. Ketuk = sheet Galeri/File.
     var attachAction: (() -> Void)? {
-        guard isAgentSession else { return nil }
+        guard attachmentSession != nil else { return nil }
         return { sheet = .attachment(bridge.agentSessionKey) }
     }
 

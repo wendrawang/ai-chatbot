@@ -149,6 +149,20 @@ struct TanyaAIBridgeAttachmentTests {
         #expect(listedCard(in: bridge, isEnabled: false)?.isRetryable == false)
     }
 
+    /// Tombol + dan picker hanya selama dilayani agen, bridge siap, dan host mengaktifkan halaman.
+    @Test
+    func attachmentSessionNeedsAnEnabledReadyAgentSession() async throws {
+        let (_, bridge) = await connectedBridge()
+        #expect(bridge.attachmentSession(isEnabled: true) == bridge.agentSessionKey)
+        #expect(bridge.attachmentSession(isEnabled: false) == nil, "host menonaktifkan halaman")
+
+        bridge.conversationState = .assistantActive
+        #expect(bridge.attachmentSession(isEnabled: true) == nil, "kembali ke bot")
+        bridge.conversationState = .agentActive
+        bridge.failConnection(URLError(.badServerResponse))
+        #expect(bridge.attachmentSession(isEnabled: true) == nil, "koneksi ditutup")
+    }
+
     /// Bentuk pesan lampiran di stream belum ada: salinan tanpa tampilan tidak menghapus kartu dari daftar.
     @Test
     func streamCopyWithoutAViewKeepsTheCard() async throws {

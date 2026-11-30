@@ -1094,3 +1094,13 @@ Tindak lanjut review PR #84 (30 November 2026): "Coba lagi" diikat ke sesi agen 
 (`TanyaAIBridgeAttachmentTests.failedCardIsNotRetriedAfterTheAgentSessionEnds`, gagal tanpa perbaikan), dan ack
 lampiran di Sandbox memakai seq sendiri (`TanyaAIUseCaseChatTests.attachmentAndTheNextQuestionGetDifferentSeqs`).
 Ack 2xx yang tidak terbaca tetap dianggap terkirim, sama seperti kirim teks.
+
+Review lanjutan: syarat kirim lampiran dicek ulang tepat sebelum upload (setelah encode), untuk kiriman pertama dan
+coba lagi. Syaratnya: bridge siap (bukan koneksi ditutup atau sesi login habis), sesi agen asal masih melayani, dan
+untuk "Coba lagi" serta tombol + juga host mengaktifkan halaman (`isEnabled`). Host nonaktif = tombol + tidak tampil,
+picker yang terbuka ditutup, dan hasilnya yang terlambat dibuang; "Lihat Detail" tetap bisa dibuka. Tes yang gagal
+tanpa perbaikan: `retryIsNotUploadedWhenTheSessionEndsBeforeTheRequest`,
+`firstSendIsNotUploadedWhenTheSessionEndsBeforeTheRequest`, `uploadDoesNotStartAfterTheSessionExpires`,
+`retryDoesNotStartAfterTheConnectionCloses`, dan `failedCardHasNoRetryWhileTheHostDisablesThePage`; ditambah
+`attachmentSessionNeedsAnEnabledReadyAgentSession`. Sandbox belum punya opsi host nonaktif, jadi tombol + saat host
+nonaktif tidak diperiksa di simulator.

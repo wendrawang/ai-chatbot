@@ -8,6 +8,15 @@
 import Foundation
 
 extension TanyaAIBridge {
+    /// Sesi agen tempat lampiran boleh dipilih: dilayani agen (`AGENT_ACTIVE`; bar sesi agen sudah tampil sejak
+    /// sapaan otomatis selama antre), bridge masih bisa mengirim, dan host mengaktifkan halaman (`isEnabled`). Nil =
+    /// tombol + tidak tampil; picker yang sedang terbuka ditutup dan hasilnya yang datang terlambat dibuang
+    /// (`ChatSheetModifier`).
+    func attachmentSession(isEnabled: Bool) -> AgentSessionKey? {
+        guard isEnabled, isReady, conversationState == .agentActive else { return nil }
+        return agentSessionKey
+    }
+
     /// Lampiran pilihan nasabah selama dilayani agen. Kartu langsung tampil sebagai "sedang dikirim", lalu terkirim
     /// setelah ack tanpa menunggu salinan stream; gagal = kartu gagal yang bisa dikirim ulang. Tidak memakai turn
     /// lock karena selama dilayani agen tidak ada `turn_end`.
