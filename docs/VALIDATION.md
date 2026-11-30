@@ -1104,3 +1104,9 @@ tanpa perbaikan: `retryIsNotUploadedWhenTheSessionEndsBeforeTheRequest`,
 `retryDoesNotStartAfterTheConnectionCloses`, dan `failedCardHasNoRetryWhileTheHostDisablesThePage`; ditambah
 `attachmentSessionNeedsAnEnabledReadyAgentSession`. Sandbox belum punya opsi host nonaktif, jadi tombol + saat host
 nonaktif tidak diperiksa di simulator.
+
+Hasil picker lama setelah akses lampiran dibuka lagi: callback picker kini membawa izin
+(`AttachmentPickerGrant`: sesi agen dan identitas akses) yang dicek `AttachmentPickerGate`. Setiap akses lampiran
+dicabut, identitas akses diganti, jadi file yang masih disalin dari picker lama ditolak walau picker baru dibuka di
+sesi agen yang sama. Tes: `AttachmentPickerGateTests` (izin picker yang terbuka diterima, picker lama ditolak setelah
+akses kembali di sesi yang sama, pergantian sesi mencabut izin). Alur picker sistem tetap tidak diotomasi.
