@@ -76,6 +76,38 @@ struct TanyaAIBridgeAttachmentTests {
         #expect(transport.attachmentClientMessageIDs == [card.id])
     }
 
+    /// Sesi berakhir setelah "Coba lagi" diketuk tetapi sebelum upload dimulai (selama encode): request tidak dikirim
+    /// dan kartu kembali gagal tanpa "Coba lagi".
+    @Test
+    func retryIsNotUploadedWhenTheSessionEndsBeforeTheRequest() async throws {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        let card = try #require(bridge.localQuestions.first)
+
+        transport.attachmentResult = .success(WireFixture.ack())
+        let retry = try #require(bridge.retryAttachment(card.id))
+        bridge.conversationState = .assistantActive
+        await retry.value
+        #expect(transport.attachmentClientMessageIDs == [card.id])
+        #expect(bridge.localQuestions.first?.isFailed == true)
+        #expect(localRow(in: bridge)?.isRetryable == false)
+    }
+
+    /// Kiriman pertama juga dicek ulang: sesi berakhir selama encode = lampiran tidak sampai ke bot.
+    @Test
+    func firstSendIsNotUploadedWhenTheSessionEndsBeforeTheRequest() async throws {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        let delivery = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf")))
+        bridge.conversationState = .assistantActive
+        await delivery.value
+        #expect(transport.attachmentClientMessageIDs.isEmpty)
+        #expect(bridge.localQuestions.first?.isFailed == true)
+        #expect(localRow(in: bridge)?.isRetryable == false)
+    }
+
     /// Bentuk pesan lampiran di stream belum ada: salinan tanpa tampilan tidak menghapus kartu dari daftar.
     @Test
     func streamCopyWithoutAViewKeepsTheCard() async throws {
