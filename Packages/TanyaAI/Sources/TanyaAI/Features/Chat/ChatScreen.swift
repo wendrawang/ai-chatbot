@@ -164,7 +164,11 @@ private extension ChatScreen {
             onSelectFollowUp: selectFollowUp,
             onLeaveAgentQueue: leaveAgent,
             onOpenAttachment: { previewedFile = $0 },
-            onRetryAttachment: { bridge.retryAttachment($0) }
+            onRetryAttachment: { clientMessageID in
+                // Host menonaktifkan halaman = tidak ada kiriman ulang walau aksi kartu terpanggil.
+                guard isEnabled else { return }
+                bridge.retryAttachment(clientMessageID)
+            }
         )
     }
 

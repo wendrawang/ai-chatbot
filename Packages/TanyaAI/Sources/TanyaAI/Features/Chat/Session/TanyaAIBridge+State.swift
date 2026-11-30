@@ -15,7 +15,7 @@ extension TanyaAIBridge {
     var turnPhase: ChatTurnPhase { turn.phase }
 
     /// Daftar tampil: pesan gateway dengan pertanyaan lokal di posisi saat dikirim.
-    var rows: [ChatRow] { messages.rows(with: localQuestions.map(withRetryState)) }
+    var rows: [ChatRow] { rows(isRetryEnabled: true) }
 
     /// Replay stream dimulai setelah pesan atau event terakhir yang sudah diterima.
     var lastEventID: String? {
@@ -42,5 +42,10 @@ extension TanyaAIBridge {
     /// Bisa mengirim setelah init berhasil, juga selama menyambung ulang; tidak setelah ditutup atau sesi habis.
     var isReady: Bool {
         conversationID != nil && connection != .closed && connection != .expired
+    }
+
+    /// `isRetryEnabled` false (host menonaktifkan halaman) = kartu gagal tanpa "Coba lagi"; "Lihat Detail" tetap.
+    func rows(isRetryEnabled: Bool) -> [ChatRow] {
+        messages.rows(with: localQuestions.map { withRetryState($0, isEnabled: isRetryEnabled) })
     }
 }

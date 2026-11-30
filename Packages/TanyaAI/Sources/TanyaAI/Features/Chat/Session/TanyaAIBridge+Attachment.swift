@@ -35,13 +35,14 @@ extension TanyaAIBridge {
     }
 
     /// "Coba lagi" pada kartu gagal: file dan `client_msg_id` yang sama, jadi posisi kartu tetap dan gateway bisa
-    /// mengenali kiriman ganda. Nil = bukan kartu gagal, belum tersambung, atau sesi agen asalnya sudah berakhir atau
-    /// berganti (lampiran tidak boleh terkirim ke bot atau ke sesi lain).
+    /// mengenali kiriman ganda. Nil = bukan kartu gagal, belum tersambung, koneksi sudah ditutup atau sesi login
+    /// habis, atau sesi agen asalnya sudah berakhir atau berganti (lampiran tidak boleh terkirim ke bot atau ke sesi
+    /// lain).
     @discardableResult
     func retryAttachment(_ clientMessageID: String) -> Task<Void, Never>? {
-        guard isReady, let conversationID,
+        guard let conversationID,
             let question = localQuestions.first(where: { $0.id == clientMessageID }), question.isFailed,
-            isAgentSessionCurrent(for: question), let file = question.attachment
+            isDeliverable(question), let file = question.attachment
         else { return nil }
         updateQuestion(clientMessageID) { $0.isFailed = false }
         return Task {
@@ -49,11 +50,12 @@ extension TanyaAIBridge {
         }
     }
 
-    /// Salinan kiriman untuk daftar: "Coba lagi" hanya pada lampiran gagal yang sesi agen asalnya masih melayani.
-    /// Dihitung saat baris disusun, jadi kartu langsung berubah saat sesi berakhir tanpa state tambahan.
-    func withRetryState(_ question: LocalQuestion) -> LocalQuestion {
+    /// Salinan kiriman untuk daftar: "Coba lagi" hanya pada lampiran gagal yang masih bisa dikirim (lihat
+    /// `isDeliverable`) dan selama host mengaktifkan halaman (`isEnabled`). Dihitung saat baris disusun, jadi kartu
+    /// langsung berubah saat sesi agen berakhir atau koneksi ditutup tanpa state tambahan.
+    func withRetryState(_ question: LocalQuestion, isEnabled: Bool) -> LocalQuestion {
         var question = question
-        question.isRetryable = question.isFailed && isAgentSessionCurrent(for: question)
+        question.isRetryable = isEnabled && question.isFailed && isDeliverable(question)
         return question
     }
 
@@ -71,21 +73,23 @@ extension TanyaAIBridge {
 // MARK: - Delivery
 
 private extension TanyaAIBridge {
-    /// Sesi agen berakhir lalu antrean baru dimulai = sesi lain (`queueStartSeq` baru), jadi tidak kembali berlaku.
-    /// Dipakai untuk "Coba lagi" dan pengecekan ulang tepat sebelum upload.
-    func isAgentSessionCurrent(for question: LocalQuestion) -> Bool {
-        conversationState == .agentActive && question.agentSession == agentSessionKey
+    /// Bridge masih bisa mengirim (bukan koneksi ditutup permanen atau sesi login habis; state terakhir tetap
+    /// `AGENT_ACTIVE` setelah keduanya) dan sesi agen asalnya masih melayani. Sesi agen berakhir lalu antrean baru
+    /// dimulai = sesi lain (`queueStartSeq` baru), jadi tidak kembali berlaku. Dipakai untuk "Coba lagi" dan
+    /// pengecekan ulang tepat sebelum upload.
+    func isDeliverable(_ question: LocalQuestion) -> Bool {
+        isReady && conversationState == .agentActive && question.agentSession == agentSessionKey
     }
 
     /// Kartu yang sudah dilepas (percakapan berganti) juga tidak dikirim.
     func isDeliveryAllowed(_ clientMessageID: String) -> Bool {
         guard let question = localQuestions.first(where: { $0.id == clientMessageID }) else { return false }
-        return isAgentSessionCurrent(for: question)
+        return isDeliverable(question)
     }
 
-    /// Sesi dicek ulang setelah encode, tepat sebelum request: sesi agen bisa berakhir atau berganti selama file
-    /// dibaca, dan lampiran tidak boleh sampai ke bot atau ke sesi lain. Tidak ada request = kartu gagal tanpa
-    /// "Coba lagi" dan tanpa snackbar gagal kirim.
+    /// Dicek ulang setelah encode, tepat sebelum request: sesi agen bisa berakhir atau berganti, atau koneksi
+    /// ditutup, selama file dibaca, dan lampiran tidak boleh sampai ke bot atau ke sesi lain. Tidak ada request =
+    /// kartu gagal tanpa "Coba lagi" dan tanpa snackbar gagal kirim.
     func deliverAttachment(_ file: ChatAttachmentFile, clientMessageID: String, conversationID: String) async {
         do {
             let attachment = try await file.encodedForUpload()

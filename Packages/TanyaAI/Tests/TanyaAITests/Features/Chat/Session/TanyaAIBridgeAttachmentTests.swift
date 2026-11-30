@@ -108,6 +108,47 @@ struct TanyaAIBridgeAttachmentTests {
         #expect(localRow(in: bridge)?.isRetryable == false)
     }
 
+    /// Sesi login habis atau koneksi ditutup permanen setelah kirim atau "Coba lagi" tetapi sebelum upload: state
+    /// terakhir masih `AGENT_ACTIVE`, tetapi request tidak dikirim dan kartu gagal tanpa "Coba lagi".
+    @Test
+    func uploadDoesNotStartAfterTheSessionExpires() async throws {
+        let (transport, bridge) = await connectedBridge()
+        let delivery = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf")))
+        bridge.expireSession()
+        await delivery.value
+        #expect(bridge.conversationState == .agentActive)
+        #expect(transport.attachmentClientMessageIDs.isEmpty)
+        #expect(localRow(in: bridge)?.isFailed == true)
+        #expect(localRow(in: bridge)?.isRetryable == false)
+    }
+
+    @Test
+    func retryDoesNotStartAfterTheConnectionCloses() async throws {
+        let (transport, bridge) = await connectedBridge()
+        transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        let card = try #require(bridge.localQuestions.first)
+
+        transport.attachmentResult = .success(WireFixture.ack())
+        let retry = try #require(bridge.retryAttachment(card.id))
+        bridge.failConnection(URLError(.badServerResponse))
+        await retry.value
+        #expect(transport.attachmentClientMessageIDs == [card.id])
+        #expect(localRow(in: bridge)?.isRetryable == false)
+        #expect(bridge.retryAttachment(card.id) == nil)
+    }
+
+    /// Host menonaktifkan halaman (`isEnabled: false`): kartu gagal tanpa "Coba lagi".
+    @Test
+    func failedCardHasNoRetryWhileTheHostDisablesThePage() async throws {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        #expect(listedCard(in: bridge, isEnabled: true)?.isRetryable == true)
+        #expect(listedCard(in: bridge, isEnabled: false)?.isRetryable == false)
+    }
+
     /// Bentuk pesan lampiran di stream belum ada: salinan tanpa tampilan tidak menghapus kartu dari daftar.
     @Test
     func streamCopyWithoutAViewKeepsTheCard() async throws {
@@ -170,6 +211,15 @@ private extension TanyaAIBridgeAttachmentTests {
     func localRow(in bridge: TanyaAIBridge) -> LocalQuestion? {
         bridge.rows.lazy.compactMap { row -> LocalQuestion? in
             guard case .local(let question) = row else { return nil }
+            return question
+        }.first
+    }
+
+    /// Kiriman lokal pertama seperti yang dikirim ke tabel untuk `isEnabled` host.
+    func listedCard(in bridge: TanyaAIBridge, isEnabled: Bool) -> LocalQuestion? {
+        let items = bridge.listItems(isEnabled: isEnabled, isWelcomeAvailable: false, isContentInjected: false)
+        return items.lazy.compactMap { item -> LocalQuestion? in
+            guard case .message(.local(let question), _) = item else { return nil }
             return question
         }.first
     }
