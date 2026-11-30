@@ -21,11 +21,11 @@ struct ChatSheetModifier: ViewModifier {
     @ObservedObject private var bridge: TanyaAIBridge
     /// Picker sistem yang sedang terbuka; nil = tertutup.
     @State private var source: ChatAttachmentSource?
-    /// Sesi agen pemilik picker yang masih berlaku; nil = tidak ada. Callback picker membawa sesinya sendiri dan
-    /// membandingkannya dengan nilai ini. Disimpan sebagai state karena callback picker sistem memegang salinan
-    /// modifier dari saat picker dibuka; state selalu dibaca dari nilai terbaru, jadi hasil picker lama (mis. foto
-    /// yang masih dimuat) tidak lolos setelah picker sesi lain dibuka.
-    @State private var pickerSession: AgentSessionKey?
+    /// Izin picker yang masih berlaku. Callback picker membawa izinnya sendiri dan dicek ke penjaga ini. Disimpan
+    /// sebagai state karena callback picker sistem memegang salinan modifier dari saat picker dibuka; state selalu
+    /// dibaca dari nilai terbaru, jadi hasil picker lama (mis. foto yang masih dimuat) tidak lolos setelah picker sesi
+    /// lain dibuka, atau setelah akses lampiran dicabut lalu dibuka lagi di sesi yang sama.
+    @State private var pickerGate = AttachmentPickerGate()
     /// Sesi agen yang sedang melayani, tempat lampiran boleh dipilih; nil = lampiran tidak tersedia.
     private let attachmentSession: AgentSessionKey?
     /// Antrean atau sesi agen yang barnya tampil; nil = bar tidak tampil.
@@ -107,21 +107,21 @@ struct ChatSheetModifier: ViewModifier {
         return sheet.afterReferenceLetterCompletion(in: bridge.messages) == nil
     }
 
-    /// Sesi picker ditangkap saat callback dibuat, bukan dibaca saat hasilnya tiba.
+    /// Izin picker ditangkap saat callback dibuat, bukan dibaca saat hasilnya tiba.
     @ViewBuilder
     private func picker(_ source: ChatAttachmentSource) -> some View {
-        let session = pickerSession
+        let grant = pickerGate.grant
         switch source {
         case .gallery:
             PhotoAttachmentPicker(
-                onPick: { deliver($0, from: session) },
-                onReject: { reject($0, from: session) },
+                onPick: { deliver($0, from: grant) },
+                onReject: { reject($0, from: grant) },
                 onDismiss: closePicker
             )
         case .file:
             DocumentAttachmentPicker(
-                onPick: { deliver($0, from: session) },
-                onReject: { reject($0, from: session) },
+                onPick: { deliver($0, from: grant) },
+                onReject: { reject($0, from: grant) },
                 onDismiss: closePicker
             )
         }
@@ -134,14 +134,14 @@ private extension ChatSheetModifier {
     /// Sheet ditutup lalu picker sistem dibuka untuk sumber yang diketuk, terikat ke sesi sheet-nya.
     func choose(_ source: ChatAttachmentSource, for session: AgentSessionKey) {
         sheet = nil
-        pickerSession = session
+        pickerGate.open(for: session)
         self.source = source
     }
 
-    /// File dari picker yang sesinya sudah berganti atau berakhir (termasuk saat picker sesi lain sudah dibuka)
-    /// dibuang, tidak diteruskan.
-    func deliver(_ file: URL, from session: AgentSessionKey?) {
-        guard let session, session == pickerSession else {
+    /// File dari picker yang izinnya sudah tidak berlaku (sesi berganti atau berakhir, akses lampiran sempat dicabut,
+    /// termasuk saat picker sesi lain sudah dibuka) dibuang, tidak diteruskan.
+    func deliver(_ file: URL, from grant: AttachmentPickerGrant?) {
+        guard pickerGate.accepts(grant) else {
             return FileManager.default.discardChatAttachment(at: file)
         }
         onPick(file)
@@ -159,8 +159,8 @@ private extension ChatSheetModifier {
 
     /// Penolakan diteruskan ke snackbar halaman chat; sheet sumber tidak dibuka lagi (keputusan user). Diabaikan bila
     /// sesi agen sudah berganti atau berakhir selama picker tampil, sama seperti file yang lolos.
-    func reject(_ rejection: ChatAttachmentRejection, from session: AgentSessionKey?) {
-        guard let session, session == pickerSession else { return }
+    func reject(_ rejection: ChatAttachmentRejection, from grant: AttachmentPickerGrant?) {
+        guard pickerGate.accepts(grant) else { return }
         onReject(rejection)
     }
 
@@ -172,11 +172,11 @@ private extension ChatSheetModifier {
         source = nil
     }
 
-    /// Sesi agen berakhir atau berganti: picker sistem dan sheet milik sesi lama ikut ditutup, supaya lampiran tidak
-    /// terpilih di mode bot atau di sesi lain dan Yes tidak mengakhiri sesi lain.
+    /// Akses lampiran dicabut (sesi agen berakhir atau berganti, koneksi ditutup, atau host menonaktifkan halaman):
+    /// picker sistem dan sheet milik akses lama ikut ditutup, supaya lampiran tidak terpilih di mode bot, di sesi lain,
+    /// atau lewat picker lama setelah akses dibuka lagi, dan Yes tidak mengakhiri sesi lain.
     func closeStale(attachmentSession: AgentSessionKey?, leaveSession: AgentSessionKey?) {
-        if let pickerSession, pickerSession != attachmentSession {
-            self.pickerSession = nil
+        if pickerGate.revoke(unlessFor: attachmentSession) {
             source = nil
         }
         guard let sheet, !sheet.isCurrent(attachmentSession: attachmentSession, leaveSession: leaveSession) else {
