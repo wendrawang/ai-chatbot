@@ -21,6 +21,11 @@ final class SandboxHostServices: TanyaAIHostServices {
         )
     }()
 
+    private(set) lazy var mutualFund: MutualFundService? = {
+        guard SandboxOptions.current.isMutualFundDemo else { return nil }
+        return SandboxMutualFundService()
+    }()
+
     init(onAcknowledgementError: @escaping (Error) -> Void) {
         self.onAcknowledgementError = onAcknowledgementError
     }

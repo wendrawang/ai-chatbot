@@ -136,7 +136,8 @@ tersedia pada history/main.
 
 ## Komponen dan ownership
 
-- DesignKit `Components/<Fungsi>`: `Actions`, `Feedback`, `Images`, `Inputs`, `Lists`, `Markdown`, `Messages`, `Screen`.
+- DesignKit `Components/<Fungsi>`: `Actions`, `Charts`, `Feedback`, `Images`, `Inputs`, `Lists`, `Markdown`, `Messages`,
+  `Screen`.
   Utamakan reuse: pakai komponen yang ada atau perluas lewat varian/parameter. Buat komponen baru hanya bila
   tampilan/perilakunya memang beda jauh, dan tulis alasannya di PR.
   Tampilan yang dipakai di lebih dari satu tempat wajib jadi komponen DesignKit. View yang hanya dipakai sekali di
@@ -147,7 +148,9 @@ tersedia pada history/main.
   (`fillColor` untuk latar lain), spinner = `LoadingIndicator`, teks status kecil di bawah pesan = `StatusCaption`,
   titik menunggu jawaban = `TypingDots`, bar di bawah header = `ActionBanner`,
   error/warning singkat yang hilang sendiri = `Snackbar` + `SnackbarMessage` (teks + tone),
-  garis pemisah = `SeparatorLine`.
+  garis pemisah = `SeparatorLine`, progres alur bertahap = `StepProgress`, chip pilihan =
+  `ChoiceChip`, label kapsul berwarna = `ToneBadge`, kartu item bergambar = `ValueCard`, baris label-nilai =
+  `KeyValueRow`, grafik garis = `LineChart`, baris pilihan di luar sheet = `OptionRow`.
   Nonaktif selalu lewat `.disabled(...)` dari pemakai; komponen membaca `@Environment(\.isEnabled)` untuk warnanya.
   Jangan menambah parameter `isEnabled` pada komponen: dua jalur untuk hal yang sama harus digabung lagi di setiap
   komponen. Pengecualian: `MessageComposer(isEnabled:)`, yang hanya mengunci tombol sementara draft tetap bisa diketik.

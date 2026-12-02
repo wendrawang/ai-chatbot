@@ -64,6 +64,10 @@ struct SandboxOptions {
     static let formVerifyNanoseconds: UInt64 = 1_500_000_000
     /// Jeda agar UI test sempat mengukur baris ketika inquiry masih dimuat.
     static let formInquiryNanoseconds: UInt64 = 3_000_000_000
+    /// `--mutual-fund-demo`: alamat dokumen tiruan; sandbox tidak mengunduhnya.
+    static let mutualFundDocumentURL = URL(fileURLWithPath: "/sandbox/prospectus.pdf")
+    /// `--mutual-fund-demo`: jeda tiruan tiap request service reksa dana, supaya loading per bagian terlihat.
+    static let mutualFundNanoseconds: UInt64 = 600_000_000
     /// Jeda pertanyaan nasabah muncul di stream setelah ack; selama ini bubble lokal yang tampil.
     static let echoDelay: TimeInterval = 0.6
     /// Jeda pesan bot yang datang sendiri setelah stream tersambung (`--late-message`).
@@ -100,6 +104,9 @@ struct SandboxOptions {
     private static let formInquiryFailureFlag = "--reference-letter-inquiry-failure"
     private static let formAckFailureFlag = "--reference-letter-ack-failure"
     private static let formSlowInquiryFlag = "--reference-letter-slow-inquiry"
+    private static let mutualFundDemoFlag = "--mutual-fund-demo"
+    private static let mutualFundInvalidFlag = "--mutual-fund-invalid"
+    private static let mutualFundRiskFailureFlag = "--mutual-fund-risk-failure"
     private static let offlineFlag = "--offline"
     private static let brokenIconsFlag = "--broken-icons"
     private static let slowIconsFlag = "--slow-icons"
@@ -153,6 +160,12 @@ struct SandboxOptions {
     let isFormInquiryFailing: Bool
     let isFormAckFailing: Bool
     let isFormInquirySlow: Bool
+    /// `--mutual-fund-demo`: chat tiruan mengirim intent reksa dana dan memakai service dummy berdata fiktif.
+    let isMutualFundDemo: Bool
+    /// `--mutual-fund-invalid` (bersama `--mutual-fund-demo`): validasi ditolak, jadi kartu tidak tampil.
+    let isMutualFundInvalid: Bool
+    /// `--mutual-fund-risk-failure` (bersama `--mutual-fund-demo`): profil risiko gagal, daftar tetap tampil.
+    let isMutualFundRiskFailing: Bool
     let isOffline: Bool
     /// Pengganti semua `iconUrl` shortcut: `--broken-icons` (gagal, cek fallback) atau
     /// `--slow-icons` (tidak menjawab, cek loading). Nil = URL dari fixture.
@@ -181,6 +194,9 @@ struct SandboxOptions {
         isFormInquiryFailing = arguments.contains(Self.formInquiryFailureFlag)
         isFormAckFailing = arguments.contains(Self.formAckFailureFlag)
         isFormInquirySlow = arguments.contains(Self.formSlowInquiryFlag)
+        isMutualFundDemo = !isFormDemo && arguments.contains(Self.mutualFundDemoFlag)
+        isMutualFundInvalid = arguments.contains(Self.mutualFundInvalidFlag)
+        isMutualFundRiskFailing = arguments.contains(Self.mutualFundRiskFailureFlag)
         isOffline = arguments.contains(Self.offlineFlag)
         if arguments.contains(Self.brokenIconsFlag) {
             iconOverrideURL = Self.brokenIconURL

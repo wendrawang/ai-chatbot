@@ -16,8 +16,7 @@ struct ChatListRow<Content: View>: View {
     let welcome: WelcomeContent?
     let content: Content
     let actions: ChatRowActions
-    var referenceLetter: ReferenceLetterForm?
-    var isReferenceLetterEnabled = false
+    var intents = ChatIntentCards()
     var onSheet: (ChatSheet) -> Void = { _ in }
 
     var body: some View {
@@ -37,8 +36,11 @@ struct ChatListRow<Content: View>: View {
         case .message(let row, _):
             VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
                 MessageRow(row: row, onOpenLink: actions.onOpenLink)
-                if isReferenceLetterEnabled, case .message(let message) = row {
+                if intents.isReferenceLetterEnabled, case .message(let message) = row {
                     referenceLetterCard(for: message)
+                }
+                if intents.isMutualFundEnabled, case .message(let message) = row {
+                    mutualFundCard(for: message)
                 }
             }
         case .followUps(let questions, let isEnabled):
@@ -76,7 +78,7 @@ private extension ChatListRow {
 private extension ChatListRow {
     @ViewBuilder
     func referenceLetterCard(for message: ChatMessage) -> some View {
-        if let referenceLetter, message.successID == nil || referenceLetter.receipt != nil {
+        if let referenceLetter = intents.referenceLetter, message.successID == nil || referenceLetter.receipt != nil {
             if referenceLetter.layout != .hidden {
                 ReferenceLetterCard(
                     form: referenceLetter,
@@ -90,6 +92,17 @@ private extension ChatListRow {
                 copy: message.successID == nil ? .referenceLetterHistory : .referenceLetterComplete,
                 locale: locale
             )
+        }
+    }
+
+    /// Pesan dari history (tanpa flow) tampil sebagai kartu riwayat; form tidak dibuka lagi.
+    @ViewBuilder
+    func mutualFundCard(for message: ChatMessage) -> some View {
+        if let flow = intents.mutualFund {
+            MutualFundCard(flow: flow) { onSheet(.mutualFundCategory(messageID: message.id)) }
+                .disabled(!intents.isEnabled)
+        } else {
+            MutualFundCard.history(locale: locale)
         }
     }
 

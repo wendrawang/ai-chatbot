@@ -72,6 +72,9 @@ public final class TanyaAIBridge: ObservableObject {
     var referenceLetters: [String: ReferenceLetterForm] = [:]
     @Published var referenceLetterLayouts: [ChatListItemID: ReferenceLetterLayout] = [:]
     @Published var submittingReferenceLetters: Set<ObjectIdentifier> = []
+    /// Kartu reksa dana per `message_id` dan state-nya untuk pengukuran ulang baris.
+    var mutualFunds: [String: MutualFundFlow] = [:]
+    @Published var mutualFundStates: [ChatListItemID: MutualFundState] = [:]
     let onSessionExpired: (() -> Void)?
     let onConnectionFailed: ((Error) -> Void)?
     let sleep: (TimeInterval) async throws -> Void
@@ -163,6 +166,7 @@ extension TanyaAIBridge {
         switch event {
         case .message(let message):
             prepareReferenceLetter(for: message)
+            prepareMutualFund(for: message)
             messages = messages.merging([message])
             if message.intent == .liveAgent {
                 streamedHandoverSeqs.insert(message.seq)
@@ -194,6 +198,7 @@ extension TanyaAIBridge {
             messages = history.merging([])
             localQuestions = []
             resetReferenceLetters()
+            resetMutualFunds()
             sentMessageIDs = []
             liveAgentNotices = []
             streamedHandoverSeqs = []

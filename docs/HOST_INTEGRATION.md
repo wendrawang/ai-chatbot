@@ -90,15 +90,16 @@ func loadWelcome() {
 ```
 
 `TanyaAIHostServices` meminta satu properti per intent. Contoh ini mengambil adapter yang sudah disiapkan
-oleh fitur Surat Referensi di host.
+oleh fitur Surat Referensi dan Reksa Dana di host.
 
 ```swift
 extension TanyaAIUseCase: TanyaAIHostServices {
     @MainActor var referenceLetter: ReferenceLetterService? { referenceLetterAdapter }
+    @MainActor var mutualFund: MutualFundService? { mutualFundAdapter }
 }
 ```
 
-Kembalikan `nil` dari properti itu untuk menonaktifkan Surat Referensi. Host juga bisa memakai
+Kembalikan `nil` dari properti untuk menonaktifkan intent itu. Host juga bisa memakai
 objek khusus service intent, seperti [sandbox](../TanyaAISandboxApp/TanyaAI/SandboxHostServices.swift).
 Untuk halaman yang tidak mendukung intent form, panggil `TanyaAIBridge(transport: useCase)`.
 

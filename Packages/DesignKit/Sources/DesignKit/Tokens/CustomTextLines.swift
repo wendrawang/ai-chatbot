@@ -14,4 +14,8 @@ public enum CustomTextLines {
     public static let textChip = 1
     /// Placeholder field teks satu baris.
     public static let fieldInput = 1
+    /// Teks `ChoiceChip` dan `ToneBadge`.
+    public static let chip = 1
+    /// Label sumbu `LineChart`.
+    public static let axisLabel = 1
 }

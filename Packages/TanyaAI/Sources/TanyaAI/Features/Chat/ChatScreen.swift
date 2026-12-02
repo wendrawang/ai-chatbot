@@ -120,8 +120,7 @@ public struct ChatScreen<Content: View>: View {
             welcome: welcome,
             content: content,
             actions: actions,
-            referenceLetter: bridge.referenceLetter(for: item),
-            isReferenceLetterEnabled: bridge.isReferenceLetterEnabled(for: item),
+            intents: bridge.intentCards(for: item, isEnabled: isEnabled),
             onSheet: { candidate in
                 guard isEnabled, bridge.isReady else { return }
                 sheet = candidate.afterReferenceLetterCompletion(in: bridge.messages)
@@ -181,8 +180,9 @@ private extension ChatScreen {
             incomingMessageID: bridge.incomingContentID(latestNotice: bridge.visibleLiveAgentNotices.last),
             latestJumpID: latestJumpID,
             historyPhase: bridge.historyPhase,
-            rowInputs: ChatRowInputs(welcome: welcome, locale: locale, colors: colors),
-            referenceLetterLayouts: bridge.referenceLetterLayouts
+            rowInputs: ChatRowInputs(welcome: welcome, locale: locale, colors: colors, isEnabled: isEnabled),
+            referenceLetterLayouts: bridge.referenceLetterLayouts,
+            mutualFundStates: bridge.mutualFundStates
         )
     }
 }

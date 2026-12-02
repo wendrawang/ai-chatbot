@@ -180,6 +180,7 @@ extension TanyaAIChatService {
 
     private func assistantReply(to text: String) -> [String] {
         if options.isFormDemo { return frames.referenceLetterMessage() }
+        if options.isMutualFundDemo { return frames.mutualFundMessage() }
         return frames.message(direction: SandboxWireMessage.assistant, text: SandboxGatewayFrames.reply(to: text))
     }
 

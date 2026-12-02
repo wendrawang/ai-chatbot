@@ -14,14 +14,16 @@ extension ChatSheet {
             return session == attachmentSession
         case .leaveAgent(let session):
             return session == leaveSession
-        case .referenceLetterChoices, .referenceLetterPIN:
-            // Sheet surat referensi mengikuti percakapan chat, bukan sesi live agent.
+        case .referenceLetterChoices, .referenceLetterPIN, .mutualFundCategory:
+            // Sheet intent mengikuti percakapan chat, bukan sesi live agent.
             return true
         }
     }
 
+    /// Sheet milik kartu intent ditutup saat percakapan berganti, karena kartunya ikut dibuang.
     func afterConversationChange() -> ChatSheet? {
-        referenceLetterMessageID == nil ? self : nil
+        guard referenceLetterMessageID == nil, mutualFundMessageID == nil else { return nil }
+        return self
     }
 
     /// Respons success-id dari stream maupun history mengakhiri pilihan dan PIN untuk pesan pemiliknya.

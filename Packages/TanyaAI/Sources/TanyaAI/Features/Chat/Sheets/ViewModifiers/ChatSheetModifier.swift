@@ -63,11 +63,11 @@ struct ChatSheetModifier: ViewModifier {
             .sheet(item: $source) { picker($0) }
             .onChange(of: attachmentSession) { closeStale(attachmentSession: $0, leaveSession: leaveSession) }
             .onChange(of: leaveSession) { closeStale(attachmentSession: attachmentSession, leaveSession: $0) }
-            .onChange(of: bridge.conversationID) { _ in closeReferenceLetter() }
+            .onChange(of: bridge.conversationID) { _ in closeIntentSheet() }
             .onChange(of: isReferenceLetterCompleted) { isCompleted in
-                if isCompleted { closeReferenceLetter() }
+                if isCompleted { closeIntentSheet() }
             }
-            .onDisappear(perform: closeReferenceLetter)
+            .onDisappear(perform: closeIntentSheet)
     }
 
     @ViewBuilder
@@ -93,6 +93,10 @@ struct ChatSheetModifier: ViewModifier {
                     isSubmitting: bridge.isSubmittingReferenceLetter(messageID: id),
                     onSubmit: { try await bridge.submitReferenceLetter(pin: $0, messageID: id) }
                 )
+            }
+        case .mutualFundCategory(let id):
+            if let flow = bridge.mutualFunds[id] {
+                MutualFundCategorySheet(flow: flow, onClose: close)
             }
         }
     }
@@ -164,7 +168,7 @@ private extension ChatSheetModifier {
         onReject(rejection)
     }
 
-    func closeReferenceLetter() {
+    func closeIntentSheet() {
         sheet = sheet?.afterConversationChange()
     }
 

@@ -114,6 +114,25 @@ public enum CustomSizes {
         public static let verticalPadding: CGFloat = 12
     }
 
+    /// Tinggi bar progres `StepProgress`.
+    /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari foto UX dummy.
+    public enum StepProgress {
+        public static let barHeight: CGFloat = 4
+    }
+
+    /// Gambar bulat di kiri `ValueCard`.
+    /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari foto app existing.
+    public enum ValueCard {
+        public static let image: CGFloat = 40
+    }
+
+    /// Tinggi area garis dan tebal garis `LineChart`.
+    /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari foto app existing.
+    public enum LineChart {
+        public static let height: CGFloat = 160
+        public static let lineWidth: CGFloat = 2
+    }
+
     /// Kotak ikon dan chevron bulat pada kartu aksi.
     /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari screenshot.
     public enum ActionCard {
