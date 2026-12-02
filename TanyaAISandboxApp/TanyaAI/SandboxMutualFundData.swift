@@ -58,27 +58,59 @@ enum SandboxMutualFundData {
         )
     }
 
-    /// Gelombang turun-naik yang berakhir di NAB produk; periode berbeda memakai fase berbeda supaya grafik terlihat
-    /// berganti.
+    /// Gelombang turun-naik yang berakhir di NAB produk, berbentuk seperti respons chart BE: label X hanya di titik
+    /// pertama dan terakhir (bulan bahasa Inggris seperti BE), lima `labelY` bulat, dan warna hijau/merah sesuai arah.
     static func chart(productID: String, period: MutualFundPeriod) -> MutualFundChart {
         let phase = Double(MutualFundPeriod.allCases.firstIndex(of: period) ?? 0)
         let start = Date().addingTimeInterval(-day * Double(pointCount))
         let latest = NSDecimalNumber(decimal: detail(productID: productID).netAssetValue).doubleValue
-        let waves = (0..<pointCount).map { sin(Double($0) / 4 + phase) * latest / 25 - Double($0) * 2 }
+        // Periode ganjil naik, genap turun, supaya warna hijau dan merah dari "BE" sama-sama terlihat.
+        let drift: Double = Int(phase) % 2 == 0 ? -2 : 4
+        let waves = (0..<pointCount).map { sin(Double($0) / 4 + phase) * latest / 25 + Double($0) * drift }
         let offset = latest - (waves.last ?? .zero)
-        let points = waves.enumerated().map { index, wave in
+        let values = waves.map { ((($0 + offset) * 100).rounded()) / 100 }
+        let points = values.enumerated().map { index, value in
             MutualFundChartPoint(
                 date: start.addingTimeInterval(day * Double(index)),
-                value: Decimal(((wave + offset) * 100).rounded() / 100)
+                value: Decimal(value),
+                label: index == 0 || index == pointCount - 1
+                    ? axisDateFormatter.string(from: start.addingTimeInterval(day * Double(index)))
+                    : ""
             )
         }
-        let first = points.first?.value ?? .zero
-        let last = points.last?.value ?? .zero
-        let change = last - first
+        let isRising = (values.last ?? .zero) >= (values.first ?? .zero)
         return MutualFundChart(
             points: points,
-            change: change,
-            changePercent: first == .zero ? .zero : change / first * 100
+            axisLabels: axisLabels(for: values),
+            lineColor: isRising ? "#25C36B" : "#EA2F2A",
+            gradientColors: isRising ? ["#C4EEDD", "#ffffff"] : ["#FFECEC", "#ffffff"]
         )
     }
+
+    /// Lima label bulat kelipatan 25 yang mencakup semua nilai, seperti `labelY` BE ("1.300" ... "1.400").
+    private static func axisLabels(for values: [Double]) -> [MutualFundAxisLabel] {
+        let lower = ((values.min() ?? .zero) / 25).rounded(.down) * 25
+        let upper = ((values.max() ?? .zero) / 25).rounded(.up) * 25
+        let step = (((upper - lower) / 4) / 25).rounded(.up) * 25
+        return (0...4).map { index in
+            let value = lower + step * Double(index)
+            return MutualFundAxisLabel(
+                value: Decimal(value), text: axisNumberFormatter.string(from: value as NSNumber) ?? "")
+        }
+    }
+
+    private static let axisDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "d MMM"
+        return formatter
+    }()
+
+    private static let axisNumberFormatter: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "id_ID")
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 0
+        return formatter
+    }()
 }

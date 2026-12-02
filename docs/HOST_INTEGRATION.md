@@ -99,7 +99,35 @@ extension TanyaAIUseCase: TanyaAIHostServices {
 }
 ```
 
-Kembalikan `nil` dari properti untuk menonaktifkan intent itu. Host juga bisa memakai
+Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
+
+### Pemetaan chart reksa dana
+
+Respons chart BE dipakai apa adanya; BE tidak mengirim perubahan periode, jadi package menghitungnya dari titik
+pertama ke terakhir. Host hanya memetakan field dan membaca angka `labelY` dengan format angka bahasa respons:
+
+```swift
+let numbers = NumberFormatter()
+numbers.locale = Locale(identifier: "id_ID")   // bahasa respons ("language": "ID")
+numbers.numberStyle = .decimal
+let table = response.data.dataTable
+let chart = MutualFundChart(
+    points: table.points.map { point in
+        MutualFundChartPoint(
+            date: Date(timeIntervalSince1970: point.xAxis.value / 1000),   // epoch ms
+            value: Decimal(string: String(format: "%.2f", point.yAxis.value)) ?? .zero,
+            label: point.xAxis.label   // kosong = tanpa label di bawah titik
+        )
+    },
+    axisLabels: table.labelY.compactMap { text in
+        numbers.number(from: text).map { MutualFundAxisLabel(value: $0.decimalValue, text: text) }
+    },
+    lineColor: table.backgroundColor,
+    gradientColors: table.gradientColor
+)
+```
+
+`xAxis.title` dan `yAxis.title` belum dipakai (baru berguna bila nanti ada tooltip saat grafik digeser). Host juga bisa memakai
 objek khusus service intent, seperti [sandbox](../TanyaAISandboxApp/TanyaAI/SandboxHostServices.swift).
 Untuk halaman yang tidak mendukung intent form, panggil `TanyaAIBridge(transport: useCase)`.
 

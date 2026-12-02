@@ -13,6 +13,7 @@ import SwiftUI
 @MainActor
 struct MutualFundChartSection: View {
     @Environment(\.locale) private var locale
+    @Environment(\.designColors) private var colors
     @Environment(\.accessibilityReduceMotion) private var isReduceMotionEnabled
     let review: MutualFundReview
     let flow: MutualFundFlow
@@ -37,24 +38,30 @@ struct MutualFundChartSection: View {
         }
     }
 
+    /// Perubahan dihitung dari titik grafik; label, rentang, dan warna dari respons BE apa adanya.
     @ViewBuilder
     private func loaded(_ chart: MutualFundChart) -> some View {
-        let scale = MutualFundChartScale(points: chart.points)
-        let change = MutualFundFormat.change(chart, currency: review.product.currency, locale: locale)
-        ToneBadge(text: change, tone: chart.change < .zero ? .negative : .positive)
-        if let first = chart.points.first, let last = chart.points.last {
+        let change = changeText(chart)
+        if let change, let amount = chart.change {
+            ToneBadge(text: change, tone: amount < .zero ? .negative : .positive)
+        }
+        if chart.points.isEmpty {
+            StatusCaption(text: String(ChatCopy.mutualFundChartFailed, locale: locale))
+                .frame(minHeight: chartHeight)
+        } else {
+            let scale = MutualFundChartScale(chart: chart)
             LineChart(
                 values: scale.values,
                 range: scale.range,
-                yLabels: scale.ticks.map { MutualFundFormat.axisValue($0, locale: locale) },
-                startLabel: MutualFundFormat.axisDate(first.date, locale: locale),
-                endLabel: MutualFundFormat.axisDate(last.date, locale: locale)
+                valueLabels: chart.axisLabels.map {
+                    LineChartValueLabel(value: MutualFundChartScale.double($0.value), text: $0.text)
+                },
+                pointLabels: pointLabels(chart),
+                lineColor: Color(hex: chart.lineColor, fallback: colors.colorsOutlineRed),
+                fillColors: fillColors(chart)
             )
-            .accessibilityLabel(chartLabel(change: change))
+            .accessibilityLabel(chartLabel(change: change ?? String()))
             .accessibilityIdentifier(ChatElementIdentifier.mutualFundChart)
-        } else {
-            StatusCaption(text: String(ChatCopy.mutualFundChartFailed, locale: locale))
-                .frame(minHeight: chartHeight)
         }
     }
 
@@ -83,6 +90,24 @@ struct MutualFundChartSection: View {
 
 private extension MutualFundChartSection {
     var chartHeight: CGFloat { CustomSizes.LineChart.height.scaledToArtwork }
+
+    func changeText(_ chart: MutualFundChart) -> String? {
+        guard let change = chart.change, let percent = chart.changePercent else { return nil }
+        return MutualFundFormat.change(change, percent: percent, currency: review.product.currency, locale: locale)
+    }
+
+    /// `xAxis.label` BE yang tidak kosong, di bawah titiknya.
+    func pointLabels(_ chart: MutualFundChart) -> [LineChartPointLabel] {
+        chart.points.enumerated().compactMap { index, point in
+            point.label.isEmpty ? nil : LineChartPointLabel(index: index, text: point.label)
+        }
+    }
+
+    /// `gradientColor` BE; kosong = gradasi bawaan `LineChart`.
+    func fillColors(_ chart: MutualFundChart) -> [Color]? {
+        guard !chart.gradientColors.isEmpty else { return nil }
+        return chart.gradientColors.map { Color(hex: $0) }
+    }
 
     func chartLabel(change: String) -> String {
         String(

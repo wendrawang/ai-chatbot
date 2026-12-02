@@ -44,11 +44,18 @@ struct LineChartShape: Shape {
 
 // MARK: - Helpers
 
-private extension LineChartShape {
-    func position(of value: Double, in rect: CGRect) -> CGFloat {
+extension LineChartShape {
+    /// Jarak dari tepi atas `rect` untuk `value`; dipakai juga label sumbu Y supaya sejajar dengan garis.
+    static func position(of value: Double, in rect: CGRect, range: ClosedRange<Double>) -> CGFloat {
         let span = range.upperBound - range.lowerBound
         guard span > .zero else { return rect.midY }
         let ratio = (min(max(value, range.lowerBound), range.upperBound) - range.lowerBound) / span
         return rect.maxY - rect.height * CGFloat(ratio)
+    }
+}
+
+private extension LineChartShape {
+    func position(of value: Double, in rect: CGRect) -> CGFloat {
+        Self.position(of: value, in: rect, range: range)
     }
 }

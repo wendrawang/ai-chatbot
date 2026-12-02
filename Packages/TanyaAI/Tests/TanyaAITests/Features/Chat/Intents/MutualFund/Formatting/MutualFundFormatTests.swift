@@ -30,7 +30,7 @@ struct MutualFundFormatTests {
 
     @Test
     func changeCombinesPercentAndAmount() {
-        let text = MutualFundFormat.change(MutualFundFixture.chart, currency: "IDR", locale: indonesian)
+        let text = MutualFundFormat.change(-186.36, percent: -12.09, currency: "IDR", locale: indonesian)
         #expect(text == "-12,09% (IDR -186,36)")
     }
 
@@ -39,14 +39,5 @@ struct MutualFundFormatTests {
         let text = MutualFundFormat.compactPrice(8_800_000_000_000, currency: "IDR", locale: indonesian)
         // Foundation memakai spasi tak terputus sebelum satuan, jadi "T" tidak terpisah dari angkanya.
         #expect(text == "IDR 8,8\u{00A0}T")
-    }
-
-    @Test
-    func axisDateUsesTheFeatureLanguage() throws {
-        let date = try #require(
-            Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 12))
-        )
-        #expect(MutualFundFormat.axisDate(date, locale: indonesian) == "1 Des")
-        #expect(MutualFundFormat.axisDate(date, locale: english) == "1 Dec")
     }
 }

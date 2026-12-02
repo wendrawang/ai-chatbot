@@ -29,14 +29,18 @@ enum MutualFundFixture {
         )
     ]
 
+    /// Potongan bentuk respons chart BE: label X hanya di ujung, `labelY` bulat naik, warna dari BE.
     static let chart = MutualFundChart(
         points: [
-            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_767_312_000), value: 1_486.44),
-            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_780_000_000), value: 1_420),
-            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_796_083_200), value: 1_355.62)
+            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_767_286_800), value: 1_322.43, label: "2 Jan"),
+            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_780_333_200), value: 1_333.66, label: ""),
+            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_796_058_000), value: 1_370.52, label: "1 Dec")
         ],
-        change: -186.36,
-        changePercent: -12.09
+        axisLabels: ["1.300", "1.325", "1.350", "1.375", "1.400"].enumerated().map { index, text in
+            MutualFundAxisLabel(value: Decimal(1_300 + index * 25), text: text)
+        },
+        lineColor: "#25C36B",
+        gradientColors: ["#C4EEDD", "#ffffff"]
     )
 
     static func detail(productID: String) -> MutualFundDetail {

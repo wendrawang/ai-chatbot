@@ -7,25 +7,21 @@
 
 import Foundation
 
-/// Rentang dan label sumbu Y grafik NAB: batas bawah dan atas = nilai terkecil dan terbesar, label tersebar rata dari
-/// atas ke bawah. Semua nilai sama = satu label.
+/// Angka grafik untuk `LineChart`: nilai titik dan rentang sumbu Y dari `labelY` BE (terkecil sampai terbesar). Bila
+/// label kurang dari dua, rentang memakai nilai titik terkecil dan terbesar supaya garis tetap tergambar.
 struct MutualFundChartScale: Equatable {
     let values: [Double]
     let range: ClosedRange<Double>
-    /// Nilai label dari atas ke bawah.
-    let ticks: [Double]
 
-    init(points: [MutualFundChartPoint]) {
-        let values = points.map { NSDecimalNumber(decimal: $0.value).doubleValue }
-        let lower = values.min() ?? .zero
-        let upper = values.max() ?? .zero
-        self.values = values
-        range = lower...upper
-        let steps = Array(Int.zero..<MutualFundRules.chartTickCount)
-        guard let lastStep = steps.last, lastStep > .zero, upper > lower else {
-            ticks = values.isEmpty ? [] : [upper]
-            return
-        }
-        ticks = steps.map { upper - (upper - lower) * Double($0) / Double(lastStep) }
+    init(chart: MutualFundChart) {
+        values = chart.points.map { Self.double($0.value) }
+        let labels = chart.axisLabels.map { Self.double($0.value) }
+        let bounds = labels.dropFirst().isEmpty ? values : labels
+        let lower = bounds.min() ?? .zero
+        range = lower...max(bounds.max() ?? .zero, lower)
+    }
+
+    static func double(_ value: Decimal) -> Double {
+        NSDecimalNumber(decimal: value).doubleValue
     }
 }

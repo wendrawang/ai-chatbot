@@ -7,18 +7,28 @@
 
 import Foundation
 
-/// Grafik NAB satu periode. Perubahan dikirim BE supaya pembulatannya sama dengan halaman detail existing.
+/// Grafik NAB satu periode, dipetakan host dari respons chart BE apa adanya: titik, `labelY`, `backgroundColor`, dan
+/// `gradientColor`. Perubahan periode tidak ada di respons, jadi dihitung dari titik pertama dan terakhir
+/// (`MutualFundChart+Change`).
 public struct MutualFundChart: Equatable, Sendable {
-    /// Urut tanggal naik.
+    /// Urut tanggal naik, seperti `points` BE.
     public let points: [MutualFundChartPoint]
-    /// Perubahan NAB selama periode dalam mata uang produk, mis. -186,36.
-    public let change: Decimal
-    /// Perubahan dalam persen, mis. -12,09.
-    public let changePercent: Decimal
+    /// `labelY` BE berurutan seperti di respons; batas terkecil dan terbesarnya menjadi rentang grafik.
+    public let axisLabels: [MutualFundAxisLabel]
+    /// `backgroundColor` BE, warna garis (mis. "#25C36B"). Hex tidak valid = warna bawaan.
+    public let lineColor: String
+    /// `gradientColor` BE, dari atas ke bawah area di bawah garis. Kosong = warna bawaan.
+    public let gradientColors: [String]
 
-    public init(points: [MutualFundChartPoint], change: Decimal, changePercent: Decimal) {
+    public init(
+        points: [MutualFundChartPoint],
+        axisLabels: [MutualFundAxisLabel],
+        lineColor: String,
+        gradientColors: [String]
+    ) {
         self.points = points
-        self.change = change
-        self.changePercent = changePercent
+        self.axisLabels = axisLabels
+        self.lineColor = lineColor
+        self.gradientColors = gradientColors
     }
 }

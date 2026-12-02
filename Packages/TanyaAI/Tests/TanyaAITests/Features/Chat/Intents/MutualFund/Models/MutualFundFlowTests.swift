@@ -97,7 +97,7 @@ struct MutualFundFlowTests {
         service.chartDelays[.oneYear] = 200_000_000
         flow.choose(try #require(MutualFundFixture.products.first))
         flow.select(MutualFundPeriod.oneMonth)
-        let monthChart = MutualFundChart(points: [], change: 1, changePercent: 1)
+        let monthChart = MutualFundChart(points: [], axisLabels: [], lineColor: "#EA2F2A", gradientColors: [])
         service.chartResult = .success(monthChart)
 
         await waitUntil { flow.state.review?.chart == .loaded(monthChart) }
