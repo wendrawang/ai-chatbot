@@ -33,7 +33,7 @@ struct MutualFundCatalogSection: View {
     private var riskProfileBadge: some View {
         switch riskProfile {
         case .loading:
-            TypingDots()
+            IntentCardLoading(alignment: .leading)
         case .loaded(let profile):
             ToneBadge(
                 text: String(
@@ -53,7 +53,7 @@ struct MutualFundCatalogSection: View {
     private var products: some View {
         switch catalog.products {
         case .loading:
-            TypingDots()
+            IntentCardLoading()
         case .loaded:
             VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
                 choiceFields

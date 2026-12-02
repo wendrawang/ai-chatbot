@@ -28,8 +28,7 @@ struct MutualFundChartSection: View {
     private var chart: some View {
         switch review.chart {
         case .loading:
-            TypingDots()
-                .frame(maxWidth: .infinity, minHeight: chartHeight)
+            IntentCardLoading(minHeight: chartHeight)
         case .loaded(let chart):
             loaded(chart)
         case .failed:

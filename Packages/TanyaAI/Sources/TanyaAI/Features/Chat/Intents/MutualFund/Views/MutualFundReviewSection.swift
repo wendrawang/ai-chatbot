@@ -63,7 +63,7 @@ struct MutualFundReviewSection: View {
     private var detailContent: some View {
         switch review.detail {
         case .loading:
-            TypingDots()
+            IntentCardLoading()
         case .loaded(let detail):
             valuation(detail)
         case .failed:
