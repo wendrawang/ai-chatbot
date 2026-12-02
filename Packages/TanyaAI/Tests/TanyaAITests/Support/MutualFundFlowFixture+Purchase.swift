@@ -26,4 +26,11 @@ extension MutualFundFlowFixture {
         flow.amountDigits = "100000"
         flow.acceptTerms()
     }
+
+    /// Seperti di app: PIN hanya dibuka setelah host memeriksa pembelian.
+    static func preparePurchase(on flow: MutualFundFlow) async throws {
+        try await fillPurchase(on: flow)
+        let isReady = await flow.prepare()
+        try #require(isReady)
+    }
 }

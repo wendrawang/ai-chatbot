@@ -35,6 +35,7 @@ extension MutualFundFlow {
     func confirmProduct() {
         guard let review = state.review, let detail = review.detail.value, state.purchase == nil else { return }
         amountDigits = String()
+        preparedRequest = nil
         accountOptions = nil
         terms = nil
         update { $0.purchase = MutualFundPurchase(product: review.product, detail: detail) }

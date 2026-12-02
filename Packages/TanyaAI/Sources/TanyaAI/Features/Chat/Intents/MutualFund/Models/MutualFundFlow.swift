@@ -19,8 +19,14 @@ final class MutualFundFlow: ObservableObject {
             onChange(self, state)
         }
     }
-    /// Angka nominal tanpa pemisah, mis. "88000000"; field menampilkannya terformat.
-    @Published var amountDigits = String()
+    /// Angka nominal tanpa pemisah, mis. "88000000"; field menampilkannya terformat. Berubah = pemeriksaan host
+    /// sebelumnya tidak berlaku lagi.
+    @Published var amountDigits = String() {
+        didSet {
+            guard amountDigits != oldValue else { return }
+            preparedRequest = nil
+        }
+    }
     /// Pilihan sumber dana di bottom sheet; nil = belum pernah dibuka.
     @Published var accountOptions: MutualFundLoad<[MutualFundAccount]>?
     /// Isi syarat & ketentuan (HTML) di bottom sheet; nil = belum pernah dibuka.
@@ -29,6 +35,13 @@ final class MutualFundFlow: ObservableObject {
     var details: [String: MutualFundDetail] = [:]
     /// Detail yang request-nya masih berjalan; produk yang sama tidak diminta dua kali.
     var loadingDetails: Set<String> = []
+    /// Pembelian yang lolos `prepare`; hanya ini yang dikirim bersama PIN. Nil = harus diperiksa host lagi.
+    var preparedRequest: MutualFundPurchaseRequest?
+    /// Penanda request rekening dan S&K terakhir; jawaban request lama tidak menimpa yang terbaru.
+    var accountsRequestID: UUID?
+    var termsRequestID: UUID?
+    /// True setelah bridge membuang kartu ini (percakapan berganti): hasil host yang terlambat diabaikan.
+    private(set) var isDetached = false
     let service: any MutualFundService
     private let onChange: (MutualFundFlow, MutualFundState) -> Void
     private var isStarted = false
@@ -53,6 +66,12 @@ final class MutualFundFlow: ObservableObject {
         }
         state.stage = .ready
         await loadProducts()
+    }
+
+    /// Dipanggil bridge saat kartu dibuang, supaya request yang masih berjalan tidak membuka PIN atau error host di
+    /// percakapan baru.
+    func detach() {
+        isDetached = true
     }
 
     func retryProducts() {

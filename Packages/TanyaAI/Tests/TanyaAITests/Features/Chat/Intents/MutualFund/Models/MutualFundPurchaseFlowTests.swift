@@ -118,7 +118,7 @@ struct MutualFundPurchaseFlowTests {
     @Test
     func wrongPINShowsTheMessageAndKeepsTheForm() async throws {
         let fixture = await readyFlow()
-        try await MutualFundFlowFixture.fillPurchase(on: fixture.flow)
+        try await MutualFundFlowFixture.preparePurchase(on: fixture.flow)
         fixture.service.submitResult = .failure(MutualFundSubmissionError.pinVerification(message: "PIN salah"))
         let receipt = try await fixture.flow.submit(pin: "123456")
 
@@ -132,7 +132,7 @@ struct MutualFundPurchaseFlowTests {
     @Test
     func incompletePINIsNotSent() async throws {
         let fixture = await readyFlow()
-        try await MutualFundFlowFixture.fillPurchase(on: fixture.flow)
+        try await MutualFundFlowFixture.preparePurchase(on: fixture.flow)
         let receipt = try await fixture.flow.submit(pin: "12")
 
         #expect(receipt == nil)
@@ -142,7 +142,7 @@ struct MutualFundPurchaseFlowTests {
     @Test
     func acceptedPINEndsTheCardWithTheReceipt() async throws {
         let fixture = await readyFlow()
-        try await MutualFundFlowFixture.fillPurchase(on: fixture.flow)
+        try await MutualFundFlowFixture.preparePurchase(on: fixture.flow)
         let receipt = try await fixture.flow.submit(pin: "123456")
 
         #expect(receipt == MutualFundFixture.receipt)
@@ -156,7 +156,7 @@ struct MutualFundPurchaseFlowTests {
     @Test
     func failedAcknowledgementIsThrownToThePINSheet() async throws {
         let fixture = await readyFlow()
-        try await MutualFundFlowFixture.fillPurchase(on: fixture.flow)
+        try await MutualFundFlowFixture.preparePurchase(on: fixture.flow)
         fixture.service.submitResult = .failure(MutualFundSubmissionError.acknowledgement(message: nil))
 
         await #expect(throws: MutualFundSubmissionError.self) { try await fixture.flow.submit(pin: "123456") }

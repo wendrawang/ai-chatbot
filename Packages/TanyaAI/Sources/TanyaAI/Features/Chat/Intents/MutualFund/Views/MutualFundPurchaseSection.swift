@@ -25,21 +25,17 @@ struct MutualFundPurchaseSection: View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
             MutualFundProductHeader(product: purchase.product)
             SeparatorLine()
-            accountField
-            TextInputField(
-                label: String(ChatCopy.mutualFundAmount, locale: locale),
-                text: $amountInput,
-                placeholder: String(ChatCopy.mutualFundAmountPlaceholder, locale: locale),
-                keyboard: .numberPad
-            )
-            .accessibilityIdentifier(ChatElementIdentifier.mutualFundAmount)
-            .onAppear { amountInput = formattedAmount(flow.amountDigits) }
-            .onChange(of: amountInput, perform: reformatAmount)
-            Text(String(ChatCopy.mutualFundTermsNotice, locale: locale))
-                .designFont(.caption)
-                .foregroundColor(colors.colorsTextSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            termsRow
+            // Terkunci selama host memeriksa, supaya yang dikirim bersama PIN sama dengan yang diperiksa.
+            Group {
+                accountField
+                amountField
+                Text(String(ChatCopy.mutualFundTermsNotice, locale: locale))
+                    .designFont(.caption)
+                    .foregroundColor(colors.colorsTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                termsRow
+            }
+            .disabled(purchase.isPreparing)
             // Selalu tampil dan selalu aktif (keputusan user 2 Des 2026); hanya informasi.
             ToggleRow(label: String(ChatCopy.mutualFundFeeIncluded, locale: locale), isOn: .constant(true))
             MutualFundStepActions(
@@ -49,6 +45,18 @@ struct MutualFundPurchaseSection: View {
                 onConfirm: confirm
             )
         }
+    }
+
+    private var amountField: some View {
+        TextInputField(
+            label: String(ChatCopy.mutualFundAmount, locale: locale),
+            text: $amountInput,
+            placeholder: String(ChatCopy.mutualFundAmountPlaceholder, locale: locale),
+            keyboard: .numberPad
+        )
+        .accessibilityIdentifier(ChatElementIdentifier.mutualFundAmount)
+        .onAppear { amountInput = formattedAmount(flow.amountDigits) }
+        .onChange(of: amountInput, perform: reformatAmount)
     }
 
     @ViewBuilder
@@ -121,7 +129,11 @@ private extension MutualFundPurchaseSection {
     /// Field menampilkan "IDR 88.000.000"; yang disimpan hanya angkanya. Teks ditulis balik di sini karena binding
     /// terhitung tidak memperbarui `TextField` yang sedang diedit.
     func reformatAmount(_ text: String) {
-        let digits = text.filter { $0.isASCII && $0.isNumber }
+        guard let digits = MutualFundFormat.amountDigits(from: text, locale: locale) else {
+            // Pecahan bukan nol ditolak; field kembali ke nominal terakhir.
+            amountInput = formattedAmount(flow.amountDigits)
+            return
+        }
         flow.amountDigits = digits
         let formatted = formattedAmount(digits)
         guard formatted != text else { return }

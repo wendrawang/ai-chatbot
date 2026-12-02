@@ -71,6 +71,24 @@ struct TanyaAIBridgeMutualFundSubmitTests {
         #expect(!fixture.transport.calls.contains("success:fresh:fund-1"))
     }
 
+    /// Percakapan berganti saat host memeriksa pembelian: kartu lama tidak membuka PIN dan tidak memunculkan error host
+    /// di percakapan baru.
+    @Test(arguments: [false, true])
+    func conversationChangeDuringPreparationEndsTheOldCard(isPrepareFailure: Bool) async throws {
+        let fixture = try await openPurchase()
+        let flow = try #require(fixture.bridge.mutualFunds["fresh"])
+        fixture.service.beforePrepare = { [weak bridge = fixture.bridge] in
+            bridge?.replaceOrMerge([], conversationID: "next")
+        }
+        if isPrepareFailure {
+            fixture.service.prepareError = URLError(.badServerResponse)
+        }
+        let isReady = await flow.prepare()
+
+        #expect(!isReady)
+        #expect(fixture.service.presentedErrorCount == 0)
+    }
+
     @Test
     func missingCardIsNotSubmitted() async throws {
         let fixture = makeBridge()
@@ -105,7 +123,7 @@ private extension TanyaAIBridgeMutualFundSubmitTests {
         fixture.bridge.replaceOrMerge([], conversationID: "chat")
         fixture.bridge.apply(.message(message()))
         let flow = try #require(fixture.bridge.mutualFunds["fresh"])
-        try await MutualFundFlowFixture.fillPurchase(on: flow)
+        try await MutualFundFlowFixture.preparePurchase(on: flow)
         return fixture
     }
 

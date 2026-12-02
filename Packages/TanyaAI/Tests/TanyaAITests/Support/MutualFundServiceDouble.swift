@@ -19,8 +19,14 @@ final class MutualFundServiceDouble: MutualFundService {
     var detailReplies: [MutualFundReply<MutualFundDetail>] = []
     var defaultAccountResult: Result<MutualFundAccount?, Error> = .success(MutualFundFixture.accounts.first)
     var accountsResult: Result<[MutualFundAccount], Error> = .success(MutualFundFixture.accounts)
+    /// Jawaban daftar rekening berurutan; habis = `accountsResult`.
+    var accountsReplies: [MutualFundReply<[MutualFundAccount]>] = []
     var termsResult: Result<String, Error> = .success(MutualFundFixture.terms)
+    /// Jawaban S&K berurutan; habis = `termsResult`.
+    var termsReplies: [MutualFundReply<String>] = []
     var prepareError: Error?
+    /// Dipanggil saat `prepare` menunggu host, untuk meniru perubahan form atau percakapan selama pemeriksaan.
+    var beforePrepare: (() async -> Void)?
     var submitResult: Result<MutualFundReceipt, Error> = .success(MutualFundFixture.receipt)
     /// Dipanggil sebelum `submit` menjawab, untuk meniru perubahan percakapan saat request berjalan.
     var beforeSubmit: (() async -> Void)?
@@ -57,16 +63,23 @@ final class MutualFundServiceDouble: MutualFundService {
 
     func accounts() async throws -> [MutualFundAccount] {
         calls.append("accounts")
-        return try accountsResult.get()
+        guard !accountsReplies.isEmpty else { return try accountsResult.get() }
+        let reply = accountsReplies.removeFirst()
+        try? await Task.sleep(nanoseconds: reply.delay)
+        return try reply.result.get()
     }
 
     func terms(productID: String) async throws -> String {
         calls.append("terms:\(productID)")
-        return try termsResult.get()
+        guard !termsReplies.isEmpty else { return try termsResult.get() }
+        let reply = termsReplies.removeFirst()
+        try? await Task.sleep(nanoseconds: reply.delay)
+        return try reply.result.get()
     }
 
     func prepare(_ request: MutualFundPurchaseRequest) async throws {
         preparedRequests.append(request)
+        await beforePrepare?()
         if let prepareError { throw prepareError }
     }
 

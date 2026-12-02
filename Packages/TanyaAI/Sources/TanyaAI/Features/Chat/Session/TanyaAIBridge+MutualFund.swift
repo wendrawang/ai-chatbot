@@ -35,6 +35,7 @@ extension TanyaAIBridge {
     }
 
     func resetMutualFunds() {
+        mutualFunds.values.forEach { $0.detach() }
         mutualFunds.removeAll()
         mutualFundStates.removeAll()
     }
