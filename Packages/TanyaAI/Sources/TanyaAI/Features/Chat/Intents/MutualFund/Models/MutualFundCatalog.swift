@@ -7,19 +7,18 @@
 
 import Foundation
 
-/// Langkah pilih produk: jenis reksa dana, mata uang, urutan, filter manajer investasi, panel "Urutkan dan filter", dan
-/// "Lihat semua". Pilihan mata uang dan manajer diambil dari produk jenis yang tampil, jadi ganti jenis mengosongkan
-/// filter manajer, menutup "Lihat semua", dan mempertahankan mata uang hanya bila jenis baru juga memilikinya.
+/// Langkah pilih produk: jenis reksa dana, mata uang, lalu produk sesuai urutan BE (lima dulu, sisanya lewat "Tampilkan
+/// lebih banyak"). Pilihan mata uang diambil dari produk jenis yang tampil; ganti jenis menutup daftar panjang dan
+/// mempertahankan mata uang hanya bila jenis baru juga memilikinya.
 struct MutualFundCatalog: Equatable {
     var products = MutualFundLoad<[MutualFundProduct]>.loading
-    var sort = MutualFundSort.name
-    private(set) var filter = MutualFundFilter()
-    var isFilterOpen = false
+    /// Nil = semua mata uang.
+    private(set) var currency: String?
     private(set) var isExpanded = false
     /// Nil = jenis pertama yang punya produk.
     private var chosenCategory: MutualFundCategory?
 
-    /// Tipe yang punya produk, urut sesuai `MutualFundCategory.allCases`.
+    /// Jenis yang punya produk, urut sesuai `MutualFundCategory.allCases`.
     var categories: [MutualFundCategory] {
         let available = Set(allProducts.map(\.category))
         return MutualFundCategory.allCases.filter(available.contains)
@@ -30,12 +29,13 @@ struct MutualFundCatalog: Equatable {
         return chosenCategory
     }
 
-    /// Produk jenis ini yang lolos filter, sudah diurutkan.
+    /// Produk jenis dan mata uang terpilih, urutan BE dipertahankan.
     var matchingProducts: [MutualFundProduct] {
-        sort.ordered(categoryProducts.filter(filter.matches))
+        guard let currency else { return categoryProducts }
+        return categoryProducts.filter { $0.currency == currency }
     }
 
-    /// Satu kali filter dan urut untuk satu tampilan; tampilan membaca semua kebutuhannya dari sini.
+    /// Satu kali filter untuk satu tampilan; tampilan membaca semua kebutuhannya dari sini.
     var listing: MutualFundListing {
         MutualFundListing(matching: matchingProducts, isExpanded: isExpanded)
     }
@@ -44,28 +44,22 @@ struct MutualFundCatalog: Equatable {
 
     var isExpandable: Bool { listing.isExpandable }
 
-    /// Pilihan filter dari produk jenis ini, urut abjad.
-    var managers: [String] { Self.uniqueSorted(categoryProducts.map(\.manager)) }
-
-    var currencies: [String] { Self.uniqueSorted(categoryProducts.map(\.currency)) }
+    /// Pilihan mata uang dari produk jenis ini, urut abjad.
+    var currencies: [String] {
+        Array(Set(categoryProducts.map(\.currency))).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
 
     mutating func select(_ category: MutualFundCategory) {
         guard category != self.category else { return }
-        let currency = filter.currency
         chosenCategory = category
-        filter = MutualFundFilter()
         isExpanded = false
-        guard let currency, currencies.contains(currency) else { return }
-        filter.selectCurrency(currency)
+        guard let currency, !currencies.contains(currency) else { return }
+        self.currency = nil
     }
 
     /// Nil = semua mata uang.
     mutating func selectCurrency(_ currency: String?) {
-        filter.selectCurrency(currency)
-    }
-
-    mutating func toggleManager(_ manager: String) {
-        filter.toggleManager(manager)
+        self.currency = currency
     }
 
     mutating func expand() {
@@ -81,9 +75,5 @@ private extension MutualFundCatalog {
     var categoryProducts: [MutualFundProduct] {
         guard let category else { return [] }
         return allProducts.filter { $0.category == category }
-    }
-
-    static func uniqueSorted(_ values: [String]) -> [String] {
-        Array(Set(values)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 }

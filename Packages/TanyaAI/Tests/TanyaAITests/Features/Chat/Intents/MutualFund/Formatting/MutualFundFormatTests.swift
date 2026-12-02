@@ -35,6 +35,14 @@ struct MutualFundFormatTests {
     }
 
     @Test
+    func metricKeepsTheBackendLabelWithAnArrow() {
+        let rising = MutualFundFormat.metric(MutualFundMetric(label: "YTM", percent: 7.17), locale: indonesian)
+        let falling = MutualFundFormat.metric(MutualFundMetric(label: "Return 1Y", percent: -0.5), locale: indonesian)
+        #expect(rising == "YTM ↗\u{FE0E} 7,17%")
+        #expect(falling == "Return 1Y ↘\u{FE0E} 0,50%")
+    }
+
+    @Test
     func managedAssetsAreAbbreviated() {
         let text = MutualFundFormat.compactPrice(8_800_000_000_000, currency: "IDR", locale: indonesian)
         // Foundation memakai spasi tak terputus sebelum satuan, jadi "T" tidak terpisah dari angkanya.

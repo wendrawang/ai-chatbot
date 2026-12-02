@@ -7,8 +7,8 @@
 
 import XCTest
 
-/// `--mutual-fund-demo`: pesan bot membuka kartu reksa dana. Lima produk dulu lalu "Lihat semua", panel urut/filter
-/// terbuka di dalam kartu, jenis reksa dana dan mata uang dipilih lewat bottom sheet, memilih produk berganti ke
+/// `--mutual-fund-demo`: pesan bot membuka kartu reksa dana. Lima produk dulu lalu "Tampilkan lebih banyak", jenis
+/// reksa dana dan mata uang dipilih lewat bottom sheet, memilih produk berganti ke
 /// langkah detail dengan grafik, "Lanjut" menampilkan teks segera hadir, dan "Ganti produk" kembali ke daftar.
 /// Validasi ditolak = kartu tidak tampil.
 final class MutualFundUITests: XCTestCase {
@@ -19,27 +19,19 @@ final class MutualFundUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testCardListsFiveProductsThenAllAndOpensTheFilter() {
+    func testCardListsFiveProductsThenShowsMore() {
         let card = launchUntilTheCardLists()
         XCTAssertEqual(products.count, 5, "lima produk dulu")
-        XCTAssertTrue(card.staticTexts["Step 1 · Choose product"].exists)
-        XCTAssertTrue(element("chat.mutualFund.riskProfile").waitForExistence(timeout: 5))
+        XCTAssertTrue(card.staticTexts["Mutual Fund Purchase"].exists)
+        XCTAssertTrue(element("Step 1 of 5 · Choose product").exists)
         capture("mutual-fund-list")
 
-        let seeAll = application.buttons["chat.mutualFund.seeAll"]
-        application.revealReferenceLetter(seeAll)
-        seeAll.tap()
+        let showMore = application.buttons["chat.mutualFund.seeAll"]
+        application.revealReferenceLetter(showMore)
+        XCTAssertEqual(showMore.label, "Show more")
+        showMore.tap()
         XCTAssertEqual(products.count, 7, "semua produk pasar uang")
-        XCTAssertFalse(seeAll.exists)
-
-        let filter = application.buttons["chat.mutualFund.filterToggle"]
-        application.revealReferenceLetter(filter)
-        filter.tap()
-        XCTAssertTrue(card.staticTexts["Investment manager"].waitForExistence(timeout: 3))
-        XCTAssertFalse(card.buttons["USD"].exists, "mata uang pindah ke field di samping jenis")
-        capture("mutual-fund-filter")
-        filter.tap()
-        XCTAssertFalse(card.staticTexts["Investment manager"].exists)
+        XCTAssertFalse(showMore.exists)
     }
 
     func testTypeAndCurrencyNarrowTheListAndSurviveTheDetailStep() {
@@ -53,7 +45,7 @@ final class MutualFundUITests: XCTestCase {
 
         choose("Equity", from: category, sheetTitle: "Mutual fund type")
         XCTAssertEqual(products.count, 5, "lima produk saham dulu")
-        XCTAssertTrue(application.buttons["See all (21)"].exists)
+        XCTAssertTrue(application.buttons["chat.mutualFund.seeAll"].exists)
         choose("USD", from: currency, sheetTitle: "Currency")
         XCTAssertEqual(products.count, 4, "saham USD")
         XCTAssertFalse(application.buttons["chat.mutualFund.seeAll"].exists)
@@ -61,7 +53,7 @@ final class MutualFundUITests: XCTestCase {
         let product = products.firstMatch
         application.revealReferenceLetter(product)
         product.tap()
-        XCTAssertTrue(card.staticTexts["Step 2 · Product details"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("Step 2 of 5 · Product details").waitForExistence(timeout: 5))
         XCTAssertTrue(element("chat.mutualFund.chart").waitForExistence(timeout: 5))
         capture("mutual-fund-detail")
         let continueButton = application.buttons["chat.mutualFund.continue"]
@@ -72,7 +64,7 @@ final class MutualFundUITests: XCTestCase {
         let change = application.buttons["chat.mutualFund.changeProduct"]
         application.revealReferenceLetter(change)
         change.tap()
-        XCTAssertTrue(card.staticTexts["Step 1 · Choose product"].waitForExistence(timeout: 3))
+        XCTAssertTrue(element("Step 1 of 5 · Choose product").waitForExistence(timeout: 3))
         XCTAssertEqual(products.count, 4, "daftar kembali ke saham USD")
         XCTAssertEqual(category.value as? String, "Equity")
         XCTAssertEqual(currency.value as? String, "USD")

@@ -13,10 +13,8 @@ public protocol MutualFundService: AnyObject {
     /// host menampilkan alasannya sendiri (sheet/error existing), sama seperti inquiry Surat Referensi.
     func validate() async throws
 
-    /// Profil risiko nasabah. Dipanggil paralel dengan `products()`; gagal tidak menahan daftar produk.
-    func riskProfile() async throws -> MutualFundRiskProfile
-
-    /// Semua produk sekaligus. Urut, filter, dan pembagian per tipe berjalan di app tanpa request baru.
+    /// Semua produk sekaligus, urutan BE dipakai apa adanya. Pembagian per jenis dan mata uang berjalan di app tanpa
+    /// request baru.
     func products() async throws -> [MutualFundProduct]
 
     /// Detail produk yang dipilih; dipanggil paralel dengan `chart(productID:period:)`.

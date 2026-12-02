@@ -29,7 +29,13 @@ struct StepCardTests {
 
 private extension StepCardTests {
     func card(contentHeight: CGFloat) -> some View {
-        StepCard(title: "Form", step: "Langkah 1 · Pilih", counter: "1/5", current: 1, total: 5) {
+        StepCard(
+            title: "Pembelian Reksadana",
+            subtitle: "Silakan mengisi detail transaksi dengan benar.",
+            current: 1,
+            total: 5,
+            stepDescription: "Langkah 1 dari 5"
+        ) {
             Color.clear.frame(height: contentHeight)
         }
     }

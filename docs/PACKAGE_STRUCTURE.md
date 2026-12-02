@@ -285,10 +285,11 @@ bisa diukur saat hasilnya datang.
 Intent yang berbentuk satu kartu dengan beberapa langkah (reksa dana sekarang, intent serupa kelak) memakai wadah yang
 sama, supaya tiap intent hanya menulis isi langkahnya:
 
-- DesignKit `StepCard`: permukaan kartu, `StepProgress` (judul, "Langkah n · nama", "n/total", bar), lalu isi.
+- DesignKit `StepCard`: permukaan kartu, judul, subjudul, garis pemisah, `StepIndicator` (langkah aktif = lingkaran
+  berangka, langkah lain = titik), lalu isi.
 - TanyaAI `Intents/Views/IntentStepCard`: fase `IntentCardStage` (validasi = titik loading seperti jawaban bot,
-  validasi gagal = tanpa kartu, siap = `StepCard`), copy langkah `intent.step`/`intent.stepCounter`, dan
-  `IntentStepCardIdentifiers` untuk UI test.
+  validasi gagal = tanpa kartu, siap = `StepCard`), copy VoiceOver langkah `intent.step`, dan
+  `IntentStepCardIdentifiers` untuk UI test. Bagian yang dimuat di dalam kartu memakai spinner `IntentCardLoading`.
 - Langkah intent conform ke `IntentStep` (`number`, `title`, `total`), biasanya enum seperti `MutualFundStep`.
 - Per intent tetap: service host (protocol), flow per pesan yang memegang state `Equatable` (dipublikasikan bridge
   supaya table mengukur ulang baris), isi tiap langkah, dan sheet pilihan bila perlu.
@@ -296,19 +297,19 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
 ### Intent reksa dana
 
 - Intent `buy-mutual-funds` dari pesan baru di stream membuat satu `MutualFundFlow` per ID pesan; history
-  menampilkan kartu riwayat. Bukan form field: satu kartu bertahap (`StepProgress`, "Langkah n · …", n/5).
+  menampilkan kartu riwayat. Bukan form field: satu kartu bertahap ("Pembelian Reksadana", `StepIndicator` 5 langkah).
 - Semua request dipanggil FE lewat `MutualFundService` milik host: `validate()` lebih dulu (throw = kartu
-  tidak tampil, host menampilkan alasannya), lalu `riskProfile()` dan `products()` paralel (profil risiko gagal
-  tidak menahan daftar), lalu `detail` dan `chart` paralel saat produk dipilih. Unduh dokumen dan "Lihat detail
+  tidak tampil, host menampilkan alasannya), lalu `products()`, lalu `detail` dan `chart` paralel saat produk dipilih.
+  Produk atau periode yang request-nya masih berjalan tidak diminta lagi. Unduh dokumen dan "Lihat detail
   lengkap" diserahkan ke host (`openDocument`, `openProductDetail`).
-- Langkah 1: field jenis reksa dana dan mata uang berdampingan (`SelectField`, pilihannya di bottom sheet
-  `OptionList` satu pilihan seperti Format surat referensi; jenis hanya yang punya produk, mata uang "Semua" lalu
-  mata uang produk jenis itu), "Urutkan dan filter" di dalam kartu (urutan radio, manajer investasi centang dari
-  jenis yang tampil; ganti jenis mengosongkan manajer, mata uang dipertahankan bila jenis baru memilikinya), lima
-  produk lalu "Lihat semua".
-  Urut dan filter berjalan di app dari daftar lengkap.
-- Langkah 2 ringkas: kepala produk dari daftar, NAB + tanggal, perubahan per periode dari BE, grafik garis
-  (`LineChart`, digambar `Path` karena Swift Charts iOS 16+, tanpa geser), tiga baris info, dokumen.
+- Langkah 1 (Figma): "Pilih Kategori" dengan jenis reksa dana dan mata uang berdampingan (`SelectField`, pilihannya
+  di bottom sheet `OptionList` satu pilihan seperti Format surat referensi; jenis hanya yang punya produk, mata uang
+  "Semua" lalu mata uang produk jenis itu, dipertahankan bila jenis baru memilikinya), petunjuk, lalu baris produk
+  (`ValueRow`: nama, NAB, badge label + angka dari BE seperti "YTM ↗ 7,17%") sesuai urutan BE, lima dulu lalu
+  "Tampilkan lebih banyak". Profil risiko serta "Urutkan dan filter" dihapus mengikuti desain.
+- Langkah 2 ringkas: kepala produk dari daftar, NAB + tanggal, perubahan periode (dihitung dari titik grafik),
+  grafik garis (`LineChart`, digambar `Path` karena Swift Charts iOS 16+, tanpa interaksi; label dan warna dari
+  respons chart BE), tiga baris info, dokumen.
   Respons detail/grafik yang terlambat setelah ganti produk/periode masuk cache tetapi tidak menimpa yang tampil.
   "Lanjut" sementara menampilkan teks segera hadir (langkah 3–5 belum final). "Bandingkan" belum ada.
 - Seluruh `MutualFundState` ada di data table per ID baris, jadi setiap perubahan mengukur ulang baris kartu.
@@ -316,14 +317,15 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
 
 ```text
 Features/Chat/Intents/MutualFund/
-├── Extensions/   (copy per tipe/periode/urutan/langkah, MutualFundFlow+Review)
+├── Extensions/   (copy per jenis/periode/langkah, MutualFundFlow+Review, MutualFundChart+Change)
 ├── Formatting/   (MutualFundFormat, MutualFundChartScale)
-├── Models/       (model host publik, MutualFundCatalog, MutualFundReview, MutualFundState, MutualFundFlow)
+├── Models/       (model host publik, MutualFundCatalog, MutualFundListing, MutualFundReview, MutualFundState,
+│                  MutualFundFlow)
 ├── Protocols/MutualFundService.swift
-└── Views/        (MutualFundCard, CatalogSection, FilterPanel, ReviewSection, ChartSection, Failure)
+└── Views/        (MutualFundCard, CatalogSection, ChoiceSheet, ReviewSection, ChartSection, Failure)
 ```
 
-Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`, `--mutual-fund-risk-failure`. Bersama
+Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`. Bersama
 `--late-message`, kartu datang sendiri tanpa mengetik (keyboard tidak menutupi kartu, untuk screenshot).
 
 ## Panduan developer berikutnya

@@ -13,7 +13,6 @@ extension MutualFundFlow {
         guard state.stage == .ready, state.review == nil else { return }
         let period = MutualFundPeriod.initial
         update {
-            $0.catalog.isFilterOpen = false
             $0.review = MutualFundReview(
                 product: product,
                 detail: details[product.id].map(MutualFundLoad.loaded) ?? .loading,

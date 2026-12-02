@@ -81,7 +81,7 @@ struct TanyaAIBridgeMutualFundTests {
 
         #expect(bridge.mutualFunds.isEmpty)
         #expect(bridge.mutualFundStates.isEmpty)
-        flow.toggleFilterPanel()
+        flow.selectCurrency("USD")
         #expect(bridge.mutualFundStates.isEmpty)
     }
 }

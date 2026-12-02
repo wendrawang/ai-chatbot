@@ -106,7 +106,6 @@ struct SandboxOptions {
     private static let formSlowInquiryFlag = "--reference-letter-slow-inquiry"
     private static let mutualFundDemoFlag = "--mutual-fund-demo"
     private static let mutualFundInvalidFlag = "--mutual-fund-invalid"
-    private static let mutualFundRiskFailureFlag = "--mutual-fund-risk-failure"
     private static let offlineFlag = "--offline"
     private static let brokenIconsFlag = "--broken-icons"
     private static let slowIconsFlag = "--slow-icons"
@@ -164,8 +163,6 @@ struct SandboxOptions {
     let isMutualFundDemo: Bool
     /// `--mutual-fund-invalid` (bersama `--mutual-fund-demo`): validasi ditolak, jadi kartu tidak tampil.
     let isMutualFundInvalid: Bool
-    /// `--mutual-fund-risk-failure` (bersama `--mutual-fund-demo`): profil risiko gagal, daftar tetap tampil.
-    let isMutualFundRiskFailing: Bool
     let isOffline: Bool
     /// Pengganti semua `iconUrl` shortcut: `--broken-icons` (gagal, cek fallback) atau
     /// `--slow-icons` (tidak menjawab, cek loading). Nil = URL dari fixture.
@@ -196,7 +193,6 @@ struct SandboxOptions {
         isFormInquirySlow = arguments.contains(Self.formSlowInquiryFlag)
         isMutualFundDemo = !isFormDemo && arguments.contains(Self.mutualFundDemoFlag)
         isMutualFundInvalid = arguments.contains(Self.mutualFundInvalidFlag)
-        isMutualFundRiskFailing = arguments.contains(Self.mutualFundRiskFailureFlag)
         isOffline = arguments.contains(Self.offlineFlag)
         if arguments.contains(Self.brokenIconsFlag) {
             iconOverrideURL = Self.brokenIconURL

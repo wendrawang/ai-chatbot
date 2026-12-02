@@ -8,8 +8,8 @@
 import Combine
 import Foundation
 
-/// Alur kartu reksa dana milik satu pesan bot. Validasi lebih dulu; setelah lolos, profil risiko dan daftar produk
-/// diambil paralel. Setiap perubahan `state` diteruskan ke `onChange` supaya table mengukur ulang baris kartu.
+/// Alur kartu reksa dana milik satu pesan bot. Validasi lebih dulu; setelah lolos, daftar produk diambil. Setiap
+/// perubahan `state` diteruskan ke `onChange` supaya table mengukur ulang baris kartu.
 @MainActor
 final class MutualFundFlow: ObservableObject {
     @Published private(set) var state = MutualFundState() {
@@ -47,14 +47,7 @@ final class MutualFundFlow: ObservableObject {
             return
         }
         state.stage = .ready
-        async let riskProfile: Void = loadRiskProfile()
-        async let products: Void = loadProducts()
-        _ = await (riskProfile, products)
-    }
-
-    func retryRiskProfile() {
-        guard state.riskProfile == .failed else { return }
-        Task { await loadRiskProfile() }
+        await loadProducts()
     }
 
     func retryProducts() {
@@ -75,21 +68,9 @@ extension MutualFundFlow {
         state.catalog.select(category)
     }
 
-    func sort(by sort: MutualFundSort) {
-        state.catalog.sort = sort
-    }
-
-    func toggleManager(_ manager: String) {
-        state.catalog.toggleManager(manager)
-    }
-
     /// Nil = semua mata uang.
     func selectCurrency(_ currency: String?) {
         state.catalog.selectCurrency(currency)
-    }
-
-    func toggleFilterPanel() {
-        state.catalog.isFilterOpen.toggle()
     }
 
     func expandProducts() {
@@ -100,15 +81,6 @@ extension MutualFundFlow {
 // MARK: - Loading
 
 private extension MutualFundFlow {
-    func loadRiskProfile() async {
-        state.riskProfile = .loading
-        do {
-            state.riskProfile = .loaded(try await service.riskProfile())
-        } catch {
-            state.riskProfile = .failed
-        }
-    }
-
     func loadProducts() async {
         state.catalog.products = .loading
         do {

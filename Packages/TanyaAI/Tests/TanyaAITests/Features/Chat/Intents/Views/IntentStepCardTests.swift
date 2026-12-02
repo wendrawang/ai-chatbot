@@ -37,6 +37,7 @@ private extension IntentStepCardTests {
     func card(stage: IntentCardStage) -> some View {
         IntentStepCard(
             title: .mutualFundTitle,
+            subtitle: .mutualFundSubtitle,
             stage: stage,
             step: MutualFundStep.productDetail,
             identifiers: IntentStepCardIdentifiers(loading: "loading", card: "card")

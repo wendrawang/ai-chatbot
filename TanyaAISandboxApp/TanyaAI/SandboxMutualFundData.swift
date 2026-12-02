@@ -11,8 +11,6 @@ import TanyaAI
 /// Data dummy `--mutual-fund-demo` dengan nama produk dan manajer investasi fiktif (repo publik): pasar uang 7 produk,
 /// pendapatan tetap 4, campuran 3, saham 21. Bukan respons service BE.
 enum SandboxMutualFundData {
-    static let riskProfile = MutualFundRiskProfile(name: "Moderat")
-    private static let managers = ["Manajer Aster", "Manajer Bakung", "Manajer Cempaka", "Manajer Dahlia"]
     private static let groups = [
         SandboxMutualFundGroup(category: .moneyMarket, prefix: "Dana Kas", count: 7, basePrice: 1_300),
         SandboxMutualFundGroup(category: .fixedIncome, prefix: "Obligasi", count: 4, basePrice: 1_800),
@@ -30,12 +28,12 @@ enum SandboxMutualFundData {
                     name: "\(group.prefix) Nusa \(index)",
                     logoURL: nil,
                     category: group.category,
-                    manager: managers[index % managers.count],
                     currency: index % 5 == 0 ? "USD" : "IDR",
                     netAssetValue: group.basePrice + Decimal(index * 37) + Decimal(index) / 100,
-                    riskLevel: group.category == .equity ? "Tinggi" : "Rendah",
-                    annualReturn: Decimal(index * 37 % 90 - 15) / 10,
-                    managedAssets: Decimal(index * 1_250_000_000_000)
+                    highlight: MutualFundMetric(
+                        label: group.category == .moneyMarket || group.category == .fixedIncome ? "YTM" : "Return 1Y",
+                        percent: Decimal(index * 37 % 90 - 15) / 10
+                    )
                 )
             }
         }
@@ -43,12 +41,13 @@ enum SandboxMutualFundData {
 
     static func detail(productID: String) -> MutualFundDetail {
         let product = products.first { $0.id == productID }
+        let managedAssets = (product?.netAssetValue ?? 1_000) * 1_000_000_000
         return MutualFundDetail(
             productID: productID,
             netAssetValue: product?.netAssetValue ?? 1_000,
             valuationDate: Date(),
             riskLevel: "Rendah - Menengah",
-            managedAssets: product?.managedAssets ?? 1_000_000_000,
+            managedAssets: managedAssets,
             purchaseType: "Sekaligus / Berjangka",
             documents: [
                 MutualFundDocument(id: "prospectus", title: "Prospektus", url: SandboxOptions.mutualFundDocumentURL),

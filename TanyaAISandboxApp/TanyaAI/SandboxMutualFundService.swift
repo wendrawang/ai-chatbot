@@ -19,14 +19,6 @@ final class SandboxMutualFundService: MutualFundService {
         }
     }
 
-    func riskProfile() async throws -> MutualFundRiskProfile {
-        try await wait()
-        if SandboxOptions.current.isMutualFundRiskFailing {
-            throw URLError(.timedOut)
-        }
-        return SandboxMutualFundData.riskProfile
-    }
-
     func products() async throws -> [MutualFundProduct] {
         try await wait()
         return SandboxMutualFundData.products

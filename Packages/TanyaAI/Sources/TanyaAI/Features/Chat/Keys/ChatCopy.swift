@@ -19,10 +19,9 @@ enum ChatCopy: String, CaseIterable {
     /// Label VoiceOver titik berdenyut di bawah pertanyaan selama bot menyiapkan jawaban; tidak tampil di layar.
     /// TODO: Copy sementara dari tim iOS; ganti dengan copy final UI/UX.
     case answerLoading = "chat.answerLoading"
-    /// Kartu bertahap intent (`IntentStepCard`): "Langkah n · nama langkah" dan penghitung "n/total".
+    /// Penanda langkah kartu bertahap intent (`IntentStepCard`) untuk VoiceOver: "Langkah n dari total · nama".
     /// TODO: Copy sementara dari tim iOS; ganti dengan copy final UI/UX.
     case intentStep = "intent.step"
-    case intentStepCounter = "intent.stepCounter"
     case shortcutsTitle = "welcome.shortcutsTitle"
     /// Bagian yang bisa diketuk ditulis sebagai link Markdown; tujuannya diabaikan.
     case welcomeTerms = "welcome.terms"
@@ -90,30 +89,22 @@ enum ChatCopy: String, CaseIterable {
     case referenceLetterHistory = "referenceLetter.history"
     /// TODO: Copy sementara dari tim iOS; ganti dengan copy final UI/UX. Berlaku untuk semua key mutualFund.
     case mutualFundTitle = "mutualFund.title"
+    case mutualFundSubtitle = "mutualFund.subtitle"
+    case mutualFundChooseCategory = "mutualFund.chooseCategory"
+    case mutualFundChooseProduct = "mutualFund.chooseProduct"
+    case mutualFundShowMore = "mutualFund.showMore"
     case mutualFundStepChoose = "mutualFund.step.choose"
     case mutualFundStepDetail = "mutualFund.step.detail"
-    case mutualFundRiskProfile = "mutualFund.riskProfile"
-    case mutualFundRiskProfileFailed = "mutualFund.riskProfile.failed"
     case mutualFundRetry = "mutualFund.retry"
     case mutualFundCategory = "mutualFund.category"
     case mutualFundMoneyMarket = "mutualFund.category.moneyMarket"
     case mutualFundFixedIncome = "mutualFund.category.fixedIncome"
     case mutualFundBalanced = "mutualFund.category.balanced"
     case mutualFundEquity = "mutualFund.category.equity"
-    case mutualFundSortAndFilter = "mutualFund.sortAndFilter"
-    case mutualFundProductCount = "mutualFund.productCount"
-    case mutualFundSort = "mutualFund.sort"
-    case mutualFundSortName = "mutualFund.sort.name"
-    case mutualFundSortReturn = "mutualFund.sort.return"
-    case mutualFundSortPrice = "mutualFund.sort.price"
-    case mutualFundSortAssets = "mutualFund.sort.assets"
-    case mutualFundManager = "mutualFund.filter.manager"
     case mutualFundCurrency = "mutualFund.filter.currency"
     case mutualFundCurrencyAll = "mutualFund.currency.all"
     case mutualFundEmpty = "mutualFund.empty"
     case mutualFundProductsFailed = "mutualFund.products.failed"
-    case mutualFundSeeAll = "mutualFund.seeAll"
-    case mutualFundAnnualReturn = "mutualFund.annualReturn"
     case mutualFundValuation = "mutualFund.valuation"
     case mutualFundDetailFailed = "mutualFund.detail.failed"
     case mutualFundChartFailed = "mutualFund.chart.failed"

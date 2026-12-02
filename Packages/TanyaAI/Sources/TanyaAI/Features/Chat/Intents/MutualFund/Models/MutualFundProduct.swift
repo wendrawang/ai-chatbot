@@ -7,48 +7,36 @@
 
 import Foundation
 
-/// Satu produk di daftar lengkap. Field urut dan filter ikut dibawa supaya urut/filter berjalan di app tanpa request
-/// baru. Angka berupa nilai, bukan teks; format tampilan milik TanyaAI.
+/// Satu produk di daftar lengkap, dipetakan host dari respons BE. Angka berupa nilai, bukan teks; format tampilan milik
+/// TanyaAI.
 public struct MutualFundProduct: Identifiable, Equatable, Sendable {
     public let id: String
     public let name: String
-    /// Logo manajer investasi; nil = lingkaran abu-abu.
+    /// Logo di kepala langkah detail; nil = lingkaran abu-abu.
     public let logoURL: URL?
     public let category: MutualFundCategory
-    /// Nama manajer investasi, juga pilihan filter.
-    public let manager: String
-    /// Kode mata uang dari BE, mis. "IDR"; juga pilihan filter.
+    /// Kode mata uang dari BE, mis. "IDR"; juga pilihan mata uang.
     public let currency: String
     /// NAB per unit.
     public let netAssetValue: Decimal
-    /// Label risiko produk dari BE, mis. "Rendah"; ditampilkan apa adanya.
-    public let riskLevel: String
-    /// Return 1 tahun dalam persen, mis. 4,06.
-    public let annualReturn: Decimal
-    /// Total dana kelolaan dalam mata uang produk.
-    public let managedAssets: Decimal
+    /// Angka unggulan di baris produk, mis. "YTM" 7,17%; label dan nilainya dari BE.
+    public let highlight: MutualFundMetric
 
     public init(
         id: String,
         name: String,
         logoURL: URL?,
         category: MutualFundCategory,
-        manager: String,
         currency: String,
         netAssetValue: Decimal,
-        riskLevel: String,
-        annualReturn: Decimal,
-        managedAssets: Decimal
+        highlight: MutualFundMetric
     ) {
         self.id = id
         self.name = name
         self.logoURL = logoURL
         self.category = category
-        self.manager = manager
         self.currency = currency
         self.netAssetValue = netAssetValue
-        self.riskLevel = riskLevel
-        self.annualReturn = annualReturn
-        self.managedAssets = managedAssets
+        self.highlight = highlight
     }
 }

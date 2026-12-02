@@ -148,9 +148,9 @@ tersedia pada history/main.
   (`fillColor` untuk latar lain), spinner = `LoadingIndicator`, teks status kecil di bawah pesan = `StatusCaption`,
   titik menunggu jawaban = `TypingDots`, bar di bawah header = `ActionBanner`,
   error/warning singkat yang hilang sendiri = `Snackbar` + `SnackbarMessage` (teks + tone),
-  garis pemisah = `SeparatorLine`, kartu alur bertahap = `StepCard` (memakai `StepProgress`), chip pilihan =
-  `ChoiceChip`, label kapsul berwarna = `ToneBadge`, kartu item bergambar = `ValueCard`, baris label-nilai =
-  `KeyValueRow`, grafik garis = `LineChart`, baris pilihan di luar sheet = `OptionRow`.
+  garis pemisah = `SeparatorLine`, kartu alur bertahap = `StepCard` (memakai `StepIndicator`), chip pilihan =
+  `ChoiceChip`, label kapsul berwarna = `ToneBadge`, baris item dengan nilai dan badge = `ValueRow`, baris
+  label-nilai = `KeyValueRow`, grafik garis tanpa interaksi = `LineChart`.
   Nonaktif selalu lewat `.disabled(...)` dari pemakai; komponen membaca `@Environment(\.isEnabled)` untuk warnanya.
   Jangan menambah parameter `isEnabled` pada komponen: dua jalur untuk hal yang sama harus digabung lagi di setiap
   komponen. Pengecualian: `MessageComposer(isEnabled:)`, yang hanya mengunci tombol sementara draft tetap bisa diketik.

@@ -8,7 +8,6 @@
 /// Semua yang ditampilkan kartu reksa dana. Table chat membandingkan nilai ini untuk mengukur ulang tinggi baris.
 struct MutualFundState: Equatable {
     var stage = IntentCardStage.validating
-    var riskProfile = MutualFundLoad<MutualFundRiskProfile>.loading
     var catalog = MutualFundCatalog()
     /// Nil = langkah pilih produk.
     var review: MutualFundReview?

@@ -39,6 +39,15 @@ enum MutualFundFormat {
         return (value / MutualFundRules.percentScale).formatted(style)
     }
 
+    /// Angka unggulan baris produk dengan label BE dan panah arah: "YTM ↗ 7,17%", "Return 1 Tahun ↘ 0,50%".
+    static func metric(_ metric: MutualFundMetric, locale: Locale) -> String {
+        // U+FE0E meminta glyph teks; tanpanya iOS menggambar panah sebagai emoji kotak biru.
+        let arrow = metric.percent < .zero ? "↘\u{FE0E}" : "↗\u{FE0E}"
+        let style = Decimal.FormatStyle.Percent.percent.precision(.fractionLength(fractionDigits)).locale(locale)
+        let percent = (abs(metric.percent) / MutualFundRules.percentScale).formatted(style)
+        return "\(metric.label) \(arrow) \(percent)"
+    }
+
     /// Perubahan periode grafik: "-12,09% (IDR -186,36)".
     static func change(_ change: Decimal, percent: Decimal, currency: String, locale: Locale) -> String {
         let amount = change.formatted(

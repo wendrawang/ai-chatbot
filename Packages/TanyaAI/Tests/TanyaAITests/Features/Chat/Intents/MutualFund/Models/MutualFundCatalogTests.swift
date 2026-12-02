@@ -10,8 +10,8 @@ import Testing
 
 @testable import TanyaAI
 
-/// Langkah pilih produk: pilihan hanya untuk jenis yang ada, lima produk dulu, filter dan urutan di app, ganti jenis
-/// mengosongkan filter.
+/// Langkah pilih produk: pilihan hanya untuk jenis yang ada, urutan BE dipertahankan, lima produk dulu, dan mata uang
+/// dipertahankan saat ganti jenis hanya bila jenis baru memilikinya.
 struct MutualFundCatalogTests {
     @Test
     func categoriesFollowCaseOrderAndSkipEmptyOnes() {
@@ -21,9 +21,9 @@ struct MutualFundCatalogTests {
     }
 
     @Test
-    func showsFiveProductsUntilExpanded() {
+    func showsFiveProductsInBackendOrderUntilExpanded() {
         var catalog = makeCatalog()
-        #expect(catalog.matchingProducts.count == 7)
+        #expect(catalog.matchingProducts.map(\.id) == ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf"])
         #expect(catalog.visibleProducts.count == MutualFundRules.previewCount)
         #expect(catalog.isExpandable)
 
@@ -41,42 +41,22 @@ struct MutualFundCatalogTests {
     }
 
     @Test
-    func filtersCombineManagersAndCurrency() {
+    func currencyNarrowsTheList() {
         var catalog = makeCatalog()
-        catalog.toggleManager("Manajer A")
-        #expect(catalog.matchingProducts.allSatisfy { $0.manager == "Manajer A" })
-        #expect(catalog.matchingProducts.count == 4)
-
+        #expect(catalog.currencies == ["IDR", "USD"])
         catalog.selectCurrency("USD")
         #expect(catalog.matchingProducts.map(\.id) == ["golf"])
-
-        catalog.toggleManager("Manajer A")
         catalog.selectCurrency(nil)
         #expect(catalog.matchingProducts.count == 7)
     }
 
     @Test
-    func filterChoicesComeFromTheChosenCategory() {
+    func changingCategoryClosesTheLongList() {
         var catalog = makeCatalog()
-        #expect(catalog.managers == ["Manajer A", "Manajer B"])
-        #expect(catalog.currencies == ["IDR", "USD"])
-
-        catalog.select(.equity)
-        #expect(catalog.managers == ["Manajer C"])
-        #expect(catalog.currencies == ["IDR"])
-    }
-
-    @Test
-    func changingCategoryResetsFilterAndExpansion() {
-        var catalog = makeCatalog()
-        catalog.toggleManager("Manajer A")
         catalog.expand()
         catalog.select(.equity)
         catalog.select(.moneyMarket)
-
-        #expect(catalog.filter == MutualFundFilter())
         #expect(!catalog.isExpanded)
-        #expect(catalog.matchingProducts.count == 7)
     }
 
     @Test
@@ -84,21 +64,13 @@ struct MutualFundCatalogTests {
         var catalog = makeCatalog()
         catalog.selectCurrency("IDR")
         catalog.select(.equity)
-        #expect(catalog.filter.currency == "IDR")
+        #expect(catalog.currency == "IDR")
 
         catalog.select(.moneyMarket)
         catalog.selectCurrency("USD")
         catalog.select(.equity)
-        #expect(catalog.filter.currency == nil, "saham tidak punya produk USD")
+        #expect(catalog.currency == nil, "saham tidak punya produk USD")
         #expect(catalog.matchingProducts.map(\.id) == ["hotel"])
-    }
-
-    @Test
-    func selectingTheSameCategoryKeepsTheFilter() {
-        var catalog = makeCatalog()
-        catalog.toggleManager("Manajer A")
-        catalog.select(.moneyMarket)
-        #expect(catalog.filter.managers == ["Manajer A"])
     }
 
     @Test

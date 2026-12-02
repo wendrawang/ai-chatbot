@@ -135,7 +135,7 @@ struct MutualFundReviewSection: View {
 // MARK: - Helpers
 
 private extension MutualFundReviewSection {
-    var logoSize: CGFloat { CustomSizes.ValueCard.image.scaledToArtwork }
+    var logoSize: CGFloat { CustomSizes.Logo.size.scaledToArtwork }
 
     func downloadTitle(_ document: MutualFundDocument) -> String {
         String(format: String(ChatCopy.mutualFundDownload, locale: locale), locale: locale, document.title)

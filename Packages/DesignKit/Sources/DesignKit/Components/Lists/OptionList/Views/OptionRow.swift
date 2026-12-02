@@ -7,25 +7,16 @@
 
 import SwiftUI
 
-/// Satu baris pilihan: teks pilihan, penanda di kanan (radio untuk `.single`, kotak centang untuk `.multiple`), dan
-/// garis pemisah di bawahnya. Dipakai `OptionList` di bottom sheet, dan langsung oleh pemakai untuk pilihan yang tampil
-/// di dalam kartu. Status terpilih dan aksi milik pemakai.
+/// Satu baris di `OptionList`: teks pilihan, penanda di kanan, dan garis pemisah di bawahnya.
 @MainActor
-public struct OptionRow: View {
+struct OptionRow: View {
     @Environment(\.designColors) private var colors
-    private let item: OptionItem
-    private let mode: OptionSelectionMode
-    private let isSelected: Bool
-    private let onTap: () -> Void
+    let item: OptionItem
+    let mode: OptionSelectionMode
+    let isSelected: Bool
+    let onTap: () -> Void
 
-    public init(item: OptionItem, mode: OptionSelectionMode, isSelected: Bool, onTap: @escaping () -> Void) {
-        self.item = item
-        self.mode = mode
-        self.isSelected = isSelected
-        self.onTap = onTap
-    }
-
-    public var body: some View {
+    var body: some View {
         Button(action: onTap) {
             HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
                 label

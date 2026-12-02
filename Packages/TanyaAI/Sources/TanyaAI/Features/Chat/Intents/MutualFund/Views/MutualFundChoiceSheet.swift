@@ -60,7 +60,7 @@ private extension MutualFundChoiceSheet {
         case .category:
             return catalog.category.map(Self.optionID(of:)) ?? String()
         case .currency:
-            return catalog.filter.currency ?? Self.allCurrenciesID
+            return catalog.currency ?? Self.allCurrenciesID
         }
     }
 

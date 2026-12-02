@@ -19,6 +19,7 @@ struct MutualFundCard: View {
     var body: some View {
         IntentStepCard(
             title: .mutualFundTitle,
+            subtitle: .mutualFundSubtitle,
             stage: flow.state.stage,
             step: flow.state.step,
             identifiers: IntentStepCardIdentifiers(
@@ -36,7 +37,6 @@ struct MutualFundCard: View {
             MutualFundReviewSection(review: review, flow: flow)
         } else {
             MutualFundCatalogSection(
-                riskProfile: flow.state.riskProfile,
                 catalog: flow.state.catalog,
                 flow: flow,
                 onChoose: onChoose

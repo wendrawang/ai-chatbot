@@ -13,7 +13,6 @@ import Foundation
 @MainActor
 final class MutualFundServiceDouble: MutualFundService {
     var validationError: Error?
-    var riskProfileResult: Result<MutualFundRiskProfile, Error> = .success(MutualFundRiskProfile(name: "Moderat"))
     var productsResult: Result<[MutualFundProduct], Error> = .success(MutualFundFixture.products)
     var detailResult: Result<MutualFundDetail, Error> = .success(MutualFundFixture.detail(productID: "alpha"))
     var chartResult: Result<MutualFundChart, Error> = .success(MutualFundFixture.chart)
@@ -22,8 +21,6 @@ final class MutualFundServiceDouble: MutualFundService {
     var chartReplies: [MutualFundPeriod: [MutualFundReply<MutualFundChart>]] = [:]
     /// Jawaban detail berurutan; habis = `detailResult`.
     var detailReplies: [MutualFundReply<MutualFundDetail>] = []
-    /// Dipanggil sebelum `riskProfile()` selesai; untuk menahan profil risiko sampai daftar tampil.
-    var beforeRiskProfile: (() async -> Void)?
     private(set) var calls: [String] = []
     private(set) var chartRequests: [MutualFundPeriod] = []
     private(set) var openedDocuments: [MutualFundDocument] = []
@@ -32,12 +29,6 @@ final class MutualFundServiceDouble: MutualFundService {
     func validate() async throws {
         calls.append("validate")
         if let validationError { throw validationError }
-    }
-
-    func riskProfile() async throws -> MutualFundRiskProfile {
-        calls.append("riskProfile")
-        await beforeRiskProfile?()
-        return try riskProfileResult.get()
     }
 
     func products() async throws -> [MutualFundProduct] {
