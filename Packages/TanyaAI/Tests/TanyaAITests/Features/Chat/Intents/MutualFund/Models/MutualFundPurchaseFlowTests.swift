@@ -17,12 +17,12 @@ struct MutualFundPurchaseFlowTests {
     @Test
     func confirmingTheProductOpensThePurchaseWithTheDefaultAccount() async throws {
         let fixture = await readyFlow()
-        fixture.flow.amountDigits = "5"
+        fixture.flow.amount = 5
         try await MutualFundFlowFixture.openPurchase(on: fixture.flow)
 
         #expect(fixture.flow.state.step == .purchase)
         #expect(fixture.flow.state.purchase?.account == .loaded(MutualFundFixture.accounts.first))
-        #expect(fixture.flow.amountDigits.isEmpty, "nominal lama tidak terbawa")
+        #expect(fixture.flow.amount == nil, "nominal lama tidak terbawa")
         #expect(fixture.service.calls.filter { $0 == "defaultAccount" }.count == 1)
     }
 
@@ -34,6 +34,23 @@ struct MutualFundPurchaseFlowTests {
 
         #expect(fixture.flow.state.purchase?.account == .loaded(nil))
         #expect(!fixture.flow.isPurchaseConfirmable)
+    }
+
+    /// Tanpa rekening bawaan (BE tidak punya atau gagal), nasabah memilih dari sheet lalu bisa melanjutkan.
+    @Test
+    func accountChosenFromTheSheetReplacesAMissingDefault() async throws {
+        let fixture = await readyFlow()
+        let flow = fixture.flow
+        fixture.service.defaultAccountResult = .success(nil)
+        try await MutualFundFlowFixture.openPurchase(on: flow)
+        flow.amount = 100_000
+        flow.acceptTerms()
+        #expect(!flow.isPurchaseConfirmable, "sumber dana masih kosong")
+
+        await flow.loadAccounts()
+        flow.selectAccount("current")
+        #expect(flow.isPurchaseConfirmable)
+        #expect(flow.request?.accountID == "current")
     }
 
     @Test
@@ -79,14 +96,14 @@ struct MutualFundPurchaseFlowTests {
         let fixture = await readyFlow()
         let flow = fixture.flow
         try await MutualFundFlowFixture.openPurchase(on: flow)
-        flow.amountDigits = "100000"
+        flow.amount = 100_000
         #expect(!flow.isPurchaseConfirmable, "S&K belum disetujui")
         flow.acceptTerms()
         #expect(flow.isPurchaseConfirmable)
-        flow.amountDigits = "0"
+        flow.amount = .zero
         #expect(!flow.isPurchaseConfirmable)
 
-        flow.amountDigits = "100000"
+        flow.amount = 100_000
         let request = MutualFundPurchaseRequest(
             productID: "alpha", accountID: "saving", amount: 100_000, currency: "IDR")
         #expect(flow.request == request)

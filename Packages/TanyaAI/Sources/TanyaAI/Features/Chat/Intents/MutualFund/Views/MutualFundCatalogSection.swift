@@ -58,7 +58,7 @@ struct MutualFundCatalogSection: View {
                 )
                 .accessibilityIdentifier(ChatElementIdentifier.mutualFundCategory)
                 SelectField(
-                    value: catalog.currency ?? String(ChatCopy.mutualFundCurrencyAll, locale: locale),
+                    value: catalog.currency,
                     placeholder: String(ChatCopy.mutualFundCurrency, locale: locale),
                     onTap: { onChoose(.currency) }
                 )

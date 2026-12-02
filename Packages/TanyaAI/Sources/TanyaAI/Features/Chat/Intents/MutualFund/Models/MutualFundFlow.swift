@@ -19,11 +19,11 @@ final class MutualFundFlow: ObservableObject {
             onChange(self, state)
         }
     }
-    /// Angka nominal tanpa pemisah, mis. "88000000"; field menampilkannya terformat. Berubah = pemeriksaan host
-    /// sebelumnya tidak berlaku lagi.
-    @Published var amountDigits = String() {
+    /// Nominal pembelian dari `AmountField`; nil = belum diisi. Berubah = pemeriksaan host sebelumnya tidak berlaku
+    /// lagi.
+    @Published var amount: Decimal? {
         didSet {
-            guard amountDigits != oldValue else { return }
+            guard amount != oldValue else { return }
             preparedRequest = nil
         }
     }
@@ -92,8 +92,7 @@ extension MutualFundFlow {
         state.catalog.select(category)
     }
 
-    /// Nil = semua mata uang.
-    func selectCurrency(_ currency: String?) {
+    func selectCurrency(_ currency: String) {
         state.catalog.selectCurrency(currency)
     }
 

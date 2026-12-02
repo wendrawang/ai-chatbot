@@ -9,7 +9,7 @@ import DesignKit
 import SwiftUI
 
 /// Isi bottom sheet jenis reksa dana, mata uang, atau sumber dana: satu pilihan, sama seperti Format di Surat
-/// Referensi. Ketukan langsung memilih dan menutup sheet. Jenis hanya yang punya produk; mata uang diawali "Semua";
+/// Referensi. Ketukan langsung memilih dan menutup sheet. Jenis dan mata uang hanya yang punya produk;
 /// rekening diambil dari host saat sheet dibuka.
 @MainActor
 struct MutualFundChoiceSheet: View {
@@ -66,9 +66,7 @@ private extension MutualFundChoiceSheet {
         case .category:
             return catalog.categories.map { OptionItem(id: $0, title: $0) }
         case .currency:
-            let all = OptionItem(
-                id: Self.allCurrenciesID, title: String(ChatCopy.mutualFundCurrencyAll, locale: locale))
-            return [all] + catalog.currencies.map { OptionItem(id: $0, title: $0) }
+            return catalog.currencies.map { OptionItem(id: $0, title: $0) }
         case .account:
             return flow.accountOptions?.value?.map { OptionItem(id: $0.id, title: $0.title, subtitle: $0.subtitle) }
         }
@@ -79,21 +77,18 @@ private extension MutualFundChoiceSheet {
         case .category:
             return catalog.category ?? String()
         case .currency:
-            return catalog.currency ?? Self.allCurrenciesID
+            return catalog.currency ?? String()
         case .account:
             return (flow.state.purchase?.account.value ?? nil)?.id ?? String()
         }
     }
-
-    /// Id teknis "Semua"; kode mata uang dari BE tidak pernah kosong.
-    static let allCurrenciesID = String()
 
     func select(_ id: String) {
         switch field {
         case .category:
             flow.select(id)
         case .currency:
-            flow.selectCurrency(id == Self.allCurrenciesID ? nil : id)
+            flow.selectCurrency(id)
         case .account:
             flow.selectAccount(id)
         }

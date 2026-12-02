@@ -21,7 +21,7 @@ struct MutualFundPurchaseRaceTests {
         let fixture = await readyFlow()
         let flow = fixture.flow
         try await MutualFundFlowFixture.fillPurchase(on: flow)
-        fixture.service.beforePrepare = { flow.amountDigits = "200000" }
+        fixture.service.beforePrepare = { flow.amount = 200_000 }
         let isReady = await flow.prepare()
 
         #expect(!isReady, "nominal berubah setelah diperiksa; pengguna harus menekan Konfirmasi lagi")
@@ -51,7 +51,7 @@ struct MutualFundPurchaseRaceTests {
         try await MutualFundFlowFixture.fillPurchase(on: flow)
         let isReady = await flow.prepare()
         try #require(isReady)
-        flow.amountDigits = "200000"
+        flow.amount = 200_000
         let receipt = try await flow.submit(pin: "123456")
 
         #expect(receipt == nil)

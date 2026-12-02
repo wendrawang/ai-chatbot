@@ -43,12 +43,12 @@ struct MutualFundCatalogTests {
     @Test
     func showsFiveProductsInBackendOrderUntilExpanded() {
         var catalog = makeCatalog()
-        #expect(catalog.matchingProducts.map(\.id) == ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf"])
+        #expect(catalog.matchingProducts.map(\.id) == ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"])
         #expect(catalog.visibleProducts.count == MutualFundRules.previewCount)
         #expect(catalog.isExpandable)
 
         catalog.expand()
-        #expect(catalog.visibleProducts.count == 7)
+        #expect(catalog.visibleProducts.count == 6)
         #expect(!catalog.isExpandable)
     }
 
@@ -80,14 +80,15 @@ struct MutualFundCatalogTests {
         #expect(!catalog.isExpandable)
     }
 
+    /// Tanpa pilihan "Semua": mata uang pertama jenis itu terpilih sejak awal dan daftar selalu satu mata uang.
     @Test
-    func currencyNarrowsTheList() {
+    func oneCurrencyIsAlwaysChosen() {
         var catalog = makeCatalog()
         #expect(catalog.currencies == ["IDR", "USD"])
+        #expect(catalog.currency == "IDR")
+        #expect(!catalog.matchingProducts.contains { $0.currency != "IDR" })
         catalog.selectCurrency("USD")
         #expect(catalog.matchingProducts.map(\.id) == ["golf"])
-        catalog.selectCurrency(nil)
-        #expect(catalog.matchingProducts.count == 7)
     }
 
     @Test
@@ -109,7 +110,7 @@ struct MutualFundCatalogTests {
         catalog.select("Pasar Uang")
         catalog.selectCurrency("USD")
         catalog.select("Saham")
-        #expect(catalog.currency == nil, "saham tidak punya produk USD")
+        #expect(catalog.currency == "IDR", "saham tidak punya produk USD, jadi kembali ke mata uang pertama")
         #expect(catalog.matchingProducts.map(\.id) == ["hotel"])
     }
 

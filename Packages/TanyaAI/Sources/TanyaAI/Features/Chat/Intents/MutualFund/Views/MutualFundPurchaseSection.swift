@@ -15,8 +15,6 @@ import SwiftUI
 struct MutualFundPurchaseSection: View {
     @Environment(\.locale) private var locale
     @Environment(\.designColors) private var colors
-    /// Teks field apa adanya; diformat ulang setiap berubah, yang disimpan flow hanya angkanya.
-    @State private var amountInput = String()
     let purchase: MutualFundPurchase
     @ObservedObject var flow: MutualFundFlow
     let onSheet: (MutualFundSheetRequest) -> Void
@@ -48,15 +46,13 @@ struct MutualFundPurchaseSection: View {
     }
 
     private var amountField: some View {
-        TextInputField(
+        AmountField(
             label: String(ChatCopy.mutualFundAmount, locale: locale),
-            text: $amountInput,
-            placeholder: String(ChatCopy.mutualFundAmountPlaceholder, locale: locale),
-            keyboard: .numberPad
+            value: $flow.amount,
+            currency: purchase.product.currency,
+            placeholder: String(ChatCopy.mutualFundAmountPlaceholder, locale: locale)
         )
         .accessibilityIdentifier(ChatElementIdentifier.mutualFundAmount)
-        .onAppear { amountInput = formattedAmount(flow.amountDigits) }
-        .onChange(of: amountInput, perform: reformatAmount)
     }
 
     @ViewBuilder
@@ -117,29 +113,11 @@ struct MutualFundPurchaseSection: View {
 
 private extension MutualFundPurchaseSection {
     var iconSize: CGFloat { FigmaSize.weightIconSmall.scaledToArtwork }
-
-    func formattedAmount(_ digits: String) -> String {
-        MutualFundFormat.amount(digits, currency: purchase.product.currency, locale: locale)
-    }
 }
 
 // MARK: - Actions
 
 private extension MutualFundPurchaseSection {
-    /// Field menampilkan "IDR 88.000.000"; yang disimpan hanya angkanya. Teks ditulis balik di sini karena binding
-    /// terhitung tidak memperbarui `TextField` yang sedang diedit.
-    func reformatAmount(_ text: String) {
-        guard let digits = MutualFundFormat.amountDigits(from: text, locale: locale) else {
-            // Pecahan bukan nol ditolak; field kembali ke nominal terakhir.
-            amountInput = formattedAmount(flow.amountDigits)
-            return
-        }
-        flow.amountDigits = digits
-        let formatted = formattedAmount(digits)
-        guard formatted != text else { return }
-        amountInput = formatted
-    }
-
     /// Pemeriksaan host dulu; sheet PIN dibuka hanya setelah sukses.
     func confirm() {
         Task {

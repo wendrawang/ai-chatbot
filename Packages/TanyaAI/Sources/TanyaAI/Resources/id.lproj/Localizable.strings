@@ -81,7 +81,6 @@
 "mutualFund.showMore" = "Tampilkan lebih banyak";
 "mutualFund.category" = "Jenis reksa dana";
 "mutualFund.filter.currency" = "Mata uang";
-"mutualFund.currency.all" = "Semua";
 "mutualFund.empty" = "Saat ini, tidak ada produk yang tersedia. Lihat jenis Reksa Dana lain dan pilih yang tepat untukmu.";
 "mutualFund.products.failed" = "Daftar reksa dana belum bisa dimuat.";
 "mutualFund.detail.failed" = "Detail produk belum bisa dimuat.";

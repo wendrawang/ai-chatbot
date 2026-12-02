@@ -34,7 +34,7 @@ extension MutualFundFlow {
     /// "Konfirmasi" di langkah informasi produk: masuk ke langkah pembelian dan mengambil rekening bawaan.
     func confirmProduct() {
         guard let review = state.review, let detail = review.detail.value, state.purchase == nil else { return }
-        amountDigits = String()
+        amount = nil
         preparedRequest = nil
         accountOptions = nil
         terms = nil

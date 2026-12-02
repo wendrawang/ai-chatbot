@@ -304,18 +304,20 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   PIN. Produk yang request detailnya masih berjalan tidak diminta lagi. Dokumen, link S&K, dan bukti transaksi
   diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
 - `products()` = satu daftar penuh dari BE. Tiap produk membawa nama jenis, mata uang, metrik, NAB, nama, dan flag
-  di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana (urutan = kemunculan pertama di BE, nama
-  jenis tampil apa adanya tanpa copy lokal).
+  di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana. Jenis urut kemunculan pertama di BE dan
+  tampil apa adanya tanpa copy lokal; mata uang urut abjad per jenis, selalu satu terpilih (tanpa "Semua", default
+  yang pertama, dipertahankan saat ganti jenis bila jenis baru memilikinya).
 - Langkah 1 (Figma): "Pilih Kategori" dengan jenis reksa dana (sisa lebar) dan mata uang (selebar isinya), pilihannya
   di bottom sheet `OptionList` satu pilihan; peringatan bila jenis terpilih punya produk dengan `isAboveRiskProfile`
   dari BE; baris produk (`ValueRow`: nama maksimal dua baris, NAB, badge label + angka dari BE seperti
-  "YTM ↗ 7,17%") sesuai urutan BE, lima dulu lalu "Tampilkan lebih banyak/sedikit", atau `EmptyState`. "Batalkan" selalu ada dan mengakhiri form.
+  "YTM ↗ 7,17%") sesuai urutan BE, lima dulu lalu "Tampilkan lebih banyak/sedikit", atau `EmptyState`. "Batalkan"
+  selalu ada dan mengakhiri form.
 - Langkah 2: kepala produk (logo/inisial, jenis, risiko sesuai/tidak), "Informasi Produk" (`KeyValueRow`),
   `ProportionBar` alokasi aset (warna BE bila ada, palet bila tidak), dokumen berpasangan. Batalkan = kembali ke
   daftar dengan pilihan sebelumnya; Konfirmasi = langkah 3.
-- Langkah 3: sumber dana (`SelectField`, rekening bawaan dari host, daftar di sheet), nominal (`TextInputField`
-  angka, ditampilkan terformat), S&K (sheet tinggi maksimum berisi `HTMLContent` + tombol Setuju di bawah), biaya
-  sudah termasuk (selalu aktif). Konfirmasi = `prepare` dengan spinner; gagal = error host, sukses = sheet PIN
+- Langkah 3: sumber dana (`SelectField`, rekening bawaan dari host, daftar di sheet), nominal (`AmountField`:
+  `UITextField` yang memformat setiap ketikan, pemisah ribuan/desimal sesuai bahasa, pecahan maksimal dua digit),
+  S&K (sheet tinggi maksimum berisi `HTMLContent` + tombol Setuju di bawah), biaya sudah termasuk (selalu aktif). Konfirmasi = `prepare` dengan spinner; gagal = error host, sukses = sheet PIN
   (`TransactionPIN`, bersama Surat Referensi). PIN ditolak = pesan di bawah titik; ACK gagal = sheet ditutup lalu
   error host. Sukses = kartu hasil dengan "Lihat Bukti Transaksi" (deeplink host) dan `success-id` ke gateway.
 - Grafik tidak ada di desain terbaru; `LineChart` dan `ChoiceChip` sudah dihapus.

@@ -128,7 +128,7 @@ extension MutualFundFlow {
     /// Pembelian dari isi langkah pembelian; nil bila rekening belum dipilih atau nominal belum diisi.
     var request: MutualFundPurchaseRequest? {
         guard let purchase = state.purchase, let account = purchase.account.value ?? nil,
-            let amount = Decimal(string: amountDigits), amount > .zero
+            let amount, amount > .zero
         else { return nil }
         return MutualFundPurchaseRequest(
             productID: purchase.product.id,

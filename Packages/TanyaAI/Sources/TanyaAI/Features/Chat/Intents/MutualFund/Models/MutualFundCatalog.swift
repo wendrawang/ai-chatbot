@@ -8,13 +8,14 @@
 import Foundation
 
 /// Langkah pilih produk: jenis reksa dana, mata uang, lalu produk sesuai urutan BE (lima dulu, sisanya lewat "Tampilkan
-/// lebih banyak", dan bisa ditutup lagi). Pilihan mata uang diambil dari produk jenis yang tampil; ganti jenis menutup
-/// daftar panjang dan mempertahankan mata uang hanya bila jenis baru juga memilikinya.
+/// lebih banyak", dan bisa ditutup lagi). Mata uang selalu satu yang terpilih (tanpa "Semua"), diambil dari produk
+/// jenis yang tampil; ganti jenis menutup daftar panjang dan mempertahankan mata uang hanya bila jenis baru juga
+/// memilikinya.
 struct MutualFundCatalog: Equatable {
     var products = MutualFundLoad<[MutualFundProduct]>.loading
-    /// Nil = semua mata uang.
-    private(set) var currency: String?
     private(set) var isExpanded = false
+    /// Nil = mata uang pertama jenis yang tampil.
+    private var chosenCurrency: String?
     /// Nil = jenis pertama di daftar BE.
     private var chosenCategory: String?
 
@@ -29,10 +30,14 @@ struct MutualFundCatalog: Equatable {
         return chosenCategory
     }
 
+    var currency: String? {
+        guard let chosenCurrency, currencies.contains(chosenCurrency) else { return currencies.first }
+        return chosenCurrency
+    }
+
     /// Produk jenis dan mata uang terpilih, urutan BE dipertahankan.
     var matchingProducts: [MutualFundProduct] {
-        guard let currency else { return categoryProducts }
-        return categoryProducts.filter { $0.currency == currency }
+        categoryProducts.filter { $0.currency == currency }
     }
 
     /// Satu kali filter untuk satu tampilan; tampilan membaca semua kebutuhannya dari sini.
@@ -53,13 +58,12 @@ struct MutualFundCatalog: Equatable {
         guard category != self.category else { return }
         chosenCategory = category
         isExpanded = false
-        guard let currency, !currencies.contains(currency) else { return }
-        self.currency = nil
+        guard let chosenCurrency, !currencies.contains(chosenCurrency) else { return }
+        self.chosenCurrency = nil
     }
 
-    /// Nil = semua mata uang.
-    mutating func selectCurrency(_ currency: String?) {
-        self.currency = currency
+    mutating func selectCurrency(_ currency: String) {
+        chosenCurrency = currency
     }
 
     mutating func expand() {

@@ -31,7 +31,7 @@ final class MutualFundUITests: XCTestCase {
         application.revealReferenceLetter(toggle)
         XCTAssertEqual(toggle.label, "Show more")
         toggle.tap()
-        XCTAssertEqual(products.count, 7, "semua produk pasar uang")
+        XCTAssertEqual(products.count, 6, "semua produk pasar uang IDR")
         application.revealReferenceLetter(toggle)
         XCTAssertEqual(toggle.label, "Show less")
         toggle.tap()
@@ -44,7 +44,7 @@ final class MutualFundUITests: XCTestCase {
         let currency = application.buttons["chat.mutualFund.currency"]
         application.revealReferenceLetter(category)
         XCTAssertEqual(category.value as? String, "Pasar Uang", "nama jenis dari BE, tidak diterjemahkan")
-        XCTAssertEqual(currency.value as? String, "All")
+        XCTAssertEqual(currency.value as? String, "IDR", "tanpa Semua: mata uang pertama terpilih")
         XCTAssertEqual(currency.frame.minY, category.frame.minY, accuracy: 1, "di samping jenis reksa dana")
         XCTAssertLessThan(currency.frame.width, category.frame.width, "mata uang lebih sempit")
         XCTAssertFalse(element("chat.mutualFund.riskWarning").exists)

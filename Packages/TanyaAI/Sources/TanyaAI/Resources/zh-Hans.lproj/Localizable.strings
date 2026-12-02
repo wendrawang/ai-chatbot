@@ -81,7 +81,6 @@
 "mutualFund.showMore" = "显示更多";
 "mutualFund.category" = "基金类型";
 "mutualFund.filter.currency" = "货币";
-"mutualFund.currency.all" = "全部";
 "mutualFund.empty" = "目前没有可用的产品。请查看其他基金类型并选择适合您的产品。";
 "mutualFund.products.failed" = "暂时无法加载基金列表。";
 "mutualFund.detail.failed" = "暂时无法加载产品详情。";

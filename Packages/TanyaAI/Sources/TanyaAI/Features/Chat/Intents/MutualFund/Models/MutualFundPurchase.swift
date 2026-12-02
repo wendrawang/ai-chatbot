@@ -6,7 +6,7 @@
 //
 
 /// Langkah pembelian: sumber dana, persetujuan syarat & ketentuan, dan pemeriksaan sebelum PIN. Nominal yang sedang
-/// diketik tidak ada di sini (lihat `MutualFundFlow.amountDigits`) supaya ketikan tidak mengukur ulang baris chat.
+/// diketik tidak ada di sini (lihat `MutualFundFlow.amount`) supaya ketikan tidak mengukur ulang baris chat.
 struct MutualFundPurchase: Equatable {
     let product: MutualFundProduct
     let detail: MutualFundDetail

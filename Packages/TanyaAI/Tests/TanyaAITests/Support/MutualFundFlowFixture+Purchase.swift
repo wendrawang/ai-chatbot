@@ -23,7 +23,7 @@ extension MutualFundFlowFixture {
     /// Langkah pembelian yang siap dikonfirmasi: rekening bawaan, nominal, dan S&K disetujui.
     static func fillPurchase(on flow: MutualFundFlow) async throws {
         try await openPurchase(on: flow)
-        flow.amountDigits = "100000"
+        flow.amount = 100_000
         flow.acceptTerms()
     }
 

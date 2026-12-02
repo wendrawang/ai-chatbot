@@ -47,20 +47,8 @@ enum MutualFundFormat {
     }
 
     /// Nominal yang sedang diketik: angka saja ("88000000") menjadi "IDR 88.000.000"; kosong tetap kosong.
-    static func amount(_ digits: String, currency: String, locale: Locale) -> String {
-        guard let value = Decimal(string: digits) else { return String() }
-        return "\(currency) \(value.formatted(.number.precision(.fractionLength(Int.zero)).locale(locale)))"
-    }
 
     /// Huruf awal dua kata pertama, huruf besar: "Manulife Saham Andalan" = "MS".
-    /// Angka nominal dari isi field. Bagian setelah pemisah desimal locale (mis. tempelan "IDR 100.000,00") bukan digit
-    /// tambahan: pecahan nol dibuang, pecahan bukan nol ditolak (nil) karena nominal hanya bilangan bulat.
-    static func amountDigits(from text: String, locale: Locale) -> String? {
-        let parts = text.components(separatedBy: locale.decimalSeparator ?? String())
-        let fraction = parts.dropFirst().joined().compactMap(\.wholeNumberValue)
-        guard fraction.allSatisfy({ $0 == .zero }) else { return nil }
-        return (parts.first ?? text).filter { $0.isASCII && $0.isNumber }
-    }
 
     static func initials(of name: String) -> String {
         name.split(separator: " ").prefix(initialsCount).compactMap(\.first).map(String.init).joined().uppercased()

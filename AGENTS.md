@@ -3,7 +3,8 @@
 Scope branch ini adalah migrasi bertahap: fondasi DesignKit, font package,
 screen kosong dengan composer, dan shared header dengan boundary/blur scroll.
 Konten dummy untuk mengecek scroll hanya berada pada sandbox. iOS 15. Gunakan SwiftUI; UIKit hanya untuk editor
-multiline terukur, table daftar pesan (`ChatTable`) dan bridge presentasi terisolasi. Flow chat lengkap tetap
+multiline terukur, field nominal (`AmountField`, karena tulis-balik format di `TextField` SwiftUI menghilangkan
+ketikan beruntun), table daftar pesan (`ChatTable`) dan bridge presentasi terisolasi. Flow chat lengkap tetap
 tersedia pada history/main.
 
 ## Sumber keputusan
@@ -151,7 +152,8 @@ tersedia pada history/main.
   garis pemisah = `SeparatorLine`, kartu alur bertahap = `StepCard` (memakai `StepIndicator`), label kapsul
   berwarna = `ToneBadge`, baris item dengan nilai dan badge = `ValueRow`, baris label-nilai = `KeyValueRow`, bar
   komposisi + legenda = `ProportionBar`, kondisi kosong = `EmptyState`, tombol bergaris dengan ikon = `IconTextButton`,
-  HTML dari API (hanya S&K) = `HTMLContent`.
+  HTML dari API (hanya S&K) = `HTMLContent`, nominal uang (kode mata uang, pemisah sesuai bahasa, pecahan) =
+  `AmountField`.
   Nonaktif selalu lewat `.disabled(...)` dari pemakai; komponen membaca `@Environment(\.isEnabled)` untuk warnanya.
   Jangan menambah parameter `isEnabled` pada komponen: dua jalur untuk hal yang sama harus digabung lagi di setiap
   komponen. Pengecualian: `MessageComposer(isEnabled:)`, yang hanya mengunci tombol sementara draft tetap bisa diketik.
