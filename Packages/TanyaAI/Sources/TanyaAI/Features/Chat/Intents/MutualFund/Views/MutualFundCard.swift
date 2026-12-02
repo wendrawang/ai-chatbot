@@ -14,8 +14,8 @@ import SwiftUI
 struct MutualFundCard: View {
     @Environment(\.locale) private var locale
     @ObservedObject var flow: MutualFundFlow
-    /// Membuka bottom sheet jenis reksa dana milik kartu ini.
-    let onChooseCategory: () -> Void
+    /// Membuka bottom sheet jenis reksa dana atau mata uang milik kartu ini.
+    let onChoose: (MutualFundChoiceField) -> Void
 
     var body: some View {
         switch flow.state.stage {
@@ -79,7 +79,7 @@ struct MutualFundCard: View {
                 riskProfile: flow.state.riskProfile,
                 catalog: flow.state.catalog,
                 flow: flow,
-                onChooseCategory: onChooseCategory
+                onChoose: onChoose
             )
         }
     }

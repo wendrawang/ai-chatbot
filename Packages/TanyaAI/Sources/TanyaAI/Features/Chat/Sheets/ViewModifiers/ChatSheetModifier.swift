@@ -94,9 +94,9 @@ struct ChatSheetModifier: ViewModifier {
                     onSubmit: { try await bridge.submitReferenceLetter(pin: $0, messageID: id) }
                 )
             }
-        case .mutualFundCategory(let id):
+        case .mutualFundChoices(let id, let field):
             if let flow = bridge.mutualFunds[id] {
-                MutualFundCategorySheet(flow: flow, onClose: close)
+                MutualFundChoiceSheet(flow: flow, field: field, onClose: close)
             }
         }
     }

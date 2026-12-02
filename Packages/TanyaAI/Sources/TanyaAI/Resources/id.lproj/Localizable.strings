@@ -92,6 +92,7 @@
 "mutualFund.sort.assets" = "Dana kelolaan terbesar";
 "mutualFund.filter.manager" = "Manajer investasi";
 "mutualFund.filter.currency" = "Mata uang";
+"mutualFund.currency.all" = "Semua";
 "mutualFund.empty" = "Tidak ada produk yang sesuai filter.";
 "mutualFund.products.failed" = "Daftar reksa dana belum bisa dimuat.";
 "mutualFund.seeAll" = "Lihat semua (%ld)";

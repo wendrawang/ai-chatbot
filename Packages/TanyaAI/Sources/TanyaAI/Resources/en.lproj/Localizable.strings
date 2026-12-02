@@ -92,6 +92,7 @@
 "mutualFund.sort.assets" = "Largest assets under management";
 "mutualFund.filter.manager" = "Investment manager";
 "mutualFund.filter.currency" = "Currency";
+"mutualFund.currency.all" = "All";
 "mutualFund.empty" = "No products match the filter.";
 "mutualFund.products.failed" = "The mutual fund list couldn't be loaded.";
 "mutualFund.seeAll" = "See all (%ld)";

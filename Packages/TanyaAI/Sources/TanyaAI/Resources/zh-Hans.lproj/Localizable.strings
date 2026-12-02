@@ -92,6 +92,7 @@
 "mutualFund.sort.assets" = "管理规模最大";
 "mutualFund.filter.manager" = "基金管理人";
 "mutualFund.filter.currency" = "货币";
+"mutualFund.currency.all" = "全部";
 "mutualFund.empty" = "没有符合筛选条件的产品。";
 "mutualFund.products.failed" = "暂时无法加载基金列表。";
 "mutualFund.seeAll" = "查看全部 (%ld)";

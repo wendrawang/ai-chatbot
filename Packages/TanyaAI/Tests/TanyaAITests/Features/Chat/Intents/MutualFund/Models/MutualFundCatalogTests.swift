@@ -41,17 +41,17 @@ struct MutualFundCatalogTests {
     }
 
     @Test
-    func filtersCombineManagersAndCurrencies() {
+    func filtersCombineManagersAndCurrency() {
         var catalog = makeCatalog()
         catalog.toggleManager("Manajer A")
         #expect(catalog.matchingProducts.allSatisfy { $0.manager == "Manajer A" })
         #expect(catalog.matchingProducts.count == 4)
 
-        catalog.toggleCurrency("USD")
+        catalog.selectCurrency("USD")
         #expect(catalog.matchingProducts.map(\.id) == ["golf"])
 
         catalog.toggleManager("Manajer A")
-        catalog.toggleCurrency("USD")
+        catalog.selectCurrency(nil)
         #expect(catalog.matchingProducts.count == 7)
     }
 
@@ -77,6 +77,20 @@ struct MutualFundCatalogTests {
         #expect(catalog.filter == MutualFundFilter())
         #expect(!catalog.isExpanded)
         #expect(catalog.matchingProducts.count == 7)
+    }
+
+    @Test
+    func currencySurvivesACategoryThatAlsoHasIt() {
+        var catalog = makeCatalog()
+        catalog.selectCurrency("IDR")
+        catalog.select(.equity)
+        #expect(catalog.filter.currency == "IDR")
+
+        catalog.select(.moneyMarket)
+        catalog.selectCurrency("USD")
+        catalog.select(.equity)
+        #expect(catalog.filter.currency == nil, "saham tidak punya produk USD")
+        #expect(catalog.matchingProducts.map(\.id) == ["hotel"])
     }
 
     @Test

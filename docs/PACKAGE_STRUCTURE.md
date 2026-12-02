@@ -288,10 +288,11 @@ bisa diukur saat hasilnya datang.
   tidak tampil, host menampilkan alasannya), lalu `riskProfile()` dan `products()` paralel (profil risiko gagal
   tidak menahan daftar), lalu `detail` dan `chart` paralel saat produk dipilih. Unduh dokumen dan "Lihat detail
   lengkap" diserahkan ke host (`openDocument`, `openProductDetail`).
-- Langkah 1: field jenis reksa dana (`SelectField`, pilihannya di bottom sheet `OptionList` seperti Format surat
-  referensi; hanya jenis yang punya produk), "Urutkan dan filter" di dalam kartu (urutan radio, manajer investasi
-  dan mata uang centang, pilihan dari jenis yang tampil; ganti jenis mengosongkan filter), lima produk lalu
-  "Lihat semua".
+- Langkah 1: field jenis reksa dana dan mata uang berdampingan (`SelectField`, pilihannya di bottom sheet
+  `OptionList` satu pilihan seperti Format surat referensi; jenis hanya yang punya produk, mata uang "Semua" lalu
+  mata uang produk jenis itu), "Urutkan dan filter" di dalam kartu (urutan radio, manajer investasi centang dari
+  jenis yang tampil; ganti jenis mengosongkan manajer, mata uang dipertahankan bila jenis baru memilikinya), lima
+  produk lalu "Lihat semua".
   Urut dan filter berjalan di app dari daftar lengkap.
 - Langkah 2 ringkas: kepala produk dari daftar, NAB + tanggal, perubahan per periode dari BE, grafik garis
   (`LineChart`, digambar `Path` karena Swift Charts iOS 16+, tanpa geser), tiga baris info, dokumen.

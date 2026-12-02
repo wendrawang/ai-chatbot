@@ -7,8 +7,9 @@
 
 import Foundation
 
-/// Langkah pilih produk: jenis reksa dana, urutan, filter, panel "Urutkan dan filter", dan "Lihat semua". Pilihan
-/// filter diambil dari produk jenis yang tampil, jadi ganti jenis mengosongkan filter dan menutup "Lihat semua".
+/// Langkah pilih produk: jenis reksa dana, mata uang, urutan, filter manajer investasi, panel "Urutkan dan filter", dan
+/// "Lihat semua". Pilihan mata uang dan manajer diambil dari produk jenis yang tampil, jadi ganti jenis mengosongkan
+/// filter manajer, menutup "Lihat semua", dan mempertahankan mata uang hanya bila jenis baru juga memilikinya.
 struct MutualFundCatalog: Equatable {
     var products = MutualFundLoad<[MutualFundProduct]>.loading
     var sort = MutualFundSort.name
@@ -50,17 +51,21 @@ struct MutualFundCatalog: Equatable {
 
     mutating func select(_ category: MutualFundCategory) {
         guard category != self.category else { return }
+        let currency = filter.currency
         chosenCategory = category
         filter = MutualFundFilter()
         isExpanded = false
+        guard let currency, currencies.contains(currency) else { return }
+        filter.selectCurrency(currency)
+    }
+
+    /// Nil = semua mata uang.
+    mutating func selectCurrency(_ currency: String?) {
+        filter.selectCurrency(currency)
     }
 
     mutating func toggleManager(_ manager: String) {
         filter.toggleManager(manager)
-    }
-
-    mutating func toggleCurrency(_ currency: String) {
-        filter.toggleCurrency(currency)
     }
 
     mutating func expand() {

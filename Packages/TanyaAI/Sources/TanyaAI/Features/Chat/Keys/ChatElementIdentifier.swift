@@ -38,6 +38,7 @@ enum ChatElementIdentifier {
     static let mutualFundCard = "chat.mutualFund.card"
     static let mutualFundRiskProfile = "chat.mutualFund.riskProfile"
     static let mutualFundCategory = "chat.mutualFund.category"
+    static let mutualFundCurrency = "chat.mutualFund.currency"
     static let mutualFundFilterToggle = "chat.mutualFund.filterToggle"
     static let mutualFundProduct = "chat.mutualFund.product"
     static let mutualFundSeeAll = "chat.mutualFund.seeAll"

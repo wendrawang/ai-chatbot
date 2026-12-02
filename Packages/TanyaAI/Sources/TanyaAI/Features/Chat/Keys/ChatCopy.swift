@@ -107,6 +107,7 @@ enum ChatCopy: String, CaseIterable {
     case mutualFundSortAssets = "mutualFund.sort.assets"
     case mutualFundManager = "mutualFund.filter.manager"
     case mutualFundCurrency = "mutualFund.filter.currency"
+    case mutualFundCurrencyAll = "mutualFund.currency.all"
     case mutualFundEmpty = "mutualFund.empty"
     case mutualFundProductsFailed = "mutualFund.products.failed"
     case mutualFundSeeAll = "mutualFund.seeAll"

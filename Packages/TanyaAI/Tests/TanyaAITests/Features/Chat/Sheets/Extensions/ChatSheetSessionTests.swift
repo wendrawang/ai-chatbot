@@ -39,11 +39,11 @@ struct ChatSheetSessionTests {
         #expect(leave.afterConversationChange() == leave)
     }
 
-    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet jenisnya ikut ditutup; sesi agen tidak
+    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet pilihannya ikut ditutup; sesi agen tidak
     /// berpengaruh.
     @Test
     func mutualFundSheetFollowsTheConversationOnly() {
-        let sheet = ChatSheet.mutualFundCategory(messageID: "fund")
+        let sheet = ChatSheet.mutualFundChoices(messageID: "fund", field: .currency)
         #expect(sheet.isCurrent(attachmentSession: nil, leaveSession: nil))
         #expect(sheet.afterConversationChange() == nil)
         #expect(sheet.afterReferenceLetterCompletion(in: []) == sheet)

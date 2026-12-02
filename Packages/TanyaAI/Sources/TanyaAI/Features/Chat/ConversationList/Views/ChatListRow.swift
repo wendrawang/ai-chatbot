@@ -99,7 +99,7 @@ private extension ChatListRow {
     @ViewBuilder
     func mutualFundCard(for message: ChatMessage) -> some View {
         if let flow = intents.mutualFund {
-            MutualFundCard(flow: flow) { onSheet(.mutualFundCategory(messageID: message.id)) }
+            MutualFundCard(flow: flow) { onSheet(.mutualFundChoices(messageID: message.id, field: $0)) }
                 .disabled(!intents.isEnabled)
         } else {
             MutualFundCard.history(locale: locale)

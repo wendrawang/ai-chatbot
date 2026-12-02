@@ -8,8 +8,9 @@
 import DesignKit
 import SwiftUI
 
-/// Isi "Urutkan dan filter" yang terbuka di dalam kartu: satu urutan (radio), lalu manajer investasi dan mata uang
-/// (centang, boleh lebih dari satu). Pilihan langsung berlaku tanpa tombol simpan.
+/// Isi "Urutkan dan filter" yang terbuka di dalam kartu: satu urutan (radio), lalu manajer investasi (centang, boleh
+/// lebih dari satu). Mata uang dipilih dari field di samping jenis reksa dana. Pilihan langsung berlaku tanpa tombol
+/// simpan.
 @MainActor
 struct MutualFundFilterPanel: View {
     @Environment(\.locale) private var locale
@@ -35,15 +36,6 @@ struct MutualFundFilterPanel: View {
                         mode: .multiple,
                         isSelected: catalog.filter.managers.contains(manager)
                     ) { flow.toggleManager(manager) }
-                }
-            }
-            group(.mutualFundCurrency) {
-                ForEach(catalog.currencies, id: \.self) { currency in
-                    OptionRow(
-                        item: OptionItem(id: currency, title: currency),
-                        mode: .multiple,
-                        isSelected: catalog.filter.currencies.contains(currency)
-                    ) { flow.toggleCurrency(currency) }
                 }
             }
         }

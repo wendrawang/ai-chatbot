@@ -15,12 +15,12 @@ enum ChatSheet: Hashable {
 
     case referenceLetterChoices(messageID: String, field: ReferenceLetterFieldID)
     case referenceLetterPIN(messageID: String)
-    /// Pilihan jenis reksa dana untuk kartu milik pesan ini.
-    case mutualFundCategory(messageID: String)
+    /// Pilihan jenis reksa dana atau mata uang untuk kartu milik pesan ini.
+    case mutualFundChoices(messageID: String, field: MutualFundChoiceField)
 
     var referenceLetterMessageID: String? {
         switch self {
-        case .attachment, .leaveAgent, .mutualFundCategory:
+        case .attachment, .leaveAgent, .mutualFundChoices:
             return nil
         case .referenceLetterChoices(let messageID, _), .referenceLetterPIN(let messageID):
             return messageID
@@ -28,7 +28,7 @@ enum ChatSheet: Hashable {
     }
 
     var mutualFundMessageID: String? {
-        guard case .mutualFundCategory(let messageID) = self else { return nil }
+        guard case .mutualFundChoices(let messageID, _) = self else { return nil }
         return messageID
     }
 }

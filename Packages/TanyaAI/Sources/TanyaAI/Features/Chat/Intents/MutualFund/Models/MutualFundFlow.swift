@@ -80,8 +80,9 @@ extension MutualFundFlow {
         state.catalog.toggleManager(manager)
     }
 
-    func toggleCurrency(_ currency: String) {
-        state.catalog.toggleCurrency(currency)
+    /// Nil = semua mata uang.
+    func selectCurrency(_ currency: String?) {
+        state.catalog.selectCurrency(currency)
     }
 
     func toggleFilterPanel() {

@@ -8,7 +8,8 @@
 import DesignKit
 import SwiftUI
 
-/// Langkah pilih produk: profil risiko, jenis reksa dana (pilihannya di bottom sheet), "Urutkan dan filter", lalu
+/// Langkah pilih produk: profil risiko, jenis reksa dana dan mata uang (pilihannya di bottom sheet), "Urutkan dan
+/// filter", lalu
 /// produk (lima dulu, sisanya lewat "Lihat semua"). Profil risiko dan daftar dimuat terpisah; salah satu gagal tidak
 /// menahan yang lain.
 @MainActor
@@ -18,8 +19,8 @@ struct MutualFundCatalogSection: View {
     let riskProfile: MutualFundLoad<MutualFundRiskProfile>
     let catalog: MutualFundCatalog
     let flow: MutualFundFlow
-    /// Membuka bottom sheet jenis reksa dana.
-    let onChooseCategory: () -> Void
+    /// Membuka bottom sheet jenis reksa dana atau mata uang.
+    let onChoose: (MutualFundChoiceField) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
@@ -55,7 +56,7 @@ struct MutualFundCatalogSection: View {
             TypingDots()
         case .loaded:
             VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-                categoryField
+                choiceFields
                 filterToggle
                 if catalog.isFilterOpen {
                     MutualFundFilterPanel(catalog: catalog, flow: flow)
@@ -67,14 +68,24 @@ struct MutualFundCatalogSection: View {
         }
     }
 
-    private var categoryField: some View {
-        SelectField(
-            label: String(ChatCopy.mutualFundCategory, locale: locale),
-            value: catalog.category.map { String($0.title, locale: locale) },
-            placeholder: String(ChatCopy.mutualFundCategory, locale: locale),
-            onTap: onChooseCategory
-        )
-        .accessibilityIdentifier(ChatElementIdentifier.mutualFundCategory)
+    /// Jenis dan mata uang berdampingan dengan lebar sama.
+    private var choiceFields: some View {
+        HStack(alignment: .top, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+            SelectField(
+                label: String(ChatCopy.mutualFundCategory, locale: locale),
+                value: catalog.category.map { String($0.title, locale: locale) },
+                placeholder: String(ChatCopy.mutualFundCategory, locale: locale),
+                onTap: { onChoose(.category) }
+            )
+            .accessibilityIdentifier(ChatElementIdentifier.mutualFundCategory)
+            SelectField(
+                label: String(ChatCopy.mutualFundCurrency, locale: locale),
+                value: catalog.filter.currency ?? String(ChatCopy.mutualFundCurrencyAll, locale: locale),
+                placeholder: String(ChatCopy.mutualFundCurrency, locale: locale),
+                onTap: { onChoose(.currency) }
+            )
+            .accessibilityIdentifier(ChatElementIdentifier.mutualFundCurrency)
+        }
     }
 
     private var filterToggle: some View {
