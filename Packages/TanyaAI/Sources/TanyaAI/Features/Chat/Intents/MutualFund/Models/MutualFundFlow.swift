@@ -37,6 +37,8 @@ final class MutualFundFlow: ObservableObject {
     var loadingDetails: Set<String> = []
     /// Pembelian yang lolos `prepare`; hanya ini yang dikirim bersama PIN. Nil = harus diperiksa host lagi.
     var preparedRequest: MutualFundPurchaseRequest?
+    /// Penanda langkah pembelian yang sedang terbuka; jawaban dari langkah yang sudah ditinggalkan diabaikan.
+    var purchaseID: UUID?
     /// Penanda request rekening dan S&K terakhir; jawaban request lama tidak menimpa yang terbaru.
     var accountsRequestID: UUID?
     var termsRequestID: UUID?

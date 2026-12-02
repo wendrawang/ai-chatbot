@@ -57,6 +57,18 @@ struct AmountFormatTests {
         #expect(englishPaste.value == Decimal(string: "1500.5"))
     }
 
+    /// Tempelan yang tidak sesuai format bahasa ditolak utuh, jadi nilai sebelumnya tetap: pemisah ribuan dengan
+    /// kelompok bukan tiga digit (mis. "100.50" pada bahasa Indonesia), tanda negatif, atau huruf lain.
+    @Test
+    func pasteThatDoesNotFitTheLanguageFormatIsRejected() {
+        #expect(indonesian.edit(String(), range: NSRange(), replacement: "100.50") == nil)
+        #expect(indonesian.edit(String(), range: NSRange(), replacement: "1.50.000") == nil)
+        #expect(indonesian.edit(String(), range: NSRange(), replacement: "-500") == nil)
+        #expect(indonesian.edit(String(), range: NSRange(), replacement: "500 rupiah") == nil)
+        #expect(indonesian.edit(String(), range: NSRange(), replacement: "1.500")?.value == 1_500)
+        #expect(english.edit(String(), range: NSRange(), replacement: "100.50")?.value == Decimal(string: "100.5"))
+    }
+
     /// Hapus tepat setelah pemisah ribuan menghapus digit sebelumnya, bukan pemisahnya saja.
     @Test
     func deletingAGroupingSeparatorDeletesTheDigitBeforeIt() throws {

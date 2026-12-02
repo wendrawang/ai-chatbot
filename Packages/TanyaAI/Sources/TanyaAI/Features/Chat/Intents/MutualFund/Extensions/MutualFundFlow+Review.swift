@@ -36,8 +36,7 @@ extension MutualFundFlow {
         guard let review = state.review, let detail = review.detail.value, state.purchase == nil else { return }
         amount = nil
         preparedRequest = nil
-        accountOptions = nil
-        terms = nil
+        startPurchaseSession()
         update { $0.purchase = MutualFundPurchase(product: review.product, detail: detail) }
         Task { await loadDefaultAccount() }
     }
@@ -71,9 +70,9 @@ private extension MutualFundFlow {
     }
 
     func loadDefaultAccount() async {
-        let productID = state.purchase?.product.id
+        let purchaseID = purchaseID
         let account = try? await service.defaultAccount()
-        guard state.purchase?.product.id == productID, state.purchase?.account == .loading else { return }
+        guard purchaseID != nil, self.purchaseID == purchaseID, state.purchase?.account == .loading else { return }
         update { $0.purchase?.account = .loaded(account ?? nil) }
     }
 }

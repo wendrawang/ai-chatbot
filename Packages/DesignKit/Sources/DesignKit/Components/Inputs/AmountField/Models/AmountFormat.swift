@@ -61,11 +61,44 @@ extension AmountFormat {
         return String(character) == decimalSeparator ? Self.rawSeparator : nil
     }
 
-    /// Isi yang diketik atau ditempel dalam bentuk mentah. Satu titik atau koma = pemisah desimal; tempelan panjang
-    /// dibaca dengan pemisah locale (mis. "IDR 100.000,00" pada bahasa Indonesia).
-    func rawInsert(_ replacement: String) -> String {
+    /// Isi yang diketik atau ditempel dalam bentuk mentah; nil = ditolak utuh. Satu titik atau koma = pemisah desimal.
+    func rawInsert(_ replacement: String) -> String? {
         if Self.typedSeparators.contains(replacement) { return String(Self.rawSeparator) }
-        return raw(of: replacement)
+        return pastedRaw(replacement)
+    }
+
+    /// Tempelan dibaca dengan format bahasa (mis. "IDR 100.000,00" pada bahasa Indonesia): kode mata uang di depan
+    /// boleh, sisanya hanya digit, pemisah ribuan dengan kelompok tiga digit, dan satu pemisah desimal. Tanda negatif,
+    /// huruf lain, atau kelompok yang salah (mis. "100.50" pada bahasa Indonesia) ditolak, bukan dibuang diam-diam.
+    func pastedRaw(_ text: String) -> String? {
+        let parts = withoutCurrency(text).components(separatedBy: decimalSeparator)
+        guard parts.count <= 2, let integer = groupedDigits(parts[0]) else { return nil }
+        guard parts.count == 2 else { return integer }
+        guard parts[1].allSatisfy(Self.isDigit) else { return nil }
+        return integer + String(Self.rawSeparator) + parts[1]
+    }
+
+    func withoutCurrency(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard !currency.isEmpty, trimmed.hasPrefix(currency) else { return trimmed }
+        return String(trimmed.dropFirst(currency.count)).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Digit bulat tanpa pemisah ribuan; nil bila ada karakter lain atau kelompok bukan 1–3 digit lalu tepat 3 digit.
+    func groupedDigits(_ text: String) -> String? {
+        guard !groupingSeparator.isEmpty, text.contains(groupingSeparator) else {
+            return text.allSatisfy(Self.isDigit) ? text : nil
+        }
+        let groups = text.components(separatedBy: groupingSeparator)
+        guard (1...Self.groupSize).contains(groups[0].count),
+            groups.dropFirst().allSatisfy({ $0.count == Self.groupSize }),
+            groups.allSatisfy({ $0.allSatisfy(Self.isDigit) })
+        else { return nil }
+        return groups.joined()
+    }
+
+    static func isDigit(_ character: Character) -> Bool {
+        character.isASCII && character.isNumber
     }
 
     func value(raw: String) -> Decimal? {

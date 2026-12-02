@@ -20,7 +20,22 @@ extension MutualFundFlow {
     func backToReview() {
         guard state.outcome == nil else { return }
         preparedRequest = nil
+        endPurchaseSession()
         update { $0.purchase = nil }
+    }
+
+    /// Langkah pembelian baru: rekening, S&K, dan request yang masih berjalan dari langkah sebelumnya tidak berlaku.
+    func startPurchaseSession() {
+        endPurchaseSession()
+        purchaseID = UUID()
+    }
+
+    func endPurchaseSession() {
+        purchaseID = nil
+        accountsRequestID = nil
+        termsRequestID = nil
+        accountOptions = nil
+        terms = nil
     }
 
     func loadAccounts() async {

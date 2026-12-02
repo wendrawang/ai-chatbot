@@ -18,6 +18,8 @@ final class MutualFundServiceDouble: MutualFundService {
     /// Jawaban detail berurutan; habis = `detailResult`.
     var detailReplies: [MutualFundReply<MutualFundDetail>] = []
     var defaultAccountResult: Result<MutualFundAccount?, Error> = .success(MutualFundFixture.accounts.first)
+    /// Jawaban rekening bawaan berurutan; habis = `defaultAccountResult`.
+    var defaultAccountReplies: [MutualFundReply<MutualFundAccount?>] = []
     var accountsResult: Result<[MutualFundAccount], Error> = .success(MutualFundFixture.accounts)
     /// Jawaban daftar rekening berurutan; habis = `accountsResult`.
     var accountsReplies: [MutualFundReply<[MutualFundAccount]>] = []
@@ -58,7 +60,10 @@ final class MutualFundServiceDouble: MutualFundService {
 
     func defaultAccount() async throws -> MutualFundAccount? {
         calls.append("defaultAccount")
-        return try defaultAccountResult.get()
+        guard !defaultAccountReplies.isEmpty else { return try defaultAccountResult.get() }
+        let reply = defaultAccountReplies.removeFirst()
+        try? await Task.sleep(nanoseconds: reply.delay)
+        return try reply.result.get()
     }
 
     func accounts() async throws -> [MutualFundAccount] {

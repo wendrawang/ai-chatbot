@@ -37,7 +37,9 @@ struct MutualFundCatalog: Equatable {
 
     /// Produk jenis dan mata uang terpilih, urutan BE dipertahankan.
     var matchingProducts: [MutualFundProduct] {
-        categoryProducts.filter { $0.currency == currency }
+        // Dibaca sekali: `currency` menyusun ulang daftar mata uang setiap dipanggil.
+        let currency = currency
+        return categoryProducts.filter { $0.currency == currency }
     }
 
     /// Satu kali filter untuk satu tampilan; tampilan membaca semua kebutuhannya dari sini.

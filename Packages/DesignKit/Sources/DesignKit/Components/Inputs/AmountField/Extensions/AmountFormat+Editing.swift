@@ -8,13 +8,12 @@
 import Foundation
 
 extension AmountFormat {
-    /// Satu perubahan dari `UITextField` pada teks tampil. Nil = ditolak dan teks tidak berubah (huruf, pemisah desimal
-    /// kedua, pecahan atau digit bulat melebihi batas). Menghapus pemisah ribuan atau kode mata uang saja berarti
-    /// menghapus digit sebelum kursor.
+    /// Satu perubahan dari `UITextField` pada teks tampil. Nil = ditolak dan teks tidak berubah (huruf, tanda negatif,
+    /// tempelan di luar format bahasa, pemisah desimal kedua, pecahan atau digit bulat melebihi batas). Menghapus
+    /// pemisah ribuan atau kode mata uang saja berarti menghapus digit sebelum kursor.
     func edit(_ text: String, range: NSRange, replacement: String) -> AmountEdit? {
         let raw = Array(raw(of: text))
-        let insert = rawInsert(replacement)
-        guard !insert.isEmpty || replacement.isEmpty else { return nil }
+        guard let insert = rawInsert(replacement), !insert.isEmpty || replacement.isEmpty else { return nil }
         let end = rawLength(of: text, before: range.location + range.length)
         var start = rawLength(of: text, before: range.location)
         if replacement.isEmpty, start == end, range.length > .zero {
