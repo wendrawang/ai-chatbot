@@ -153,6 +153,10 @@ extension TanyaAIChatService {
         guard options.isSendingLateMessage || options.isSendingLateQuestion else { return }
         let isQuestion = options.isSendingLateQuestion
         schedule(after: SandboxOptions.lateMessageDelay) { service in
+            // Bersama `--mutual-fund-demo`: kartu reksa dana datang tanpa mengetik, jadi keyboard tidak menutupinya.
+            if !isQuestion, service.options.isMutualFundDemo {
+                return service.emit(service.frames.mutualFundMessage())
+            }
             let text = isQuestion ? SandboxGatewayFrames.lateQuestion : SandboxGatewayFrames.lateMessage
             let direction = isQuestion ? SandboxWireMessage.user : SandboxWireMessage.assistant
             service.emit(service.frames.message(direction: direction, text: text))

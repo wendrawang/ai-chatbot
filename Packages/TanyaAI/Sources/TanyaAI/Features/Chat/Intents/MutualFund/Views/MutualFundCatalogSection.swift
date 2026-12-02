@@ -121,7 +121,7 @@ struct MutualFundCatalogSection: View {
             productCard(product)
         }
         if catalog.isExpandable {
-            FilledButton(title: seeAllTitle, variant: .link, onTap: flow.expandProducts)
+            FilledButton(title: seeAllTitle, variant: .outlined, onTap: flow.expandProducts)
                 .accessibilityIdentifier(ChatElementIdentifier.mutualFundSeeAll)
         }
     }

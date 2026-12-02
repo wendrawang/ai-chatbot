@@ -39,7 +39,7 @@ final class SandboxMutualFundService: MutualFundService {
 
     func chart(productID: String, period: MutualFundPeriod) async throws -> MutualFundChart {
         try await wait()
-        return SandboxMutualFundData.chart(period: period)
+        return SandboxMutualFundData.chart(productID: productID, period: period)
     }
 
     func openDocument(_ document: MutualFundDocument) {}

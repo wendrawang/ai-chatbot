@@ -148,7 +148,7 @@ tersedia pada history/main.
   (`fillColor` untuk latar lain), spinner = `LoadingIndicator`, teks status kecil di bawah pesan = `StatusCaption`,
   titik menunggu jawaban = `TypingDots`, bar di bawah header = `ActionBanner`,
   error/warning singkat yang hilang sendiri = `Snackbar` + `SnackbarMessage` (teks + tone),
-  garis pemisah = `SeparatorLine`, progres alur bertahap = `StepProgress`, chip pilihan =
+  garis pemisah = `SeparatorLine`, kartu alur bertahap = `StepCard` (memakai `StepProgress`), chip pilihan =
   `ChoiceChip`, label kapsul berwarna = `ToneBadge`, kartu item bergambar = `ValueCard`, baris label-nilai =
   `KeyValueRow`, grafik garis = `LineChart`, baris pilihan di luar sheet = `OptionRow`.
   Nonaktif selalu lewat `.disabled(...)` dari pemakai; komponen membaca `@Environment(\.isEnabled)` untuk warnanya.

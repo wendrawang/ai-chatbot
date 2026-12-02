@@ -13,6 +13,7 @@ import SwiftUI
 @MainActor
 struct MutualFundChartSection: View {
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var isReduceMotionEnabled
     let review: MutualFundReview
     let flow: MutualFundFlow
 
@@ -58,14 +59,22 @@ struct MutualFundChartSection: View {
         }
     }
 
+    /// Chip terpilih selalu digeser ke dalam layar, termasuk saat detail dibuka dengan periode di ujung kanan.
     private var periods: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-                ForEach(MutualFundPeriod.allCases, id: \.self) { period in
-                    ChoiceChip(title: String(period.title, locale: locale), isSelected: review.period == period) {
-                        flow.select(period)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+                    ForEach(MutualFundPeriod.allCases, id: \.self) { period in
+                        ChoiceChip(title: String(period.title, locale: locale), isSelected: review.period == period) {
+                            flow.select(period)
+                        }
+                        .id(period)
                     }
                 }
+            }
+            .onAppear { proxy.scrollTo(review.period) }
+            .onChange(of: review.period) { period in
+                withAnimation(isReduceMotionEnabled ? nil : .default) { proxy.scrollTo(period) }
             }
         }
     }

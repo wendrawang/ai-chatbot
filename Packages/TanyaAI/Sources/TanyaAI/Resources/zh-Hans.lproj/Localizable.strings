@@ -71,8 +71,8 @@
 "referenceLetter.history" = "你曾申请过资信证明。";
 
 "mutualFund.title" = "基金购买表单";
-"mutualFund.step" = "第 %1$ld 步 · %2$@";
-"mutualFund.stepCounter" = "%1$ld/%2$ld";
+"intent.step" = "第 %1$ld 步 · %2$@";
+"intent.stepCounter" = "%1$ld/%2$ld";
 "mutualFund.step.choose" = "选择产品";
 "mutualFund.step.detail" = "产品详情";
 "mutualFund.riskProfile" = "您的风险评级：%@";

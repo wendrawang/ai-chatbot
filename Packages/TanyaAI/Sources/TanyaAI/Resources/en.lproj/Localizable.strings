@@ -71,8 +71,8 @@
 "referenceLetter.history" = "You previously requested a reference letter.";
 
 "mutualFund.title" = "Mutual fund purchase form";
-"mutualFund.step" = "Step %1$ld · %2$@";
-"mutualFund.stepCounter" = "%1$ld/%2$ld";
+"intent.step" = "Step %1$ld · %2$@";
+"intent.stepCounter" = "%1$ld/%2$ld";
 "mutualFund.step.choose" = "Choose product";
 "mutualFund.step.detail" = "Product details";
 "mutualFund.riskProfile" = "Your risk profile: %@";

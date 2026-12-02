@@ -280,6 +280,19 @@ melalui `--form-components-demo`. UI test alur Surat Referensi memakai
 untuk menguji ketiga kegagalan. `--reference-letter-slow-inquiry` menunda inquiry agar perubahan tinggi baris
 bisa diukur saat hasilnya datang.
 
+### Kartu bertahap bersama
+
+Intent yang berbentuk satu kartu dengan beberapa langkah (reksa dana sekarang, intent serupa kelak) memakai wadah yang
+sama, supaya tiap intent hanya menulis isi langkahnya:
+
+- DesignKit `StepCard`: permukaan kartu, `StepProgress` (judul, "Langkah n · nama", "n/total", bar), lalu isi.
+- TanyaAI `Intents/Views/IntentStepCard`: fase `IntentCardStage` (validasi = titik loading seperti jawaban bot,
+  validasi gagal = tanpa kartu, siap = `StepCard`), copy langkah `intent.step`/`intent.stepCounter`, dan
+  `IntentStepCardIdentifiers` untuk UI test.
+- Langkah intent conform ke `IntentStep` (`number`, `title`, `total`), biasanya enum seperti `MutualFundStep`.
+- Per intent tetap: service host (protocol), flow per pesan yang memegang state `Equatable` (dipublikasikan bridge
+  supaya table mengukur ulang baris), isi tiap langkah, dan sheet pilihan bila perlu.
+
 ### Intent reksa dana
 
 - Intent `buy-mutual-funds` dari pesan baru di stream membuat satu `MutualFundFlow` per ID pesan; history
@@ -310,7 +323,8 @@ Features/Chat/Intents/MutualFund/
 └── Views/        (MutualFundCard, CatalogSection, FilterPanel, ReviewSection, ChartSection, Failure)
 ```
 
-Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`, `--mutual-fund-risk-failure`.
+Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`, `--mutual-fund-risk-failure`. Bersama
+`--late-message`, kartu datang sendiri tanpa mengetik (keyboard tidak menutupi kartu, untuk screenshot).
 
 ## Panduan developer berikutnya
 

@@ -58,15 +58,18 @@ enum SandboxMutualFundData {
         )
     }
 
-    /// Gelombang turun-naik; periode berbeda memakai fase berbeda supaya grafik terlihat berganti.
-    static func chart(period: MutualFundPeriod) -> MutualFundChart {
+    /// Gelombang turun-naik yang berakhir di NAB produk; periode berbeda memakai fase berbeda supaya grafik terlihat
+    /// berganti.
+    static func chart(productID: String, period: MutualFundPeriod) -> MutualFundChart {
         let phase = Double(MutualFundPeriod.allCases.firstIndex(of: period) ?? 0)
         let start = Date().addingTimeInterval(-day * Double(pointCount))
-        let points = (0..<pointCount).map { index in
-            let wave = sin(Double(index) / 4 + phase) * 60 - Double(index) * 2
-            return MutualFundChartPoint(
+        let latest = NSDecimalNumber(decimal: detail(productID: productID).netAssetValue).doubleValue
+        let waves = (0..<pointCount).map { sin(Double($0) / 4 + phase) * latest / 25 - Double($0) * 2 }
+        let offset = latest - (waves.last ?? .zero)
+        let points = waves.enumerated().map { index, wave in
+            MutualFundChartPoint(
                 date: start.addingTimeInterval(day * Double(index)),
-                value: Decimal(1_450 + wave)
+                value: Decimal(((wave + offset) * 100).rounded() / 100)
             )
         }
         let first = points.first?.value ?? .zero

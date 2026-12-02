@@ -71,8 +71,8 @@
 "referenceLetter.history" = "Kamu pernah meminta surat referensi.";
 
 "mutualFund.title" = "Form pembelian reksa dana";
-"mutualFund.step" = "Langkah %1$ld · %2$@";
-"mutualFund.stepCounter" = "%1$ld/%2$ld";
+"intent.step" = "Langkah %1$ld · %2$@";
+"intent.stepCounter" = "%1$ld/%2$ld";
 "mutualFund.step.choose" = "Pilih produk";
 "mutualFund.step.detail" = "Detail produk";
 "mutualFund.riskProfile" = "Profil risiko kamu: %@";

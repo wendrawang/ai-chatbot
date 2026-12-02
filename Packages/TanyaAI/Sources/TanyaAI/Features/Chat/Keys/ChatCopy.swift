@@ -19,6 +19,10 @@ enum ChatCopy: String, CaseIterable {
     /// Label VoiceOver titik berdenyut di bawah pertanyaan selama bot menyiapkan jawaban; tidak tampil di layar.
     /// TODO: Copy sementara dari tim iOS; ganti dengan copy final UI/UX.
     case answerLoading = "chat.answerLoading"
+    /// Kartu bertahap intent (`IntentStepCard`): "Langkah n · nama langkah" dan penghitung "n/total".
+    /// TODO: Copy sementara dari tim iOS; ganti dengan copy final UI/UX.
+    case intentStep = "intent.step"
+    case intentStepCounter = "intent.stepCounter"
     case shortcutsTitle = "welcome.shortcutsTitle"
     /// Bagian yang bisa diketuk ditulis sebagai link Markdown; tujuannya diabaikan.
     case welcomeTerms = "welcome.terms"
@@ -86,8 +90,6 @@ enum ChatCopy: String, CaseIterable {
     case referenceLetterHistory = "referenceLetter.history"
     /// TODO: Copy sementara dari tim iOS; ganti dengan copy final UI/UX. Berlaku untuk semua key mutualFund.
     case mutualFundTitle = "mutualFund.title"
-    case mutualFundStep = "mutualFund.step"
-    case mutualFundStepCounter = "mutualFund.stepCounter"
     case mutualFundStepChoose = "mutualFund.step.choose"
     case mutualFundStepDetail = "mutualFund.step.detail"
     case mutualFundRiskProfile = "mutualFund.riskProfile"

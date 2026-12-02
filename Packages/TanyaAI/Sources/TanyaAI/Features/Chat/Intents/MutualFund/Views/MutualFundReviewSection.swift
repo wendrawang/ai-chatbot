@@ -113,7 +113,7 @@ struct MutualFundReviewSection: View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
             FilledButton(
                 title: String(ChatCopy.mutualFundFullDetail, locale: locale),
-                variant: .link,
+                variant: .outlined,
                 onTap: flow.openProductDetail
             )
             FilledButton(title: String(ChatCopy.mutualFundContinue, locale: locale), onTap: flow.continuePurchase)
@@ -124,7 +124,7 @@ struct MutualFundReviewSection: View {
             }
             FilledButton(
                 title: String(ChatCopy.mutualFundChangeProduct, locale: locale),
-                variant: .link,
+                variant: .outlined,
                 onTap: flow.changeProduct
             )
             .accessibilityIdentifier(ChatElementIdentifier.mutualFundChangeProduct)

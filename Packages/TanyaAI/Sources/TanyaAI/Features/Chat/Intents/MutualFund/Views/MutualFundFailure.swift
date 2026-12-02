@@ -8,7 +8,7 @@
 import DesignKit
 import SwiftUI
 
-/// Bagian kartu reksa dana yang gagal dimuat: keterangan singkat dan "Coba lagi" untuk bagian itu saja.
+/// Bagian kartu reksa dana yang gagal dimuat: keterangan singkat lalu "Coba lagi" selebar kartu untuk bagian itu saja.
 @MainActor
 struct MutualFundFailure: View {
     @Environment(\.locale) private var locale
@@ -16,10 +16,13 @@ struct MutualFundFailure: View {
     let onRetry: () -> Void
 
     var body: some View {
-        HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+        VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
             StatusCaption(text: String(message, locale: locale))
-            FilledButton(title: String(ChatCopy.mutualFundRetry, locale: locale), variant: .link, onTap: onRetry)
-                .fixedSize()
+            FilledButton(
+                title: String(ChatCopy.mutualFundRetry, locale: locale),
+                variant: .outlined,
+                onTap: onRetry
+            )
         }
     }
 }
