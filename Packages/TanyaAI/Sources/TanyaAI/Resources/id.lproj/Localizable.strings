@@ -80,10 +80,6 @@
 "mutualFund.chooseProduct" = "Pilih salah satu produk untuk melanjutkan transaksi ini:";
 "mutualFund.showMore" = "Tampilkan lebih banyak";
 "mutualFund.category" = "Jenis reksa dana";
-"mutualFund.category.moneyMarket" = "Pasar Uang";
-"mutualFund.category.fixedIncome" = "Pendapatan Tetap";
-"mutualFund.category.balanced" = "Campuran";
-"mutualFund.category.equity" = "Saham";
 "mutualFund.filter.currency" = "Mata uang";
 "mutualFund.currency.all" = "Semua";
 "mutualFund.empty" = "Saat ini, tidak ada produk yang tersedia. Lihat jenis Reksa Dana lain dan pilih yang tepat untukmu.";

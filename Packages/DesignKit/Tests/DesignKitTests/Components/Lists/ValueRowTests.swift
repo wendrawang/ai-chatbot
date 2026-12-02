@@ -11,7 +11,7 @@ import UIKit
 
 @testable import DesignKit
 
-/// Baris selebar wadah; judul panjang turun baris tanpa memotong nilai dan badge di bawahnya.
+/// Baris selebar wadah; judul panjang turun baris sampai dua baris tanpa memotong nilai dan badge di bawahnya.
 @MainActor
 struct ValueRowTests {
     @Test
@@ -22,6 +22,15 @@ struct ValueRowTests {
         #expect(short.width == 343)
         #expect(long.width == 343)
         #expect(long.height > short.height)
+    }
+
+    /// Nama produk sepanjang apa pun berhenti di dua baris, jadi tinggi baris tidak terus bertambah.
+    @Test
+    func titleStopsAtTwoLines() throws {
+        try FontFace.registerFonts()
+        let long = size(of: row(title: String(repeating: "Dana Kas Nusantara Berkelanjutan ", count: 4)))
+        let longer = size(of: row(title: String(repeating: "Dana Kas Nusantara Berkelanjutan ", count: 12)))
+        #expect(longer.height == long.height)
     }
 }
 

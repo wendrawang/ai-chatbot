@@ -105,8 +105,10 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
 
 `MutualFundService` dipanggil berurutan oleh kartu; host hanya memetakan API miliknya:
 
-- `validate()` → `products()` → `detail(productID:)`. `MutualFundProduct.isAboveRiskProfile` diambil dari field
-  respons daftar produk (peringatan risiko), `riskLabel` dari label risikonya.
+- `validate()` → `products()` → `detail(productID:)`. `products()` mengembalikan seluruh daftar BE sekaligus;
+  `category` diisi nama jenis dari BE apa adanya (mis. "Pasar Uang"), karena pilihan jenis dikelompokkan dari field
+  ini. `isAboveRiskProfile` diambil dari field respons daftar produk (peringatan risiko), `riskLabel` dari label
+  risikonya.
 - `defaultAccount()` saat langkah 3 dibuka; `accounts()` saat sheet sumber dana dibuka.
 - `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.
 - `prepare(_:)` dipanggil saat Konfirmasi, sebelum PIN; throw = host menampilkan error lewat `presentError(_:)`.

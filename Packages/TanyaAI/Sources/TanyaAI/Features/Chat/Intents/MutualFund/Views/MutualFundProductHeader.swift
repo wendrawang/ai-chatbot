@@ -63,7 +63,7 @@ private extension MutualFundProductHeader {
         String(
             format: String(ChatCopy.mutualFundCategoryName, locale: locale),
             locale: locale,
-            String(product.category.title, locale: locale)
+            product.category
         )
     }
 

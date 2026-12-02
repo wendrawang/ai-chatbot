@@ -64,9 +64,7 @@ private extension MutualFundChoiceSheet {
     var items: [OptionItem]? {
         switch field {
         case .category:
-            return catalog.categories.map {
-                OptionItem(id: Self.optionID(of: $0), title: String($0.title, locale: locale))
-            }
+            return catalog.categories.map { OptionItem(id: $0, title: $0) }
         case .currency:
             let all = OptionItem(
                 id: Self.allCurrenciesID, title: String(ChatCopy.mutualFundCurrencyAll, locale: locale))
@@ -79,7 +77,7 @@ private extension MutualFundChoiceSheet {
     var selectedID: String {
         switch field {
         case .category:
-            return catalog.category.map(Self.optionID(of:)) ?? String()
+            return catalog.category ?? String()
         case .currency:
             return catalog.currency ?? Self.allCurrenciesID
         case .account:
@@ -90,16 +88,10 @@ private extension MutualFundChoiceSheet {
     /// Id teknis "Semua"; kode mata uang dari BE tidak pernah kosong.
     static let allCurrenciesID = String()
 
-    /// Id pilihan jenis untuk `OptionList`; teknis, tidak tampil.
-    static func optionID(of category: MutualFundCategory) -> String {
-        String(describing: category)
-    }
-
     func select(_ id: String) {
         switch field {
         case .category:
-            guard let category = catalog.categories.first(where: { Self.optionID(of: $0) == id }) else { return }
-            flow.select(category)
+            flow.select(id)
         case .currency:
             flow.selectCurrency(id == Self.allCurrenciesID ? nil : id)
         case .account:

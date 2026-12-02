@@ -16,4 +16,6 @@ public enum CustomTextLines {
     public static let fieldInput = 1
     /// Teks `ToneBadge`.
     public static let chip = 1
+    /// Judul `ValueRow`, mis. nama produk reksa dana; lebih panjang dipotong "…".
+    public static let valueRowTitle = 2
 }

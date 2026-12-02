@@ -20,7 +20,7 @@ enum MutualFundFixture {
         product(id: "echo", name: "Dana Kas Echo", nav: 1_100, percent: 2.5),
         product(id: "foxtrot", name: "Dana Kas Foxtrot", nav: 1_200, percent: -0.5),
         product(id: "golf", name: "Dana Dolar Golf", currency: "USD", nav: 1.05, percent: 1),
-        product(id: "hotel", name: "Saham Hotel", category: .equity, nav: 3_000, percent: 12, isAboveRiskProfile: true)
+        product(id: "hotel", name: "Saham Hotel", category: "Saham", nav: 3_000, percent: 12, isAboveRiskProfile: true)
     ]
 
     static let accounts = [
@@ -59,7 +59,7 @@ enum MutualFundFixture {
     static func product(
         id: String,
         name: String,
-        category: MutualFundCategory = .moneyMarket,
+        category: String = "Pasar Uang",
         currency: String = "IDR",
         nav: Decimal,
         percent: Decimal,

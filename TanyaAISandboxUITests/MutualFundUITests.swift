@@ -43,13 +43,13 @@ final class MutualFundUITests: XCTestCase {
         let category = application.buttons["chat.mutualFund.category"]
         let currency = application.buttons["chat.mutualFund.currency"]
         application.revealReferenceLetter(category)
-        XCTAssertEqual(category.value as? String, "Money Market")
+        XCTAssertEqual(category.value as? String, "Pasar Uang", "nama jenis dari BE, tidak diterjemahkan")
         XCTAssertEqual(currency.value as? String, "All")
         XCTAssertEqual(currency.frame.minY, category.frame.minY, accuracy: 1, "di samping jenis reksa dana")
         XCTAssertLessThan(currency.frame.width, category.frame.width, "mata uang lebih sempit")
         XCTAssertFalse(element("chat.mutualFund.riskWarning").exists)
 
-        choose("Equity", from: category, sheetTitle: "Mutual fund type")
+        choose("Saham", from: category, sheetTitle: "Mutual fund type")
         XCTAssertTrue(element("chat.mutualFund.riskWarning").exists, "saham di atas profil risiko")
         XCTAssertEqual(products.count, 5, "lima produk saham dulu")
         choose("USD", from: currency, sheetTitle: "Currency")

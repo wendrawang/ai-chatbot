@@ -69,7 +69,7 @@ final class MutualFundFlow: ObservableObject {
 // MARK: - Catalog
 
 extension MutualFundFlow {
-    func select(_ category: MutualFundCategory) {
+    func select(_ category: String) {
         state.catalog.select(category)
     }
 

@@ -14,7 +14,8 @@ public struct MutualFundProduct: Identifiable, Equatable, Sendable {
     public let name: String
     /// Logo di kepala langkah detail; nil = lingkaran abu-abu.
     public let logoURL: URL?
-    public let category: MutualFundCategory
+    /// Nama jenis dari BE apa adanya, mis. "Pasar Uang"; daftar jenis dikelompokkan dari field ini.
+    public let category: String
     /// Kode mata uang dari BE, mis. "IDR"; juga pilihan mata uang.
     public let currency: String
     /// NAB per unit.
@@ -31,7 +32,7 @@ public struct MutualFundProduct: Identifiable, Equatable, Sendable {
         id: String,
         name: String,
         logoURL: URL?,
-        category: MutualFundCategory,
+        category: String,
         currency: String,
         netAssetValue: Decimal,
         highlight: MutualFundMetric,

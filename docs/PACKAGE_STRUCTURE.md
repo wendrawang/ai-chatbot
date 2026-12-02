@@ -303,10 +303,13 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   masuk langkah 3, `accounts()` dan `terms(productID:)` saat sheet-nya dibuka, `prepare` sebelum PIN, `submit` dengan
   PIN. Produk yang request detailnya masih berjalan tidak diminta lagi. Dokumen, link S&K, dan bukti transaksi
   diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
+- `products()` = satu daftar penuh dari BE. Tiap produk membawa nama jenis, mata uang, metrik, NAB, nama, dan flag
+  di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana (urutan = kemunculan pertama di BE, nama
+  jenis tampil apa adanya tanpa copy lokal).
 - Langkah 1 (Figma): "Pilih Kategori" dengan jenis reksa dana (sisa lebar) dan mata uang (selebar isinya), pilihannya
   di bottom sheet `OptionList` satu pilihan; peringatan bila jenis terpilih punya produk dengan `isAboveRiskProfile`
-  dari BE; baris produk (`ValueRow`: nama, NAB, badge label + angka dari BE seperti "YTM ↗ 7,17%") sesuai urutan BE,
-  lima dulu lalu "Tampilkan lebih banyak/sedikit", atau `EmptyState`. "Batalkan" selalu ada dan mengakhiri form.
+  dari BE; baris produk (`ValueRow`: nama maksimal dua baris, NAB, badge label + angka dari BE seperti
+  "YTM ↗ 7,17%") sesuai urutan BE, lima dulu lalu "Tampilkan lebih banyak/sedikit", atau `EmptyState`. "Batalkan" selalu ada dan mengakhiri form.
 - Langkah 2: kepala produk (logo/inisial, jenis, risiko sesuai/tidak), "Informasi Produk" (`KeyValueRow`),
   `ProportionBar` alokasi aset (warna BE bila ada, palet bila tidak), dokumen berpasangan. Batalkan = kembali ke
   daftar dengan pilihan sebelumnya; Konfirmasi = langkah 3.

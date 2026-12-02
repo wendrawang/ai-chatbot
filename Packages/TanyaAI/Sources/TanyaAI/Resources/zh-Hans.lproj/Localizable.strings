@@ -80,10 +80,6 @@
 "mutualFund.chooseProduct" = "请选择一个产品以继续此交易：";
 "mutualFund.showMore" = "显示更多";
 "mutualFund.category" = "基金类型";
-"mutualFund.category.moneyMarket" = "货币市场";
-"mutualFund.category.fixedIncome" = "固定收益";
-"mutualFund.category.balanced" = "混合型";
-"mutualFund.category.equity" = "股票型";
 "mutualFund.filter.currency" = "货币";
 "mutualFund.currency.all" = "全部";
 "mutualFund.empty" = "目前没有可用的产品。请查看其他基金类型并选择适合您的产品。";

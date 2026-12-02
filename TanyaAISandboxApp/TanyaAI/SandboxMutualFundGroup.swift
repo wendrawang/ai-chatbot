@@ -8,10 +8,14 @@
 import Foundation
 import TanyaAI
 
-/// Satu tipe produk dummy: awalan nama, jumlah produk, dan NAB dasar.
+/// Satu jenis produk dummy: nama jenis seperti dari BE, awalan nama, jumlah produk, NAB dasar, label metrik dan
+/// risiko, serta apakah di atas profil risiko nasabah.
 struct SandboxMutualFundGroup {
-    let category: MutualFundCategory
+    let category: String
     let prefix: String
     let count: Int
     let basePrice: Decimal
+    let metricLabel: String
+    let riskLabel: String
+    let isAboveRiskProfile: Bool
 }

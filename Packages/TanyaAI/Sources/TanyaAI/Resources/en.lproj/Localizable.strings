@@ -80,10 +80,6 @@
 "mutualFund.chooseProduct" = "Choose one product to continue this transaction:";
 "mutualFund.showMore" = "Show more";
 "mutualFund.category" = "Mutual fund type";
-"mutualFund.category.moneyMarket" = "Money Market";
-"mutualFund.category.fixedIncome" = "Fixed Income";
-"mutualFund.category.balanced" = "Balanced";
-"mutualFund.category.equity" = "Equity";
 "mutualFund.filter.currency" = "Currency";
 "mutualFund.currency.all" = "All";
 "mutualFund.empty" = "There are no products available right now. Check other fund types and choose the right one for you.";

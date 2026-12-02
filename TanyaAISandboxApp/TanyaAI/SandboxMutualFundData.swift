@@ -9,13 +9,26 @@ import Foundation
 import TanyaAI
 
 /// Data dummy `--mutual-fund-demo` dengan nama produk, rekening, dan manajer investasi fiktif (repo publik): pasar uang
-/// 7 produk, pendapatan tetap 4, campuran 3, saham 21 (saham di atas profil risiko nasabah). Bukan respons service BE.
+/// 7 produk, pendapatan tetap 4, campuran 3, saham 21 (saham di atas profil risiko nasabah). Satu daftar penuh seperti
+/// respons BE; nama jenis ikut di tiap produk.
 enum SandboxMutualFundData {
     private static let groups = [
-        SandboxMutualFundGroup(category: .moneyMarket, prefix: "Dana Kas", count: 7, basePrice: 1_300),
-        SandboxMutualFundGroup(category: .fixedIncome, prefix: "Obligasi", count: 4, basePrice: 1_800),
-        SandboxMutualFundGroup(category: .balanced, prefix: "Campuran", count: 3, basePrice: 2_400),
-        SandboxMutualFundGroup(category: .equity, prefix: "Saham", count: 21, basePrice: 3_100)
+        SandboxMutualFundGroup(
+            category: "Pasar Uang", prefix: "Dana Kas", count: 7, basePrice: 1_300,
+            metricLabel: "YTM", riskLabel: "Rendah", isAboveRiskProfile: false
+        ),
+        SandboxMutualFundGroup(
+            category: "Pendapatan Tetap", prefix: "Obligasi", count: 4, basePrice: 1_800,
+            metricLabel: "YTM", riskLabel: "Rendah - Menengah", isAboveRiskProfile: false
+        ),
+        SandboxMutualFundGroup(
+            category: "Campuran", prefix: "Campuran", count: 3, basePrice: 2_400,
+            metricLabel: "Return 1Y", riskLabel: "Menengah", isAboveRiskProfile: false
+        ),
+        SandboxMutualFundGroup(
+            category: "Saham", prefix: "Saham", count: 21, basePrice: 3_100,
+            metricLabel: "Return 1Y", riskLabel: "Tinggi", isAboveRiskProfile: true
+        )
     ]
 
     static let accounts = [
@@ -54,11 +67,11 @@ enum SandboxMutualFundData {
                     currency: index % 5 == 0 ? "USD" : "IDR",
                     netAssetValue: group.basePrice + Decimal(index * 37) + Decimal(index) / 100,
                     highlight: MutualFundMetric(
-                        label: group.category == .moneyMarket || group.category == .fixedIncome ? "YTM" : "Return 1Y",
+                        label: group.metricLabel,
                         percent: Decimal(index * 37 % 90 - 15) / 10
                     ),
-                    riskLabel: riskLabel(of: group.category),
-                    isAboveRiskProfile: group.category == .equity
+                    riskLabel: group.riskLabel,
+                    isAboveRiskProfile: group.isAboveRiskProfile
                 )
             }
         }
@@ -68,7 +81,7 @@ enum SandboxMutualFundData {
         let product = products.first { $0.id == productID }
         return MutualFundDetail(
             productID: productID,
-            riskLevel: product.map { riskLabel(of: $0.category) } ?? "Rendah",
+            riskLevel: product?.riskLabel ?? "Rendah",
             managedAssets: (product?.netAssetValue ?? 1_000) * 1_000_000_000,
             minimumPurchase: 10_000,
             minimumRedemption: 100_000,
@@ -85,18 +98,5 @@ enum SandboxMutualFundData {
                     id: "insurance", title: "Asuransi Reksa Dana Berjangka", url: SandboxOptions.mutualFundDocumentURL)
             ]
         )
-    }
-
-    private static func riskLabel(of category: MutualFundCategory) -> String {
-        switch category {
-        case .moneyMarket:
-            return "Rendah"
-        case .fixedIncome:
-            return "Rendah - Menengah"
-        case .balanced:
-            return "Menengah"
-        case .equity:
-            return "Tinggi"
-        }
     }
 }

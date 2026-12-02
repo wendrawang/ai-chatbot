@@ -52,7 +52,7 @@ struct MutualFundCatalogSection: View {
                 .foregroundColor(colors.colorsTextSecondary)
             HStack(alignment: .top, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
                 SelectField(
-                    value: catalog.category.map { String($0.title, locale: locale) },
+                    value: catalog.category,
                     placeholder: String(ChatCopy.mutualFundCategory, locale: locale),
                     onTap: { onChoose(.category) }
                 )

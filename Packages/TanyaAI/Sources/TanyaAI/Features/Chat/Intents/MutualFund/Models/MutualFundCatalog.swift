@@ -15,16 +15,16 @@ struct MutualFundCatalog: Equatable {
     /// Nil = semua mata uang.
     private(set) var currency: String?
     private(set) var isExpanded = false
-    /// Nil = jenis pertama yang punya produk.
-    private var chosenCategory: MutualFundCategory?
+    /// Nil = jenis pertama di daftar BE.
+    private var chosenCategory: String?
 
-    /// Jenis yang punya produk, urut sesuai `MutualFundCategory.allCases`.
-    var categories: [MutualFundCategory] {
-        let available = Set(allProducts.map(\.category))
-        return MutualFundCategory.allCases.filter(available.contains)
+    /// Nama jenis dari BE, dikelompokkan dari daftar produk; urutan = kemunculan pertama di daftar BE.
+    var categories: [String] {
+        var seen = Set<String>()
+        return allProducts.map(\.category).filter { seen.insert($0).inserted }
     }
 
-    var category: MutualFundCategory? {
+    var category: String? {
         guard let chosenCategory, categories.contains(chosenCategory) else { return categories.first }
         return chosenCategory
     }
@@ -49,7 +49,7 @@ struct MutualFundCatalog: Equatable {
         Array(Set(categoryProducts.map(\.currency))).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
-    mutating func select(_ category: MutualFundCategory) {
+    mutating func select(_ category: String) {
         guard category != self.category else { return }
         chosenCategory = category
         isExpanded = false

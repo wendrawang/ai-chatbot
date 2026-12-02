@@ -8,8 +8,8 @@
 import SwiftUI
 
 /// Satu baris daftar yang bisa diketuk: judul tebal, lalu nilai abu-abu dengan `badge` di sampingnya, chevron di kanan,
-/// dan garis pemisah di bawah. Judul panjang turun baris. Teks sudah diformat pemakai. Dibaca VoiceOver sebagai satu
-/// tombol.
+/// dan garis pemisah di bawah. Judul maksimal dua baris lalu "…". Teks sudah diformat pemakai. Dibaca VoiceOver
+/// sebagai satu tombol.
 /// TODO: Konfirmasi ukuran teks dan jarak dengan Figma; sementara dari foto Figma.
 @MainActor
 public struct ValueRow<Badge: View>: View {
@@ -50,6 +50,7 @@ public struct ValueRow<Badge: View>: View {
                 .designFont(.bodyStrong)
                 .foregroundColor(colors.colorsTextPrimaryDark)
                 .multilineTextAlignment(.leading)
+                .lineLimit(CustomTextLines.valueRowTitle)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
                 Text(value)
