@@ -35,14 +35,14 @@ struct MutualFundCatalog: Equatable {
         sort.ordered(categoryProducts.filter(filter.matches))
     }
 
-    var visibleProducts: [MutualFundProduct] {
-        guard isExpanded else { return Array(matchingProducts.prefix(MutualFundRules.previewCount)) }
-        return matchingProducts
+    /// Satu kali filter dan urut untuk satu tampilan; tampilan membaca semua kebutuhannya dari sini.
+    var listing: MutualFundListing {
+        MutualFundListing(matching: matchingProducts, isExpanded: isExpanded)
     }
 
-    var isExpandable: Bool {
-        !isExpanded && matchingProducts.count > MutualFundRules.previewCount
-    }
+    var visibleProducts: [MutualFundProduct] { listing.visible }
+
+    var isExpandable: Bool { listing.isExpandable }
 
     /// Pilihan filter dari produk jenis ini, urut abjad.
     var managers: [String] { Self.uniqueSorted(categoryProducts.map(\.manager)) }

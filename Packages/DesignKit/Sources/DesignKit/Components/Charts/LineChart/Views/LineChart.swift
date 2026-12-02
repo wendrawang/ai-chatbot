@@ -41,12 +41,13 @@ public struct LineChart: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-            HStack(alignment: .top, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+        // Garis dan label X satu kolom, jadi label X sejajar dengan titiknya; label Y di kolom kanan.
+        HStack(alignment: .top, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+            VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
                 plot
-                yAxis
+                xAxis
             }
-            xAxis
+            yAxis
         }
         .accessibilityElement(children: .ignore)
     }

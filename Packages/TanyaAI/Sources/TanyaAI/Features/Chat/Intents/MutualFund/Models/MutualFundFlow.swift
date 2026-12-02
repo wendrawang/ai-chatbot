@@ -21,6 +21,9 @@ final class MutualFundFlow: ObservableObject {
     /// Detail dan grafik yang sudah diterima, supaya kembali ke produk atau periode yang sama tidak meminta ulang.
     var details: [String: MutualFundDetail] = [:]
     var charts: [MutualFundChartKey: MutualFundChart] = [:]
+    /// Request detail dan grafik yang masih berjalan; produk atau periode yang sama tidak diminta dua kali.
+    var loadingDetails: Set<String> = []
+    var loadingCharts: Set<MutualFundChartKey> = []
     let service: any MutualFundService
     private let onChange: (MutualFundFlow, MutualFundState) -> Void
     private var isStarted = false

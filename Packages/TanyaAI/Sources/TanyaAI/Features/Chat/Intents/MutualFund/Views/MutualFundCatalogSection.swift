@@ -55,13 +55,14 @@ struct MutualFundCatalogSection: View {
         case .loading:
             IntentCardLoading()
         case .loaded:
+            let listing = catalog.listing
             VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
                 choiceFields
-                filterToggle
+                filterToggle(count: listing.matching.count)
                 if catalog.isFilterOpen {
                     MutualFundFilterPanel(catalog: catalog, flow: flow)
                 }
-                productList
+                productList(listing)
             }
         case .failed:
             MutualFundFailure(message: .mutualFundProductsFailed, onRetry: flow.retryProducts)
@@ -88,7 +89,7 @@ struct MutualFundCatalogSection: View {
         }
     }
 
-    private var filterToggle: some View {
+    private func filterToggle(count: Int) -> some View {
         Button(action: flow.toggleFilterPanel) {
             HStack(spacing: FigmaSize.spacingSmall.scaledToArtwork) {
                 Text(String(ChatCopy.mutualFundSortAndFilter, locale: locale))
@@ -100,7 +101,7 @@ struct MutualFundCatalogSection: View {
                     .foregroundColor(colors.colorsIconDark)
                     .accessibilityHidden(true)
                 Spacer(minLength: FigmaSize.spacingMedium.scaledToArtwork)
-                Text(productCount)
+                Text(productCount(count))
                     .designFont(.caption)
                     .foregroundColor(colors.colorsTextSecondary)
             }
@@ -113,15 +114,15 @@ struct MutualFundCatalogSection: View {
     }
 
     @ViewBuilder
-    private var productList: some View {
-        if catalog.matchingProducts.isEmpty {
+    private func productList(_ listing: MutualFundListing) -> some View {
+        if listing.matching.isEmpty {
             StatusCaption(text: String(ChatCopy.mutualFundEmpty, locale: locale))
         }
-        ForEach(catalog.visibleProducts) { product in
+        ForEach(listing.visible) { product in
             productCard(product)
         }
-        if catalog.isExpandable {
-            FilledButton(title: seeAllTitle, variant: .outlined, onTap: flow.expandProducts)
+        if listing.isExpandable {
+            FilledButton(title: seeAllTitle(listing.matching.count), variant: .outlined, onTap: flow.expandProducts)
                 .accessibilityIdentifier(ChatElementIdentifier.mutualFundSeeAll)
         }
     }
@@ -153,16 +154,11 @@ struct MutualFundCatalogSection: View {
 private extension MutualFundCatalogSection {
     var iconSize: CGFloat { FigmaSize.weightIconSmall.scaledToArtwork }
 
-    var productCount: String {
-        String(
-            format: String(ChatCopy.mutualFundProductCount, locale: locale),
-            locale: locale,
-            catalog.matchingProducts.count
-        )
+    func productCount(_ count: Int) -> String {
+        String(format: String(ChatCopy.mutualFundProductCount, locale: locale), locale: locale, count)
     }
 
-    var seeAllTitle: String {
-        String(
-            format: String(ChatCopy.mutualFundSeeAll, locale: locale), locale: locale, catalog.matchingProducts.count)
+    func seeAllTitle(_ count: Int) -> String {
+        String(format: String(ChatCopy.mutualFundSeeAll, locale: locale), locale: locale, count)
     }
 }

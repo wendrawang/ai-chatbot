@@ -6,7 +6,8 @@
 //
 
 /// Langkah detail produk: detail dan grafik diambil paralel. Respons yang tiba setelah nasabah berganti produk atau
-/// periode tetap disimpan di cache, tetapi tidak menimpa yang sedang tampil.
+/// periode tetap disimpan di cache, tetapi tidak menimpa yang sedang tampil. Produk atau periode yang request-nya
+/// masih berjalan tidak diminta lagi; hasil request itu yang tampil saat tiba.
 extension MutualFundFlow {
     func choose(_ product: MutualFundProduct) {
         guard state.stage == .ready, state.review == nil else { return }
@@ -78,30 +79,44 @@ private extension MutualFundFlow {
     }
 
     func loadDetail(productID: String) async {
-        guard details[productID] == nil else { return }
+        if let detail = details[productID] {
+            return showDetail(.loaded(detail), productID: productID)
+        }
+        guard loadingDetails.insert(productID).inserted else { return }
+        defer { loadingDetails.remove(productID) }
         do {
             let detail = try await service.detail(productID: productID)
             details[productID] = detail
-            guard state.review?.product.id == productID else { return }
-            update { $0.review?.detail = .loaded(detail) }
+            showDetail(.loaded(detail), productID: productID)
         } catch {
-            guard state.review?.product.id == productID else { return }
-            update { $0.review?.detail = .failed }
+            showDetail(.failed, productID: productID)
         }
+    }
+
+    func showDetail(_ detail: MutualFundLoad<MutualFundDetail>, productID: String) {
+        guard state.review?.product.id == productID else { return }
+        update { $0.review?.detail = detail }
     }
 
     func loadChart(productID: String, period: MutualFundPeriod) async {
         let key = MutualFundChartKey(productID: productID, period: period)
-        guard charts[key] == nil else { return }
+        if let chart = charts[key] {
+            return showChart(.loaded(chart), for: key)
+        }
+        guard loadingCharts.insert(key).inserted else { return }
+        defer { loadingCharts.remove(key) }
         do {
             let chart = try await service.chart(productID: productID, period: period)
             charts[key] = chart
-            guard isShowing(key) else { return }
-            update { $0.review?.chart = .loaded(chart) }
+            showChart(.loaded(chart), for: key)
         } catch {
-            guard isShowing(key) else { return }
-            update { $0.review?.chart = .failed }
+            showChart(.failed, for: key)
         }
+    }
+
+    func showChart(_ chart: MutualFundLoad<MutualFundChart>, for key: MutualFundChartKey) {
+        guard isShowing(key) else { return }
+        update { $0.review?.chart = chart }
     }
 
     func isShowing(_ key: MutualFundChartKey) -> Bool {

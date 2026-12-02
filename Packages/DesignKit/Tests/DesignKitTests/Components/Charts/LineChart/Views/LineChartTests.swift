@@ -27,13 +27,12 @@ struct LineChartTests {
     @Test
     func colorsFromTheCallerChangeTheLook() throws {
         try FontFace.registerFonts()
+        // Data dan label sama persis; yang berbeda hanya warna, jadi perbedaan gambar pasti dari warna.
         let standard = RenderedImage.png(of: chart(values: [1, 2], labels: [1, 2]), width: 343)
         try #require(standard != nil)
-        let green = LineChart(
+        let green = chart(
             values: [1, 2],
-            range: 1...2,
-            valueLabels: [],
-            pointLabels: [],
+            labels: [1, 2],
             lineColor: Color(hex: "#25C36B"),
             fillColors: [Color(hex: "#C4EEDD"), Color(hex: "#FFFFFF")]
         )
@@ -44,7 +43,12 @@ struct LineChartTests {
 // MARK: - Helpers
 
 private extension LineChartTests {
-    func chart(values: [Double], labels: [Double]) -> some View {
+    func chart(
+        values: [Double],
+        labels: [Double],
+        lineColor: Color? = nil,
+        fillColors: [Color]? = nil
+    ) -> some View {
         LineChart(
             values: values,
             range: 1...2,
@@ -52,7 +56,9 @@ private extension LineChartTests {
             pointLabels: [
                 LineChartPointLabel(index: 0, text: "2 Jan"),
                 LineChartPointLabel(index: values.count - 1, text: "1 Dec")
-            ]
+            ],
+            lineColor: lineColor,
+            fillColors: fillColors
         )
     }
 

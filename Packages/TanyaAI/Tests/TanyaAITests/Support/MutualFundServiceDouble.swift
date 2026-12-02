@@ -18,6 +18,10 @@ final class MutualFundServiceDouble: MutualFundService {
     var detailResult: Result<MutualFundDetail, Error> = .success(MutualFundFixture.detail(productID: "alpha"))
     var chartResult: Result<MutualFundChart, Error> = .success(MutualFundFixture.chart)
     var chartDelays: [MutualFundPeriod: UInt64] = [:]
+    /// Jawaban berurutan per periode; habis = `chartResult`.
+    var chartReplies: [MutualFundPeriod: [MutualFundReply<MutualFundChart>]] = [:]
+    /// Jawaban detail berurutan; habis = `detailResult`.
+    var detailReplies: [MutualFundReply<MutualFundDetail>] = []
     /// Dipanggil sebelum `riskProfile()` selesai; untuk menahan profil risiko sampai daftar tampil.
     var beforeRiskProfile: (() async -> Void)?
     private(set) var calls: [String] = []
@@ -43,12 +47,20 @@ final class MutualFundServiceDouble: MutualFundService {
 
     func detail(productID: String) async throws -> MutualFundDetail {
         calls.append("detail:\(productID)")
-        return try detailResult.get()
+        guard !detailReplies.isEmpty else { return try detailResult.get() }
+        let reply = detailReplies.removeFirst()
+        try? await Task.sleep(nanoseconds: reply.delay)
+        return try reply.result.get()
     }
 
     func chart(productID: String, period: MutualFundPeriod) async throws -> MutualFundChart {
         calls.append("chart:\(productID)")
         chartRequests.append(period)
+        if let reply = chartReplies[period]?.first {
+            chartReplies[period]?.removeFirst()
+            try? await Task.sleep(nanoseconds: reply.delay)
+            return try reply.result.get()
+        }
         if let delay = chartDelays[period] {
             try? await Task.sleep(nanoseconds: delay)
         }
