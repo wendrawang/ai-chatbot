@@ -9,4 +9,6 @@
 enum MutualFundChoiceField: Hashable {
     case category
     case currency
+    /// Sumber dana di langkah pembelian.
+    case account
 }

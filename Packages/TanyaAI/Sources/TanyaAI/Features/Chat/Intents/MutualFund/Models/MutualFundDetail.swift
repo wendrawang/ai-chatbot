@@ -7,36 +7,35 @@
 
 import Foundation
 
-/// Detail produk untuk langkah kedua. Kartu hanya menampilkan ringkasan; isi lengkap (alokasi aset, info transaksi,
-/// simulasi) ada di halaman host lewat `MutualFundService.openProductDetail(productID:)`.
+/// Informasi produk untuk langkah kedua, dipetakan host dari API detail.
 public struct MutualFundDetail: Equatable, Sendable {
     public let productID: String
-    /// NAB per unit terbaru dan tanggalnya.
-    public let netAssetValue: Decimal
-    public let valuationDate: Date
-    /// Profil risiko produk dari BE, mis. "Rendah - Menengah".
+    /// Profil risiko produk dari BE apa adanya, mis. "Agresif".
     public let riskLevel: String
+    /// Total dana kelolaan dalam mata uang produk.
     public let managedAssets: Decimal
-    /// Tipe pembelian dari BE apa adanya, mis. "Sekaligus / Berjangka".
-    public let purchaseType: String
+    public let minimumPurchase: Decimal
+    public let minimumRedemption: Decimal
+    /// Komposisi aset sesuai urutan BE.
+    public let allocations: [MutualFundAllocation]
     /// Prospektus, fund fact sheet, dan dokumen lain sesuai urutan BE.
     public let documents: [MutualFundDocument]
 
     public init(
         productID: String,
-        netAssetValue: Decimal,
-        valuationDate: Date,
         riskLevel: String,
         managedAssets: Decimal,
-        purchaseType: String,
+        minimumPurchase: Decimal,
+        minimumRedemption: Decimal,
+        allocations: [MutualFundAllocation],
         documents: [MutualFundDocument]
     ) {
         self.productID = productID
-        self.netAssetValue = netAssetValue
-        self.valuationDate = valuationDate
         self.riskLevel = riskLevel
         self.managedAssets = managedAssets
-        self.purchaseType = purchaseType
+        self.minimumPurchase = minimumPurchase
+        self.minimumRedemption = minimumRedemption
+        self.allocations = allocations
         self.documents = documents
     }
 }

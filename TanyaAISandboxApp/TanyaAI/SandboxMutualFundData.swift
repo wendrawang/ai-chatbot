@@ -8,8 +8,8 @@
 import Foundation
 import TanyaAI
 
-/// Data dummy `--mutual-fund-demo` dengan nama produk dan manajer investasi fiktif (repo publik): pasar uang 7 produk,
-/// pendapatan tetap 4, campuran 3, saham 21. Bukan respons service BE.
+/// Data dummy `--mutual-fund-demo` dengan nama produk, rekening, dan manajer investasi fiktif (repo publik): pasar uang
+/// 7 produk, pendapatan tetap 4, campuran 3, saham 21 (saham di atas profil risiko nasabah). Bukan respons service BE.
 enum SandboxMutualFundData {
     private static let groups = [
         SandboxMutualFundGroup(category: .moneyMarket, prefix: "Dana Kas", count: 7, basePrice: 1_300),
@@ -17,8 +17,31 @@ enum SandboxMutualFundData {
         SandboxMutualFundGroup(category: .balanced, prefix: "Campuran", count: 3, basePrice: 2_400),
         SandboxMutualFundGroup(category: .equity, prefix: "Saham", count: 21, basePrice: 3_100)
     ]
-    private static let day: TimeInterval = 86_400
-    private static let pointCount = 30
+
+    static let accounts = [
+        MutualFundAccount(id: "account-1", title: "Tabungan Nusa - 2345 5678 2386", subtitle: "IDR 120.000.000"),
+        MutualFundAccount(id: "account-2", title: "Giro Nusa - 7781 2003 4551", subtitle: "IDR 45.500.000")
+    ]
+
+    static let terms = """
+        <h3>Syarat &amp; Ketentuan Pembelian Reksa Dana</h3>
+        <p>Dokumen contoh untuk sandbox. Isi asli berasal dari API syarat &amp; ketentuan.</p>
+        <ol>
+        <li>Nilai investasi reksa dana dapat naik atau turun.</li>
+        <li>Kinerja masa lalu tidak mencerminkan kinerja masa depan.</li>
+        <li>Pembelian diproses sesuai jam bursa yang berlaku.</li>
+        <li>Transaksi setelah batas waktu diproses pada hari bursa berikutnya.</li>
+        <li>Nilai aktiva bersih yang dipakai adalah nilai pada hari transaksi diproses.</li>
+        <li>Unit penyertaan dicatat setelah dana diterima bank kustodian.</li>
+        <li>Konfirmasi kepemilikan unit dikirim oleh bank kustodian.</li>
+        <li>Biaya pembelian sudah termasuk dalam nominal yang dibayarkan.</li>
+        <li>Penjualan kembali mengikuti ketentuan prospektus produk.</li>
+        <li>Pembelian tidak dapat dibatalkan setelah PIN transaksi diterima.</li>
+        <li>Informasi produk dapat berubah sesuai keputusan manajer investasi.</li>
+        </ol>
+        <p>Reksa dana bukan produk perbankan dan tidak dijamin oleh lembaga penjamin simpanan.</p>
+        <p>Baca juga <a href="https://example.com/ringkasan">ringkasan produk</a>.</p>
+        """
 
     static var products: [MutualFundProduct] {
         groups.flatMap { group in
@@ -33,7 +56,9 @@ enum SandboxMutualFundData {
                     highlight: MutualFundMetric(
                         label: group.category == .moneyMarket || group.category == .fixedIncome ? "YTM" : "Return 1Y",
                         percent: Decimal(index * 37 % 90 - 15) / 10
-                    )
+                    ),
+                    riskLabel: riskLabel(of: group.category),
+                    isAboveRiskProfile: group.category == .equity
                 )
             }
         }
@@ -41,75 +66,37 @@ enum SandboxMutualFundData {
 
     static func detail(productID: String) -> MutualFundDetail {
         let product = products.first { $0.id == productID }
-        let managedAssets = (product?.netAssetValue ?? 1_000) * 1_000_000_000
         return MutualFundDetail(
             productID: productID,
-            netAssetValue: product?.netAssetValue ?? 1_000,
-            valuationDate: Date(),
-            riskLevel: "Rendah - Menengah",
-            managedAssets: managedAssets,
-            purchaseType: "Sekaligus / Berjangka",
+            riskLevel: product.map { riskLabel(of: $0.category) } ?? "Rendah",
+            managedAssets: (product?.netAssetValue ?? 1_000) * 1_000_000_000,
+            minimumPurchase: 10_000,
+            minimumRedemption: 100_000,
+            allocations: [
+                MutualFundAllocation(label: "Pasar Uang", percent: 5.11),
+                MutualFundAllocation(label: "Pendapatan Tetap", percent: 0),
+                MutualFundAllocation(label: "Saham", percent: 94.89)
+            ],
             documents: [
                 MutualFundDocument(id: "prospectus", title: "Prospektus", url: SandboxOptions.mutualFundDocumentURL),
                 MutualFundDocument(
-                    id: "fact-sheet", title: "Fund Fact Sheet", url: SandboxOptions.mutualFundDocumentURL)
+                    id: "fact-sheet", title: "Fund Fact Sheet", url: SandboxOptions.mutualFundDocumentURL),
+                MutualFundDocument(
+                    id: "insurance", title: "Asuransi Reksa Dana Berjangka", url: SandboxOptions.mutualFundDocumentURL)
             ]
         )
     }
 
-    /// Gelombang turun-naik yang berakhir di NAB produk, berbentuk seperti respons chart BE: label X hanya di titik
-    /// pertama dan terakhir (bulan bahasa Inggris seperti BE), lima `labelY` bulat, dan warna hijau/merah sesuai arah.
-    static func chart(productID: String, period: MutualFundPeriod) -> MutualFundChart {
-        let phase = Double(MutualFundPeriod.allCases.firstIndex(of: period) ?? 0)
-        let start = Date().addingTimeInterval(-day * Double(pointCount))
-        let latest = NSDecimalNumber(decimal: detail(productID: productID).netAssetValue).doubleValue
-        // Periode ganjil naik, genap turun, supaya warna hijau dan merah dari "BE" sama-sama terlihat.
-        let drift: Double = Int(phase) % 2 == 0 ? -2 : 4
-        let waves = (0..<pointCount).map { sin(Double($0) / 4 + phase) * latest / 25 + Double($0) * drift }
-        let offset = latest - (waves.last ?? .zero)
-        let values = waves.map { ((($0 + offset) * 100).rounded()) / 100 }
-        let points = values.enumerated().map { index, value in
-            MutualFundChartPoint(
-                date: start.addingTimeInterval(day * Double(index)),
-                value: Decimal(value),
-                label: index == 0 || index == pointCount - 1
-                    ? axisDateFormatter.string(from: start.addingTimeInterval(day * Double(index)))
-                    : ""
-            )
-        }
-        let isRising = (values.last ?? .zero) >= (values.first ?? .zero)
-        return MutualFundChart(
-            points: points,
-            axisLabels: axisLabels(for: values),
-            lineColor: isRising ? "#25C36B" : "#EA2F2A",
-            gradientColors: isRising ? ["#C4EEDD", "#ffffff"] : ["#FFECEC", "#ffffff"]
-        )
-    }
-
-    /// Lima label bulat kelipatan 25 yang mencakup semua nilai, seperti `labelY` BE ("1.300" ... "1.400").
-    private static func axisLabels(for values: [Double]) -> [MutualFundAxisLabel] {
-        let lower = ((values.min() ?? .zero) / 25).rounded(.down) * 25
-        let upper = ((values.max() ?? .zero) / 25).rounded(.up) * 25
-        let step = (((upper - lower) / 4) / 25).rounded(.up) * 25
-        return (0...4).map { index in
-            let value = lower + step * Double(index)
-            return MutualFundAxisLabel(
-                value: Decimal(value), text: axisNumberFormatter.string(from: value as NSNumber) ?? "")
+    private static func riskLabel(of category: MutualFundCategory) -> String {
+        switch category {
+        case .moneyMarket:
+            return "Rendah"
+        case .fixedIncome:
+            return "Rendah - Menengah"
+        case .balanced:
+            return "Menengah"
+        case .equity:
+            return "Tinggi"
         }
     }
-
-    private static let axisDateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "d MMM"
-        return formatter
-    }()
-
-    private static let axisNumberFormatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "id_ID")
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
-        return formatter
-    }()
 }

@@ -13,6 +13,7 @@ import Foundation
 @MainActor
 enum MutualFundFormat {
     private static let fractionDigits = 2
+    private static let initialsCount = 2
     private static let compactFractionDigits = 0...1
 
     /// "IDR 1.370,52".
@@ -30,15 +31,6 @@ enum MutualFundFormat {
         return "\(currency) \(value.formatted(style))"
     }
 
-    /// Persen bertanda dari nilai persen (4,06 = "+4,06%").
-    static func signedPercent(_ value: Decimal, locale: Locale) -> String {
-        let style = Decimal.FormatStyle.Percent.percent
-            .precision(.fractionLength(fractionDigits))
-            .sign(strategy: .always())
-            .locale(locale)
-        return (value / MutualFundRules.percentScale).formatted(style)
-    }
-
     /// Angka unggulan baris produk dengan label BE dan panah arah: "YTM ↗ 7,17%", "Return 1 Tahun ↘ 0,50%".
     static func metric(_ metric: MutualFundMetric, locale: Locale) -> String {
         // U+FE0E meminta glyph teks; tanpanya iOS menggambar panah sebagai emoji kotak biru.
@@ -48,11 +40,20 @@ enum MutualFundFormat {
         return "\(metric.label) \(arrow) \(percent)"
     }
 
-    /// Perubahan periode grafik: "-12,09% (IDR -186,36)".
-    static func change(_ change: Decimal, percent: Decimal, currency: String, locale: Locale) -> String {
-        let amount = change.formatted(
-            .number.precision(.fractionLength(fractionDigits)).sign(strategy: .always()).locale(locale)
-        )
-        return "\(signedPercent(percent, locale: locale)) (\(currency) \(amount))"
+    /// Persen tanpa tanda dari nilai persen (94,89 = "94,89%"), mis. alokasi aset.
+    static func percent(_ value: Decimal, locale: Locale) -> String {
+        let style = Decimal.FormatStyle.Percent.percent.precision(.fractionLength(fractionDigits)).locale(locale)
+        return (value / MutualFundRules.percentScale).formatted(style)
+    }
+
+    /// Nominal yang sedang diketik: angka saja ("88000000") menjadi "IDR 88.000.000"; kosong tetap kosong.
+    static func amount(_ digits: String, currency: String, locale: Locale) -> String {
+        guard let value = Decimal(string: digits) else { return String() }
+        return "\(currency) \(value.formatted(.number.precision(.fractionLength(Int.zero)).locale(locale)))"
+    }
+
+    /// Huruf awal dua kata pertama, huruf besar: "Manulife Saham Andalan" = "MS".
+    static func initials(of name: String) -> String {
+        name.split(separator: " ").prefix(initialsCount).compactMap(\.first).map(String.init).joined().uppercased()
     }
 }

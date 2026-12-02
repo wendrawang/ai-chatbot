@@ -9,7 +9,8 @@ import Foundation
 
 @testable import TanyaAI
 
-/// Data tiruan dengan nama fiktif: tujuh produk pasar uang (dua mata uang, urutan BE) dan satu produk saham.
+/// Data tiruan dengan nama fiktif: tujuh produk pasar uang (dua mata uang, urutan BE), satu produk saham di atas profil
+/// risiko, dua rekening, S&K HTML, dan bukti transaksi.
 enum MutualFundFixture {
     static let products: [MutualFundProduct] = [
         product(id: "alpha", name: "Dana Kas Alpha", nav: 1_370.52, percent: 4.06),
@@ -19,31 +20,32 @@ enum MutualFundFixture {
         product(id: "echo", name: "Dana Kas Echo", nav: 1_100, percent: 2.5),
         product(id: "foxtrot", name: "Dana Kas Foxtrot", nav: 1_200, percent: -0.5),
         product(id: "golf", name: "Dana Dolar Golf", currency: "USD", nav: 1.05, percent: 1),
-        product(id: "hotel", name: "Saham Hotel", category: .equity, nav: 3_000, percent: 12)
+        product(id: "hotel", name: "Saham Hotel", category: .equity, nav: 3_000, percent: 12, isAboveRiskProfile: true)
     ]
 
-    /// Potongan bentuk respons chart BE: label X hanya di ujung, `labelY` bulat naik, warna dari BE.
-    static let chart = MutualFundChart(
-        points: [
-            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_767_286_800), value: 1_322.43, label: "2 Jan"),
-            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_780_333_200), value: 1_333.66, label: ""),
-            MutualFundChartPoint(date: Date(timeIntervalSince1970: 1_796_058_000), value: 1_370.52, label: "1 Dec")
-        ],
-        axisLabels: ["1.300", "1.325", "1.350", "1.375", "1.400"].enumerated().map { index, text in
-            MutualFundAxisLabel(value: Decimal(1_300 + index * 25), text: text)
-        },
-        lineColor: "#25C36B",
-        gradientColors: ["#C4EEDD", "#ffffff"]
+    static let accounts = [
+        MutualFundAccount(id: "saving", title: "Tabungan Fiktif", subtitle: "1234"),
+        MutualFundAccount(id: "current", title: "Giro Fiktif", subtitle: "5678")
+    ]
+
+    static let terms = "<p>Syarat fiktif</p>"
+
+    static let receipt = MutualFundReceipt(
+        successID: "fund-1",
+        transactionDate: Date(timeIntervalSince1970: 1_796_083_200)
     )
 
     static func detail(productID: String) -> MutualFundDetail {
         MutualFundDetail(
             productID: productID,
-            netAssetValue: 1_355.62,
-            valuationDate: Date(timeIntervalSince1970: 1_796_083_200),
             riskLevel: "Rendah - Menengah",
             managedAssets: 8_800_000_000_000,
-            purchaseType: "Sekaligus / Berjangka",
+            minimumPurchase: 10_000,
+            minimumRedemption: 100_000,
+            allocations: [
+                MutualFundAllocation(label: "Kas", percent: 5.11),
+                MutualFundAllocation(label: "Obligasi", percent: 94.89, color: "#25C36B")
+            ],
             documents: [
                 MutualFundDocument(
                     id: "prospectus",
@@ -60,7 +62,8 @@ enum MutualFundFixture {
         category: MutualFundCategory = .moneyMarket,
         currency: String = "IDR",
         nav: Decimal,
-        percent: Decimal
+        percent: Decimal,
+        isAboveRiskProfile: Bool = false
     ) -> MutualFundProduct {
         MutualFundProduct(
             id: id,
@@ -69,7 +72,9 @@ enum MutualFundFixture {
             category: category,
             currency: currency,
             netAssetValue: nav,
-            highlight: MutualFundMetric(label: "YTM", percent: percent)
+            highlight: MutualFundMetric(label: "YTM", percent: percent),
+            riskLabel: "Rendah",
+            isAboveRiskProfile: isAboveRiskProfile
         )
     }
 }

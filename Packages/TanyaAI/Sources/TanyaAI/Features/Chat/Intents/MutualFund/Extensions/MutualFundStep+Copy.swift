@@ -13,6 +13,8 @@ extension MutualFundStep {
             return .mutualFundStepChoose
         case .productDetail:
             return .mutualFundStepDetail
+        case .purchase:
+            return .mutualFundStepPurchase
         }
     }
 }

@@ -8,8 +8,8 @@
 import Foundation
 
 /// Langkah pilih produk: jenis reksa dana, mata uang, lalu produk sesuai urutan BE (lima dulu, sisanya lewat "Tampilkan
-/// lebih banyak"). Pilihan mata uang diambil dari produk jenis yang tampil; ganti jenis menutup daftar panjang dan
-/// mempertahankan mata uang hanya bila jenis baru juga memilikinya.
+/// lebih banyak", dan bisa ditutup lagi). Pilihan mata uang diambil dari produk jenis yang tampil; ganti jenis menutup
+/// daftar panjang dan mempertahankan mata uang hanya bila jenis baru juga memilikinya.
 struct MutualFundCatalog: Equatable {
     var products = MutualFundLoad<[MutualFundProduct]>.loading
     /// Nil = semua mata uang.
@@ -64,6 +64,15 @@ struct MutualFundCatalog: Equatable {
 
     mutating func expand() {
         isExpanded = true
+    }
+
+    mutating func collapse() {
+        isExpanded = false
+    }
+
+    /// Jenis yang tampil punya produk berisiko di atas profil nasabah (field BE per produk).
+    var isAboveRiskProfile: Bool {
+        categoryProducts.contains(where: \.isAboveRiskProfile)
     }
 }
 

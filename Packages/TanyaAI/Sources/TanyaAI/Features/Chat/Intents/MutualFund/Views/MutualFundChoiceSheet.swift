@@ -8,9 +8,9 @@
 import DesignKit
 import SwiftUI
 
-/// Isi bottom sheet jenis reksa dana atau mata uang: satu pilihan, sama seperti Format di Surat Referensi. Ketukan
-/// langsung memilih dan menutup sheet. Jenis hanya yang punya produk; mata uang diawali "Semua" lalu mata uang produk
-/// jenis yang tampil.
+/// Isi bottom sheet jenis reksa dana, mata uang, atau sumber dana: satu pilihan, sama seperti Format di Surat
+/// Referensi. Ketukan langsung memilih dan menutup sheet. Jenis hanya yang punya produk; mata uang diawali "Semua";
+/// rekening diambil dari host saat sheet dibuka.
 @MainActor
 struct MutualFundChoiceSheet: View {
     @Environment(\.locale) private var locale
@@ -19,11 +19,28 @@ struct MutualFundChoiceSheet: View {
     let onClose: () -> Void
 
     var body: some View {
-        OptionList(title: title, items: items, selectedIDs: [selectedID]) { ids in
-            if let id = ids.first {
-                select(id)
+        content
+            .task {
+                guard field == .account else { return }
+                await flow.loadAccounts()
             }
-            onClose()
+    }
+
+    /// Daftar rekening diambil saat sheet dibuka: nil = spinner `OptionList`, gagal = coba lagi.
+    @ViewBuilder
+    private var content: some View {
+        if field == .account, flow.accountOptions == .failed {
+            MutualFundFailure(message: .mutualFundAccountsFailed) {
+                Task { await flow.loadAccounts() }
+            }
+            .padding(FigmaSize.spacingLarge.scaledToArtwork)
+        } else {
+            OptionList(title: title, items: items, selectedIDs: [selectedID]) { ids in
+                if let id = ids.first {
+                    select(id)
+                }
+                onClose()
+            }
         }
     }
 }
@@ -39,10 +56,12 @@ private extension MutualFundChoiceSheet {
             return String(ChatCopy.mutualFundCategory, locale: locale)
         case .currency:
             return String(ChatCopy.mutualFundCurrency, locale: locale)
+        case .account:
+            return String(ChatCopy.mutualFundAccount, locale: locale)
         }
     }
 
-    var items: [OptionItem] {
+    var items: [OptionItem]? {
         switch field {
         case .category:
             return catalog.categories.map {
@@ -52,6 +71,8 @@ private extension MutualFundChoiceSheet {
             let all = OptionItem(
                 id: Self.allCurrenciesID, title: String(ChatCopy.mutualFundCurrencyAll, locale: locale))
             return [all] + catalog.currencies.map { OptionItem(id: $0, title: $0) }
+        case .account:
+            return flow.accountOptions?.value?.map { OptionItem(id: $0.id, title: $0.title, subtitle: $0.subtitle) }
         }
     }
 
@@ -61,6 +82,8 @@ private extension MutualFundChoiceSheet {
             return catalog.category.map(Self.optionID(of:)) ?? String()
         case .currency:
             return catalog.currency ?? Self.allCurrenciesID
+        case .account:
+            return (flow.state.purchase?.account.value ?? nil)?.id ?? String()
         }
     }
 
@@ -79,6 +102,8 @@ private extension MutualFundChoiceSheet {
             flow.select(category)
         case .currency:
             flow.selectCurrency(id == Self.allCurrenciesID ? nil : id)
+        case .account:
+            flow.selectAccount(id)
         }
     }
 }

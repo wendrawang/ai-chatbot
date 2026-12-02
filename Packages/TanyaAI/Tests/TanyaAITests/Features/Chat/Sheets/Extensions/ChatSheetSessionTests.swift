@@ -39,13 +39,29 @@ struct ChatSheetSessionTests {
         #expect(leave.afterConversationChange() == leave)
     }
 
-    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet pilihannya ikut ditutup; sesi agen tidak
-    /// berpengaruh.
-    @Test
-    func mutualFundSheetFollowsTheConversationOnly() {
-        let sheet = ChatSheet.mutualFundChoices(messageID: "fund", field: .currency)
+    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet pilihan, S&K, dan PIN ikut ditutup; sesi agen
+    /// tidak berpengaruh.
+    @Test(arguments: [
+        ChatSheet.mutualFundChoices(messageID: "fund", field: .currency),
+        ChatSheet.mutualFundTerms(messageID: "fund"),
+        ChatSheet.mutualFundPIN(messageID: "fund")
+    ])
+    func mutualFundSheetFollowsTheConversationOnly(sheet: ChatSheet) {
+        #expect(sheet.mutualFundMessageID == "fund")
         #expect(sheet.isCurrent(attachmentSession: nil, leaveSession: nil))
         #expect(sheet.afterConversationChange() == nil)
-        #expect(sheet.afterReferenceLetterCompletion(in: []) == sheet)
+        #expect(sheet.afterIntentCompletion(in: []) == sheet)
+    }
+
+    /// `success-id` pada pesan pemilik menutup sheet reksa dana; pesan lain tidak.
+    @Test
+    func mutualFundSheetClosesWhenItsMessageIsCompleted() {
+        let sheet = ChatSheet.mutualFundPIN(messageID: "fund")
+        let fund = ChatMessage(id: "fund", seq: 1, author: .assistant, text: "Reksa dana", status: .active)
+        let other = ChatMessage(id: "other", seq: 2, author: .assistant, text: "Lain", status: .active)
+
+        #expect(sheet.afterIntentCompletion(in: [fund]) == sheet)
+        #expect(sheet.afterIntentCompletion(in: [other.receipted(successID: "x")]) == sheet)
+        #expect(sheet.afterIntentCompletion(in: [fund.receipted(successID: "fund-1")]) == nil)
     }
 }

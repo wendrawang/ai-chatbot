@@ -123,7 +123,7 @@ public struct ChatScreen<Content: View>: View {
             intents: bridge.intentCards(for: item, isEnabled: isEnabled),
             onSheet: { candidate in
                 guard isEnabled, bridge.isReady else { return }
-                sheet = candidate.afterReferenceLetterCompletion(in: bridge.messages)
+                sheet = candidate.afterIntentCompletion(in: bridge.messages)
             }
         )
         .id(item.id)

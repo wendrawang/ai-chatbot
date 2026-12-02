@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-/// Penanda langkah alur bertahap: langkah aktif = lingkaran gelap berangka, langkah lain = titik, disambung garis
-/// tipis selebar wadah. Titik langkah yang sudah lewat gelap, yang belum abu-abu. `current` mulai dari satu dan
+/// Penanda langkah alur bertahap: langkah aktif = lingkaran gelap berangka, langkah yang sudah lewat = lingkaran hijau
+/// bercentang, langkah berikutnya = titik abu-abu, disambung garis tipis selebar wadah. `current` mulai dari satu dan
 /// dipotong ke rentang `1...total`. VoiceOver membaca `accessibilityText` dari pemakai, mis. "Langkah 1 dari 5".
 /// TODO: Konfirmasi ukuran lingkaran, titik, garis, dan warna langkah yang sudah lewat dengan Figma; sementara dari
 /// foto Figma yang terpotong.
@@ -47,9 +47,15 @@ public struct StepIndicator: View {
                 .foregroundColor(colors.colorsTextPrimaryLight)
                 .frame(width: activeSize, height: activeSize)
                 .background(Circle().fill(colors.colorsTextPrimaryDark))
+        } else if step < activeStep {
+            Image(DesignIcon.checkmark).resizable().scaledToFit()
+                .padding(CustomSizes.StepIndicator.checkInset.scaledToArtwork)
+                .foregroundColor(colors.colorsIconLight)
+                .frame(width: activeSize, height: activeSize)
+                .background(Circle().fill(colors.colorsIconSuccess))
         } else {
             Circle()
-                .fill(step < activeStep ? colors.colorsTextPrimaryDark : CustomColors.Stroke.color)
+                .fill(CustomColors.Stroke.color)
                 .frame(width: dotSize, height: dotSize)
         }
     }

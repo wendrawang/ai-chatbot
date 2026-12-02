@@ -38,4 +38,44 @@ extension TanyaAIBridge {
         mutualFunds.removeAll()
         mutualFundStates.removeAll()
     }
+
+    func isSubmittingMutualFund(messageID: String) -> Bool {
+        guard let flow = mutualFunds[messageID] else { return false }
+        return submittingMutualFunds.contains(ObjectIdentifier(flow))
+    }
+
+    /// PIN pembelian ke host, lalu `success-id` ke gateway setelah ACK berhasil (sama seperti Surat Referensi). False =
+    /// tidak dikirim (sudah berjalan, kartu sudah selesai, atau PIN ditolak). ACK gagal dilempar ke sheet PIN.
+    func submitMutualFund(pin: String, messageID: String) async throws -> Bool {
+        guard isReady, let flow = pendingMutualFund(messageID: messageID) else { return false }
+        let flowIdentity = ObjectIdentifier(flow)
+        guard !submittingMutualFunds.contains(flowIdentity) else { return false }
+        submittingMutualFunds.insert(flowIdentity)
+        defer { submittingMutualFunds.remove(flowIdentity) }
+
+        let receipt: MutualFundReceipt?
+        do {
+            receipt = try await flow.submit(pin: pin)
+        } catch {
+            guard pendingMutualFund(messageID: messageID) === flow else { return false }
+            throw error
+        }
+        guard let receipt, mutualFunds[messageID] === flow else { return false }
+        // ACK sudah berhasil. Gagal memasang receipt gateway tidak mengulang pembelian.
+        Task {
+            guard mutualFunds[messageID] === flow else { return }
+            try? await attachSuccessID(receipt.successID, toMessageID: messageID)
+        }
+        return true
+    }
+}
+
+private extension TanyaAIBridge {
+    /// Kartu yang masih menunggu PIN: pesannya aktif dan belum punya `success-id`.
+    func pendingMutualFund(messageID: String) -> MutualFundFlow? {
+        guard let flow = mutualFunds[messageID],
+            messages.contains(where: { $0.id == messageID && $0.status == .active && $0.successID == nil })
+        else { return nil }
+        return flow
+    }
 }

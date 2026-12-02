@@ -36,6 +36,9 @@ extension TanyaAIBridge {
             isReferenceLetterEnabled: isReferenceLetterEnabled(for: item),
             mutualFund: mutualFund(for: item),
             isMutualFundEnabled: isMutualFundEnabled(for: item),
+            openMutualFundReceipt: { [weak self] in
+                self?.hostServices?.mutualFund?.openTransactionReceipt(successID: $0)
+            },
             isEnabled: isEnabled
         )
     }

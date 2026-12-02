@@ -11,8 +11,8 @@ import Foundation
 enum MutualFundRules {
     /// Produk yang tampil sebelum "Lihat semua".
     static let previewCount = 5
-    /// Perubahan periode butuh lebih dari satu titik grafik.
-    static let minimumChangePoints = 1
-    /// Perubahan nominal ke persen.
+    /// Dokumen produk per baris di langkah informasi produk.
+    static let documentsPerRow = 2
+    /// Nilai persen ke pecahan untuk format persen.
     static let percentScale: Decimal = 100
 }

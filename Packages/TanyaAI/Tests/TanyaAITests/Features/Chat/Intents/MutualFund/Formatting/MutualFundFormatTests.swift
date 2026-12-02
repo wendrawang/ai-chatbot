@@ -23,15 +23,22 @@ struct MutualFundFormatTests {
     }
 
     @Test
-    func percentAlwaysShowsItsSign() {
-        #expect(MutualFundFormat.signedPercent(4.06, locale: indonesian) == "+4,06%")
-        #expect(MutualFundFormat.signedPercent(-0.5, locale: indonesian) == "-0,50%")
+    func percentKeepsTwoDecimals() {
+        #expect(MutualFundFormat.percent(94.89, locale: indonesian) == "94,89%")
+        #expect(MutualFundFormat.percent(0, locale: english) == "0.00%")
     }
 
     @Test
-    func changeCombinesPercentAndAmount() {
-        let text = MutualFundFormat.change(-186.36, percent: -12.09, currency: "IDR", locale: indonesian)
-        #expect(text == "-12,09% (IDR -186,36)")
+    func amountGroupsTheTypedDigits() {
+        #expect(MutualFundFormat.amount("88000000", currency: "IDR", locale: indonesian) == "IDR 88.000.000")
+        #expect(MutualFundFormat.amount("1500", currency: "USD", locale: english) == "USD 1,500")
+        #expect(MutualFundFormat.amount(String(), currency: "IDR", locale: indonesian).isEmpty)
+    }
+
+    @Test
+    func initialsTakeTheFirstTwoWords() {
+        #expect(MutualFundFormat.initials(of: "dana kas nusa") == "DK")
+        #expect(MutualFundFormat.initials(of: "Saham") == "S")
     }
 
     @Test

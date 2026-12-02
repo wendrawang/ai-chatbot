@@ -12,5 +12,8 @@ struct ChatIntentCards {
     var isReferenceLetterEnabled = false
     var mutualFund: MutualFundFlow?
     var isMutualFundEnabled = false
+    /// Membuka bukti transaksi reksa dana di host untuk `success-id` ini; dipakai kartu dari history yang tidak punya
+    /// flow.
+    var openMutualFundReceipt: (String) -> Void = { _ in }
     var isEnabled = true
 }

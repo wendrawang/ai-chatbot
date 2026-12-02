@@ -8,8 +8,9 @@
 import Combine
 import Foundation
 
-/// Alur kartu reksa dana milik satu pesan bot. Validasi lebih dulu; setelah lolos, daftar produk diambil. Setiap
-/// perubahan `state` diteruskan ke `onChange` supaya table mengukur ulang baris kartu.
+/// Alur kartu reksa dana milik satu pesan bot: validasi, pilih produk, informasi produk, lalu pembelian dengan PIN.
+/// Setiap perubahan `state` diteruskan ke `onChange` supaya table mengukur ulang baris kartu. Nominal yang diketik,
+/// daftar rekening, dan syarat & ketentuan disimpan terpisah karena hanya diamati field atau sheet pemiliknya.
 @MainActor
 final class MutualFundFlow: ObservableObject {
     @Published private(set) var state = MutualFundState() {
@@ -18,12 +19,16 @@ final class MutualFundFlow: ObservableObject {
             onChange(self, state)
         }
     }
-    /// Detail dan grafik yang sudah diterima, supaya kembali ke produk atau periode yang sama tidak meminta ulang.
+    /// Angka nominal tanpa pemisah, mis. "88000000"; field menampilkannya terformat.
+    @Published var amountDigits = String()
+    /// Pilihan sumber dana di bottom sheet; nil = belum pernah dibuka.
+    @Published var accountOptions: MutualFundLoad<[MutualFundAccount]>?
+    /// Isi syarat & ketentuan (HTML) di bottom sheet; nil = belum pernah dibuka.
+    @Published var terms: MutualFundLoad<String>?
+    /// Detail yang sudah diterima, supaya kembali ke produk yang sama tidak meminta ulang.
     var details: [String: MutualFundDetail] = [:]
-    var charts: [MutualFundChartKey: MutualFundChart] = [:]
-    /// Request detail dan grafik yang masih berjalan; produk atau periode yang sama tidak diminta dua kali.
+    /// Detail yang request-nya masih berjalan; produk yang sama tidak diminta dua kali.
     var loadingDetails: Set<String> = []
-    var loadingCharts: Set<MutualFundChartKey> = []
     let service: any MutualFundService
     private let onChange: (MutualFundFlow, MutualFundState) -> Void
     private var isStarted = false
@@ -75,6 +80,16 @@ extension MutualFundFlow {
 
     func expandProducts() {
         state.catalog.expand()
+    }
+
+    func collapseProducts() {
+        state.catalog.collapse()
+    }
+
+    /// "Batalkan" di langkah pertama mengakhiri form; di langkah lain tombol itu kembali satu langkah.
+    func cancel() {
+        guard state.outcome == nil, state.review == nil else { return }
+        state.outcome = .cancelled
     }
 }
 

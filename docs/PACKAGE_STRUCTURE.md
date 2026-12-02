@@ -261,7 +261,6 @@ TanyaAI/
     │   │   ├── ReferenceLetterForm.swift
     │   │   ├── ReferenceLetterInquiry.swift
     │   │   ├── ReferenceLetterLayout.swift
-    │   │   ├── ReferenceLetterPIN.swift
     │   │   ├── ReferenceLetterReceipt.swift
     │   │   ├── ReferenceLetterRequest.swift
     │   │   └── ReferenceLetterSubmissionError.swift
@@ -297,32 +296,43 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
 ### Intent reksa dana
 
 - Intent `buy-mutual-funds` dari pesan baru di stream membuat satu `MutualFundFlow` per ID pesan; history
-  menampilkan kartu riwayat. Bukan form field: satu kartu bertahap ("Pembelian Reksadana", `StepIndicator` 5 langkah).
+  menampilkan kartu riwayat. Bukan form field: satu kartu bertahap ("Pembelian Reksadana", `StepIndicator` 3 langkah;
+  langkah selesai = centang hijau).
 - Semua request dipanggil FE lewat `MutualFundService` milik host: `validate()` lebih dulu (throw = kartu
-  tidak tampil, host menampilkan alasannya), lalu `products()`, lalu `detail` dan `chart` paralel saat produk dipilih.
-  Produk atau periode yang request-nya masih berjalan tidak diminta lagi. Unduh dokumen dan "Lihat detail
-  lengkap" diserahkan ke host (`openDocument`, `openProductDetail`).
-- Langkah 1 (Figma): "Pilih Kategori" dengan jenis reksa dana dan mata uang berdampingan (`SelectField`, pilihannya
-  di bottom sheet `OptionList` satu pilihan seperti Format surat referensi; jenis hanya yang punya produk, mata uang
-  "Semua" lalu mata uang produk jenis itu, dipertahankan bila jenis baru memilikinya), petunjuk, lalu baris produk
-  (`ValueRow`: nama, NAB, badge label + angka dari BE seperti "YTM ↗ 7,17%") sesuai urutan BE, lima dulu lalu
-  "Tampilkan lebih banyak". Profil risiko serta "Urutkan dan filter" dihapus mengikuti desain.
-- Langkah 2 ringkas: kepala produk dari daftar, NAB + tanggal, perubahan periode (dihitung dari titik grafik),
-  grafik garis (`LineChart`, digambar `Path` karena Swift Charts iOS 16+, tanpa interaksi; label dan warna dari
-  respons chart BE), tiga baris info, dokumen.
-  Respons detail/grafik yang terlambat setelah ganti produk/periode masuk cache tetapi tidak menimpa yang tampil.
-  "Lanjut" sementara menampilkan teks segera hadir (langkah 3–5 belum final). "Bandingkan" belum ada.
-- Seluruh `MutualFundState` ada di data table per ID baris, jadi setiap perubahan mengukur ulang baris kartu.
-  Halaman yang dinonaktifkan host (`isEnabled`) menonaktifkan kartu lewat `ChatRowInputs`.
+  tidak tampil, host menampilkan alasannya), lalu `products()`, `detail` saat produk dipilih, `defaultAccount()` saat
+  masuk langkah 3, `accounts()` dan `terms(productID:)` saat sheet-nya dibuka, `prepare` sebelum PIN, `submit` dengan
+  PIN. Produk yang request detailnya masih berjalan tidak diminta lagi. Dokumen, link S&K, dan bukti transaksi
+  diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
+- Langkah 1 (Figma): "Pilih Kategori" dengan jenis reksa dana (sisa lebar) dan mata uang (selebar isinya), pilihannya
+  di bottom sheet `OptionList` satu pilihan; peringatan bila jenis terpilih punya produk dengan `isAboveRiskProfile`
+  dari BE; baris produk (`ValueRow`: nama, NAB, badge label + angka dari BE seperti "YTM ↗ 7,17%") sesuai urutan BE,
+  lima dulu lalu "Tampilkan lebih banyak/sedikit", atau `EmptyState`. "Batalkan" selalu ada dan mengakhiri form.
+- Langkah 2: kepala produk (logo/inisial, jenis, risiko sesuai/tidak), "Informasi Produk" (`KeyValueRow`),
+  `ProportionBar` alokasi aset (warna BE bila ada, palet bila tidak), dokumen berpasangan. Batalkan = kembali ke
+  daftar dengan pilihan sebelumnya; Konfirmasi = langkah 3.
+- Langkah 3: sumber dana (`SelectField`, rekening bawaan dari host, daftar di sheet), nominal (`TextInputField`
+  angka, ditampilkan terformat), S&K (sheet tinggi maksimum berisi `HTMLContent` + tombol Setuju di bawah), biaya
+  sudah termasuk (selalu aktif). Konfirmasi = `prepare` dengan spinner; gagal = error host, sukses = sheet PIN
+  (`TransactionPIN`, bersama Surat Referensi). PIN ditolak = pesan di bawah titik; ACK gagal = sheet ditutup lalu
+  error host. Sukses = kartu hasil dengan "Lihat Bukti Transaksi" (deeplink host) dan `success-id` ke gateway.
+- Grafik tidak ada di desain terbaru; `LineChart` dan `ChoiceChip` sudah dihapus.
+- `MutualFundState` ada di data table per ID baris, jadi setiap perubahan mengukur ulang baris kartu. Nominal,
+  daftar rekening, dan S&K di luar state supaya mengetik tidak mengukur ulang baris. Halaman yang dinonaktifkan host
+  (`isEnabled`) menonaktifkan kartu lewat `ChatRowInputs`.
+- `HTMLContent` (DesignKit `Components/Web`) satu-satunya pengecualian aturan tanpa HTML renderer: hanya untuk S&K dari
+  API. `WKWebView` tanpa JavaScript konten, data store non-persisten, tanpa scroll sendiri; link diteruskan ke host.
 
 ```text
-Features/Chat/Intents/MutualFund/
-├── Extensions/   (copy per jenis/periode/langkah, MutualFundFlow+Review, MutualFundChart+Change)
-├── Formatting/   (MutualFundFormat, MutualFundChartScale)
-├── Models/       (model host publik, MutualFundCatalog, MutualFundListing, MutualFundReview, MutualFundState,
-│                  MutualFundFlow)
-├── Protocols/MutualFundService.swift
-└── Views/        (MutualFundCard, CatalogSection, ChoiceSheet, ReviewSection, ChartSection, Failure)
+Features/Chat/Intents/
+├── Models/TransactionPIN.swift   (panjang dan validasi PIN, dipakai Surat Referensi dan reksa dana)
+└── MutualFund/
+    ├── Extensions/   (copy per jenis/langkah, MutualFundFlow+Review, MutualFundFlow+Purchase)
+    ├── Formatting/   (MutualFundFormat, MutualFundAllocationColors)
+    ├── Models/       (model host publik, MutualFundCatalog, MutualFundListing, MutualFundReview, MutualFundPurchase,
+    │                  MutualFundState, MutualFundFlow)
+    ├── Protocols/MutualFundService.swift
+    └── Views/        (MutualFundCard, CatalogSection, ReviewSection, PurchaseSection, StepActions, ProductHeader,
+                       DocumentList, StatusCard, ChoiceSheet, TermsSheet, PINSheet, Failure)
 ```
 
 Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`. Bersama

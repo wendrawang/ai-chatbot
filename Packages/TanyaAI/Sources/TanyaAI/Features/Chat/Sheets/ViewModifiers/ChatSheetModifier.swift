@@ -64,7 +64,7 @@ struct ChatSheetModifier: ViewModifier {
             .onChange(of: attachmentSession) { closeStale(attachmentSession: $0, leaveSession: leaveSession) }
             .onChange(of: leaveSession) { closeStale(attachmentSession: attachmentSession, leaveSession: $0) }
             .onChange(of: bridge.conversationID) { _ in closeIntentSheet() }
-            .onChange(of: isReferenceLetterCompleted) { isCompleted in
+            .onChange(of: isIntentCompleted) { isCompleted in
                 if isCompleted { closeIntentSheet() }
             }
             .onDisappear(perform: closeIntentSheet)
@@ -98,17 +98,38 @@ struct ChatSheetModifier: ViewModifier {
             if let flow = bridge.mutualFunds[id] {
                 MutualFundChoiceSheet(flow: flow, field: field, onClose: close)
             }
+        case .mutualFundTerms(let id):
+            if let flow = bridge.mutualFunds[id] {
+                MutualFundTermsSheet(flow: flow, onClose: close)
+            }
+        case .mutualFundPIN(let id):
+            if let flow = bridge.mutualFunds[id] {
+                MutualFundPINSheet(
+                    flow: flow,
+                    activeSheet: $sheet,
+                    item: sheet,
+                    isSubmitting: bridge.isSubmittingMutualFund(messageID: id),
+                    onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) }
+                )
+            }
         }
     }
 
+    /// Sheet PIN terkunci selama host memeriksa PIN.
     private var isDismissable: Bool {
-        guard case .referenceLetterPIN(let id) = sheet else { return true }
-        return !bridge.isSubmittingReferenceLetter(messageID: id)
+        switch sheet {
+        case .referenceLetterPIN(let id):
+            return !bridge.isSubmittingReferenceLetter(messageID: id)
+        case .mutualFundPIN(let id):
+            return !bridge.isSubmittingMutualFund(messageID: id)
+        default:
+            return true
+        }
     }
 
-    private var isReferenceLetterCompleted: Bool {
+    private var isIntentCompleted: Bool {
         guard let sheet else { return false }
-        return sheet.afterReferenceLetterCompletion(in: bridge.messages) == nil
+        return sheet.afterIntentCompletion(in: bridge.messages) == nil
     }
 
     /// Sesi picker ditangkap saat callback dibuat, bukan dibaca saat hasilnya tiba.

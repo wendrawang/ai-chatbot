@@ -7,8 +7,9 @@
 
 import SwiftUI
 
-/// Satu baris daftar yang bisa diketuk: judul tebal, lalu nilai abu-abu dengan `badge` di sampingnya, dan garis pemisah
-/// di bawah. Judul panjang turun baris. Teks sudah diformat pemakai. Dibaca VoiceOver sebagai satu tombol.
+/// Satu baris daftar yang bisa diketuk: judul tebal, lalu nilai abu-abu dengan `badge` di sampingnya, chevron di kanan,
+/// dan garis pemisah di bawah. Judul panjang turun baris. Teks sudah diformat pemakai. Dibaca VoiceOver sebagai satu
+/// tombol.
 /// TODO: Konfirmasi ukuran teks dan jarak dengan Figma; sementara dari foto Figma.
 @MainActor
 public struct ValueRow<Badge: View>: View {
@@ -27,21 +28,14 @@ public struct ValueRow<Badge: View>: View {
 
     public var body: some View {
         Button(action: onTap) {
-            VStack(alignment: .leading, spacing: FigmaSize.spacingSmall.scaledToArtwork) {
-                Text(title)
-                    .designFont(.bodyStrong)
-                    .foregroundColor(colors.colorsTextPrimaryDark)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-                    Text(value)
-                        .designFont(.body)
-                        .foregroundColor(colors.colorsTextSecondary)
-                    badge
-                }
+            HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+                content
+                Image(DesignIcon.chevronRight).resizable().scaledToFit()
+                    .frame(width: iconSize, height: iconSize)
+                    .foregroundColor(colors.colorsIconDark)
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, FigmaSize.spacingLarge.scaledToArtwork)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -49,4 +43,23 @@ public struct ValueRow<Badge: View>: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: FigmaSize.spacingSmall.scaledToArtwork) {
+            Text(title)
+                .designFont(.bodyStrong)
+                .foregroundColor(colors.colorsTextPrimaryDark)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+                Text(value)
+                    .designFont(.body)
+                    .foregroundColor(colors.colorsTextSecondary)
+                badge
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var iconSize: CGFloat { FigmaSize.weightIconSmall.scaledToArtwork }
 }

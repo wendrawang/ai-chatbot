@@ -9,14 +9,28 @@ import DesignKit
 import SwiftUI
 
 /// Form pembelian reksa dana di bawah pesan bot, memakai wadah bersama `IntentStepCard`: isinya berganti per langkah.
-/// Tinggi kartu mengikuti isi langkah; table mengukur ulang baris setiap `flow.state` berubah.
+/// Dibatalkan atau berhasil = kartu status. Tinggi kartu mengikuti isi langkah; table mengukur ulang baris setiap
+/// `flow.state` berubah.
 @MainActor
 struct MutualFundCard: View {
     @ObservedObject var flow: MutualFundFlow
-    /// Membuka bottom sheet jenis reksa dana atau mata uang milik kartu ini.
-    let onChoose: (MutualFundChoiceField) -> Void
+    /// Membuka bottom sheet milik kartu ini (pilihan, syarat & ketentuan, PIN).
+    let onSheet: (MutualFundSheetRequest) -> Void
 
     var body: some View {
+        switch flow.state.outcome {
+        case .cancelled:
+            MutualFundStatusCard(kind: .cancelled)
+        case .purchased(let receipt):
+            MutualFundStatusCard(kind: .purchased(receipt)) {
+                flow.openTransactionReceipt(successID: receipt.successID)
+            }
+        case nil:
+            form
+        }
+    }
+
+    private var form: some View {
         IntentStepCard(
             title: .mutualFundTitle,
             subtitle: .mutualFundSubtitle,
@@ -33,25 +47,12 @@ struct MutualFundCard: View {
 
     @ViewBuilder
     private var content: some View {
-        if let review = flow.state.review {
+        if let purchase = flow.state.purchase {
+            MutualFundPurchaseSection(purchase: purchase, flow: flow, onSheet: onSheet)
+        } else if let review = flow.state.review {
             MutualFundReviewSection(review: review, flow: flow)
         } else {
-            MutualFundCatalogSection(
-                catalog: flow.state.catalog,
-                flow: flow,
-                onChoose: onChoose
-            )
+            MutualFundCatalogSection(catalog: flow.state.catalog, flow: flow) { onSheet(.choices($0)) }
         }
-    }
-
-    /// Kartu pengganti untuk pesan dari history: form tidak dibuka lagi.
-    static func history(locale: Locale) -> some View {
-        NoticeCard(
-            title: String(ChatCopy.mutualFundTitle, locale: locale),
-            message: String(ChatCopy.mutualFundHistory, locale: locale)
-        ) {
-            Image(DesignIcon.checkmark).resizable().scaledToFit()
-        }
-        .accessibilityIdentifier(ChatElementIdentifier.mutualFundHistory)
     }
 }

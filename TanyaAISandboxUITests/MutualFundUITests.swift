@@ -7,10 +7,11 @@
 
 import XCTest
 
-/// `--mutual-fund-demo`: pesan bot membuka kartu reksa dana. Lima produk dulu lalu "Tampilkan lebih banyak", jenis
-/// reksa dana dan mata uang dipilih lewat bottom sheet, memilih produk berganti ke
-/// langkah detail dengan grafik, "Lanjut" menampilkan teks segera hadir, dan "Ganti produk" kembali ke daftar.
-/// Validasi ditolak = kartu tidak tampil.
+/// `--mutual-fund-demo`: pesan bot membuka kartu reksa dana tiga langkah. Langkah 1: lima produk dulu lalu
+/// "Tampilkan lebih banyak/sedikit", jenis dan mata uang lewat bottom sheet, peringatan risiko untuk saham, "Batalkan"
+/// mengakhiri form. Langkah 2: informasi produk. Langkah 3: sumber dana, nominal, S&K di sheet, Konfirmasi membuka PIN,
+/// lalu kartu hasil dengan "Lihat Bukti Transaksi". Validasi ditolak = kartu tidak tampil. PIN di sini PIN tiruan
+/// sandbox.
 final class MutualFundUITests: XCTestCase {
     private let application = XCUIApplication()
 
@@ -19,55 +20,77 @@ final class MutualFundUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testCardListsFiveProductsThenShowsMore() {
+    func testCardListsFiveProductsThenShowsMoreAndLess() {
         let card = launchUntilTheCardLists()
         XCTAssertEqual(products.count, 5, "lima produk dulu")
         XCTAssertTrue(card.staticTexts["Mutual Fund Purchase"].exists)
-        XCTAssertTrue(element("Step 1 of 5 · Choose product").exists)
+        XCTAssertTrue(element("Step 1 of 3 · Choose product").exists)
         capture("mutual-fund-list")
 
-        let showMore = application.buttons["chat.mutualFund.seeAll"]
-        application.revealReferenceLetter(showMore)
-        XCTAssertEqual(showMore.label, "Show more")
-        showMore.tap()
+        let toggle = application.buttons["chat.mutualFund.seeAll"]
+        application.revealReferenceLetter(toggle)
+        XCTAssertEqual(toggle.label, "Show more")
+        toggle.tap()
         XCTAssertEqual(products.count, 7, "semua produk pasar uang")
-        XCTAssertFalse(showMore.exists)
+        application.revealReferenceLetter(toggle)
+        XCTAssertEqual(toggle.label, "Show less")
+        toggle.tap()
+        XCTAssertEqual(products.count, 5)
     }
 
-    func testTypeAndCurrencyNarrowTheListAndSurviveTheDetailStep() {
-        let card = launchUntilTheCardLists()
+    func testTypeAndCurrencyNarrowTheListAndCancelEndsTheForm() {
+        launchUntilTheCardLists()
         let category = application.buttons["chat.mutualFund.category"]
         let currency = application.buttons["chat.mutualFund.currency"]
         application.revealReferenceLetter(category)
         XCTAssertEqual(category.value as? String, "Money Market")
         XCTAssertEqual(currency.value as? String, "All")
         XCTAssertEqual(currency.frame.minY, category.frame.minY, accuracy: 1, "di samping jenis reksa dana")
+        XCTAssertLessThan(currency.frame.width, category.frame.width, "mata uang lebih sempit")
+        XCTAssertFalse(element("chat.mutualFund.riskWarning").exists)
 
         choose("Equity", from: category, sheetTitle: "Mutual fund type")
+        XCTAssertTrue(element("chat.mutualFund.riskWarning").exists, "saham di atas profil risiko")
         XCTAssertEqual(products.count, 5, "lima produk saham dulu")
-        XCTAssertTrue(application.buttons["chat.mutualFund.seeAll"].exists)
         choose("USD", from: currency, sheetTitle: "Currency")
         XCTAssertEqual(products.count, 4, "saham USD")
         XCTAssertFalse(application.buttons["chat.mutualFund.seeAll"].exists)
+        capture("mutual-fund-risk-warning")
 
-        let product = products.firstMatch
-        application.revealReferenceLetter(product)
-        product.tap()
-        XCTAssertTrue(element("Step 2 of 5 · Product details").waitForExistence(timeout: 5))
-        XCTAssertTrue(element("chat.mutualFund.chart").waitForExistence(timeout: 5))
+        tapCancel()
+        XCTAssertTrue(element("chat.mutualFund.cancelled").waitForExistence(timeout: 3))
+        XCTAssertFalse(products.firstMatch.exists)
+    }
+
+    func testPurchaseGoesFromProductInformationToTheReceipt() {
+        launchUntilTheCardLists()
+        openProductInformation()
+        tapCancel()
+        XCTAssertTrue(element("Step 1 of 3 · Choose product").waitForExistence(timeout: 3), "kembali satu langkah")
+        openProductInformation()
         capture("mutual-fund-detail")
-        let continueButton = application.buttons["chat.mutualFund.continue"]
-        application.revealReferenceLetter(continueButton)
-        continueButton.tap()
-        XCTAssertTrue(element("chat.mutualFund.comingSoon").waitForExistence(timeout: 3))
+        tapConfirm()
+        XCTAssertTrue(element("Step 3 of 3 · Purchase").waitForExistence(timeout: 5))
 
-        let change = application.buttons["chat.mutualFund.changeProduct"]
-        application.revealReferenceLetter(change)
-        change.tap()
-        XCTAssertTrue(element("Step 1 of 5 · Choose product").waitForExistence(timeout: 3))
-        XCTAssertEqual(products.count, 4, "daftar kembali ke saham USD")
-        XCTAssertEqual(category.value as? String, "Equity")
-        XCTAssertEqual(currency.value as? String, "USD")
+        let account = application.buttons["chat.mutualFund.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: 5))
+        XCTAssertEqual(account.value as? String, "Tabungan Nusa - 2345 5678 2386", "rekening bawaan")
+        chooseAccount(from: account)
+        acceptTerms()
+        enterAmount("100000")
+        capture("mutual-fund-purchase")
+
+        tapConfirm()
+        XCTAssertTrue(application.buttons["pin.digit.1"].waitForExistence(timeout: 5), "PIN setelah pemeriksaan")
+        capture("mutual-fund-pin")
+        for digit in "123456" {
+            application.buttons["pin.digit.\(digit)"].tap()
+        }
+        let receipt = application.buttons["chat.mutualFund.receipt"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 5))
+        XCTAssertEqual(receipt.label, "View Transaction Receipt")
+        XCTAssertTrue(waitUntilGone(element("sheet")))
+        capture("mutual-fund-purchased")
     }
 
     func testRejectedValidationShowsNoCard() {
@@ -86,12 +109,70 @@ private extension MutualFundUITests {
         application.buttons.matching(identifier: "chat.mutualFund.product")
     }
 
+    @discardableResult
     func launchUntilTheCardLists() -> XCUIElement {
         launchAndAskForMutualFunds()
         let card = element("chat.mutualFund.card")
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         XCTAssertTrue(products.firstMatch.waitForExistence(timeout: 5))
         return card
+    }
+
+    func openProductInformation() {
+        let product = products.firstMatch
+        application.revealReferenceLetter(product)
+        product.tap()
+        XCTAssertTrue(element("Step 2 of 3 · Product details").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("chat.mutualFund.detail").waitForExistence(timeout: 5))
+    }
+
+    func chooseAccount(from field: XCUIElement) {
+        application.revealReferenceLetter(field)
+        field.tap()
+        let sheet = element("sheet")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 3))
+        let giro = sheet.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Giro Nusa")).firstMatch
+        XCTAssertTrue(giro.waitForExistence(timeout: 5), "daftar rekening dimuat saat sheet dibuka")
+        capture("mutual-fund-accounts")
+        giro.tap()
+        XCTAssertTrue(waitUntilGone(sheet))
+        XCTAssertEqual(field.value as? String, "Giro Nusa - 7781 2003 4551")
+    }
+
+    func acceptTerms() {
+        let terms = application.buttons["chat.mutualFund.terms"]
+        application.revealReferenceLetter(terms)
+        terms.tap()
+        let sheet = element("sheet")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 3))
+        XCTAssertTrue(sheet.staticTexts["Terms & Conditions"].exists)
+        let agree = sheet.buttons["Agree"]
+        XCTAssertTrue(agree.waitForExistence(timeout: 3))
+        XCTAssertTrue(waitUntil { agree.isEnabled }, "Setuju aktif setelah S&K dimuat")
+        capture("mutual-fund-terms")
+        agree.tap()
+        XCTAssertTrue(waitUntilGone(sheet))
+    }
+
+    func enterAmount(_ digits: String) {
+        let amount = application.textFields.matching(identifier: "chat.mutualFund.amount").firstMatch
+        application.revealReferenceLetter(amount)
+        amount.tap()
+        amount.typeText(digits)
+        XCTAssertEqual(amount.value as? String, "IDR 100,000")
+    }
+
+    func tapCancel() {
+        let cancel = application.buttons["chat.mutualFund.cancel"]
+        application.revealReferenceLetter(cancel)
+        cancel.tap()
+    }
+
+    func tapConfirm() {
+        let confirm = application.buttons["chat.mutualFund.confirm"]
+        application.revealReferenceLetter(confirm)
+        XCTAssertTrue(waitUntil { confirm.isEnabled })
+        confirm.tap()
     }
 
     /// Ketuk field, pilih satu baris di bottom sheet, lalu tunggu sheet tertutup.
@@ -101,7 +182,6 @@ private extension MutualFundUITests {
         let sheet = element("sheet")
         XCTAssertTrue(sheet.waitForExistence(timeout: 3))
         XCTAssertTrue(sheet.staticTexts[sheetTitle].exists)
-        capture("mutual-fund-\(sheetTitle)")
         sheet.buttons[option].tap()
         XCTAssertTrue(waitUntilGone(sheet))
         XCTAssertEqual(field.value as? String, option)
@@ -120,12 +200,16 @@ private extension MutualFundUITests {
         application.buttons["composer.send"].tap()
     }
 
-    func waitUntilGone(_ element: XCUIElement) -> Bool {
+    func waitUntil(_ condition: () -> Bool) -> Bool {
         let deadline = Date().addingTimeInterval(5)
-        while element.exists, Date() < deadline {
+        while !condition(), Date() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
-        return !element.exists
+        return condition()
+    }
+
+    func waitUntilGone(_ element: XCUIElement) -> Bool {
+        waitUntil { !element.exists }
     }
 
     func element(_ identifier: String) -> XCUIElement {

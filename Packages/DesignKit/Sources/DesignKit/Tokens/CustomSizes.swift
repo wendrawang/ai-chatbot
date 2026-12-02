@@ -120,6 +120,7 @@ public enum CustomSizes {
         public static let active: CGFloat = 28
         public static let dot: CGFloat = 12
         public static let line: CGFloat = 2
+        public static let checkInset: CGFloat = 6
     }
 
     /// Logo bulat di kepala detail produk.
@@ -128,11 +129,17 @@ public enum CustomSizes {
         public static let size: CGFloat = 40
     }
 
-    /// Tinggi area garis dan tebal garis `LineChart`.
-    /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari foto app existing.
-    public enum LineChart {
-        public static let height: CGFloat = 160
-        public static let lineWidth: CGFloat = 2
+    /// Tinggi bar `ProportionBar` dan kotak warna legendanya.
+    /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari foto sketch.
+    public enum ProportionBar {
+        public static let height: CGFloat = 16
+        public static let swatch: CGFloat = 12
+    }
+
+    /// Area ilustrasi `EmptyState`.
+    /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari foto sketch.
+    public enum EmptyState {
+        public static let illustration: CGFloat = 96
     }
 
     /// Kotak ikon dan chevron bulat pada kartu aksi.

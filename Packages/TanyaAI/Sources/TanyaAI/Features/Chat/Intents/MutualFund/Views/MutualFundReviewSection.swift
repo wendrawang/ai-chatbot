@@ -8,9 +8,9 @@
 import DesignKit
 import SwiftUI
 
-/// Langkah detail produk yang ringkas: kepala produk dari daftar, NAB terbaru, grafik per periode, tiga baris info,
-/// dokumen, "Lihat detail lengkap" ke halaman host, lalu "Lanjut" dan "Ganti produk". Detail dan grafik dimuat
-/// terpisah.
+/// Langkah informasi produk (sketch 2 Des 2026): nama produk, "Informasi Produk" (profil risiko, dana kelolaan,
+/// minimum pembelian dan penjualan), alokasi aset, dokumen yang diunduh host, lalu "Batalkan" (kembali ke daftar) dan
+/// "Konfirmasi" (lanjut ke pembelian) berdampingan.
 @MainActor
 struct MutualFundReviewSection: View {
     @Environment(\.locale) private var locale
@@ -20,43 +20,19 @@ struct MutualFundReviewSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
-            header
+            Text(review.product.name)
+                .designFont(.bodyStrong)
+                .foregroundColor(colors.colorsTextPrimaryDark)
+                .fixedSize(horizontal: false, vertical: true)
             detailContent
-            MutualFundChartSection(review: review, flow: flow)
-            if let detail = review.detail.value {
-                information(detail)
-            }
-            actions
+            MutualFundStepActions(
+                isConfirmEnabled: review.detail.value != nil,
+                onCancel: flow.backToCatalog,
+                onConfirm: flow.confirmProduct
+            )
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(ChatElementIdentifier.mutualFundDetail)
-    }
-
-    private var header: some View {
-        HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-            RemoteImage(url: review.product.logoURL, pointSize: logoSize) {
-                logoPlaceholder
-            } fallback: {
-                logoPlaceholder
-            }
-            .frame(width: logoSize, height: logoSize)
-            .clipShape(Circle())
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: FigmaSize.spacingSmall.scaledToArtwork) {
-                Text(review.product.name)
-                    .designFont(.bodyStrong)
-                    .foregroundColor(colors.colorsTextPrimaryDark)
-                Text(String(review.product.category.title, locale: locale))
-                    .designFont(.caption)
-                    .foregroundColor(colors.colorsTextSecondary)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var logoPlaceholder: some View {
-        Circle().fill(colors.colorsSurfaceSelected)
     }
 
     @ViewBuilder
@@ -65,79 +41,39 @@ struct MutualFundReviewSection: View {
         case .loading:
             IntentCardLoading()
         case .loaded(let detail):
-            valuation(detail)
+            information(detail)
+            if !detail.allocations.isEmpty {
+                ProportionBar(
+                    title: String(ChatCopy.mutualFundAllocation, locale: locale),
+                    segments: MutualFundAllocationColors.segments(detail.allocations, colors: colors, locale: locale)
+                )
+            }
+            MutualFundDocumentList(documents: detail.documents, onOpen: flow.openDocument)
         case .failed:
             MutualFundFailure(message: .mutualFundDetailFailed, onRetry: flow.retryDetail)
         }
     }
 
-    private func valuation(_ detail: MutualFundDetail) -> some View {
-        VStack(alignment: .leading, spacing: FigmaSize.spacingSmall.scaledToArtwork) {
-            Text(
-                String(
-                    format: String(ChatCopy.mutualFundValuation, locale: locale),
-                    locale: locale,
-                    ChatDateFormat.dayLabel(for: detail.valuationDate, locale: locale)
-                )
-            )
-            .designFont(.caption)
-            .foregroundColor(colors.colorsTextSecondary)
-            Text(MutualFundFormat.price(detail.netAssetValue, currency: review.product.currency, locale: locale))
-                .designFont(.title)
-                .foregroundColor(colors.colorsTextPrimaryDark)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     private func information(_ detail: MutualFundDetail) -> some View {
-        VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+        let currency = review.product.currency
+        return VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+            Text(String(ChatCopy.mutualFundProductInfo, locale: locale))
+                .designFont(.bodyStrong)
+                .foregroundColor(colors.colorsTextPrimaryDark)
+                .accessibilityAddTraits(.isHeader)
             KeyValueRow(label: String(ChatCopy.mutualFundProductRisk, locale: locale), value: detail.riskLevel)
             KeyValueRow(
                 label: String(ChatCopy.mutualFundAssets, locale: locale),
-                value: MutualFundFormat.compactPrice(
-                    detail.managedAssets,
-                    currency: review.product.currency,
-                    locale: locale
-                )
+                value: MutualFundFormat.compactPrice(detail.managedAssets, currency: currency, locale: locale)
             )
-            KeyValueRow(label: String(ChatCopy.mutualFundPurchaseType, locale: locale), value: detail.purchaseType)
-            ForEach(detail.documents) { document in
-                FilledButton(title: downloadTitle(document), variant: .outlined) {
-                    flow.openDocument(document)
-                }
-            }
+            KeyValueRow(
+                label: String(ChatCopy.mutualFundMinimumPurchase, locale: locale),
+                value: MutualFundFormat.price(detail.minimumPurchase, currency: currency, locale: locale)
+            )
+            KeyValueRow(
+                label: String(ChatCopy.mutualFundMinimumRedemption, locale: locale),
+                value: MutualFundFormat.price(detail.minimumRedemption, currency: currency, locale: locale)
+            )
         }
-    }
-
-    private var actions: some View {
-        VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-            FilledButton(
-                title: String(ChatCopy.mutualFundFullDetail, locale: locale),
-                variant: .outlined,
-                onTap: flow.openProductDetail
-            )
-            FilledButton(title: String(ChatCopy.mutualFundContinue, locale: locale), onTap: flow.continuePurchase)
-                .accessibilityIdentifier(ChatElementIdentifier.mutualFundContinue)
-            if review.isComingSoonShown {
-                StatusCaption(text: String(ChatCopy.mutualFundComingSoon, locale: locale))
-                    .accessibilityIdentifier(ChatElementIdentifier.mutualFundComingSoon)
-            }
-            FilledButton(
-                title: String(ChatCopy.mutualFundChangeProduct, locale: locale),
-                variant: .outlined,
-                onTap: flow.changeProduct
-            )
-            .accessibilityIdentifier(ChatElementIdentifier.mutualFundChangeProduct)
-        }
-    }
-}
-
-// MARK: - Helpers
-
-private extension MutualFundReviewSection {
-    var logoSize: CGFloat { CustomSizes.Logo.size.scaledToArtwork }
-
-    func downloadTitle(_ document: MutualFundDocument) -> String {
-        String(format: String(ChatCopy.mutualFundDownload, locale: locale), locale: locale, document.title)
     }
 }

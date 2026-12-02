@@ -33,6 +33,26 @@ struct MutualFundCatalogTests {
     }
 
     @Test
+    func expandedListCanBeCollapsedAgain() {
+        var catalog = makeCatalog()
+        #expect(!catalog.listing.isCollapsible)
+        catalog.expand()
+        #expect(catalog.listing.isCollapsible)
+        catalog.collapse()
+        #expect(catalog.visibleProducts.count == MutualFundRules.previewCount)
+        #expect(!catalog.listing.isCollapsible)
+    }
+
+    /// Peringatan risiko mengikuti flag BE dari produk di jenis yang sedang dipilih.
+    @Test
+    func riskWarningFollowsTheChosenCategory() {
+        var catalog = makeCatalog()
+        #expect(!catalog.isAboveRiskProfile)
+        catalog.select(.equity)
+        #expect(catalog.isAboveRiskProfile)
+    }
+
+    @Test
     func shortListIsNotExpandable() {
         var catalog = makeCatalog()
         catalog.select(.equity)

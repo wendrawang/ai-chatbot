@@ -22,8 +22,9 @@ final class SandboxHostServices: TanyaAIHostServices {
     }()
 
     private(set) lazy var mutualFund: MutualFundService? = {
-        guard SandboxOptions.current.isMutualFundDemo else { return nil }
-        return SandboxMutualFundService()
+        let options = SandboxOptions.current
+        guard options.isMutualFundDemo else { return nil }
+        return SandboxMutualFundService(locale: options.locale ?? .current, onError: onAcknowledgementError)
     }()
 
     init(onAcknowledgementError: @escaping (Error) -> Void) {

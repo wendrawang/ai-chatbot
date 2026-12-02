@@ -14,7 +14,7 @@ extension ChatSheet {
             return session == attachmentSession
         case .leaveAgent(let session):
             return session == leaveSession
-        case .referenceLetterChoices, .referenceLetterPIN, .mutualFundChoices:
+        case .referenceLetterChoices, .referenceLetterPIN, .mutualFundChoices, .mutualFundTerms, .mutualFundPIN:
             // Sheet intent mengikuti percakapan chat, bukan sesi live agent.
             return true
         }
@@ -26,9 +26,10 @@ extension ChatSheet {
         return self
     }
 
-    /// Respons success-id dari stream maupun history mengakhiri pilihan dan PIN untuk pesan pemiliknya.
-    func afterReferenceLetterCompletion(in messages: [ChatMessage]) -> ChatSheet? {
-        guard let id = referenceLetterMessageID else { return self }
+    /// Respons success-id dari stream maupun history mengakhiri sheet intent (pilihan, S&K, PIN) untuk pesan
+    /// pemiliknya.
+    func afterIntentCompletion(in messages: [ChatMessage]) -> ChatSheet? {
+        guard let id = referenceLetterMessageID ?? mutualFundMessageID else { return self }
         return messages.contains { $0.id == id && $0.successID != nil } ? nil : self
     }
 }

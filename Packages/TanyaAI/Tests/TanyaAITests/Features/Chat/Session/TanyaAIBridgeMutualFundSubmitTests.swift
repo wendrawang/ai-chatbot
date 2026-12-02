@@ -1,0 +1,115 @@
+//
+//  TanyaAIBridgeMutualFundSubmitTests.swift
+//  TanyaAITests
+//
+//  Created by Wendra on 2/12/26.
+//
+
+import Foundation
+import Testing
+
+@testable import TanyaAI
+
+/// PIN pembelian reksa dana lewat bridge: satu kiriman per kartu, `success-id` ke gateway setelah ACK, dan hasil
+/// dibuang bila percakapan berganti.
+@MainActor
+@Suite(.serialized)
+struct TanyaAIBridgeMutualFundSubmitTests {
+    @Test
+    func acceptedPINMarksTheGatewayMessage() async throws {
+        let fixture = try await openPurchase()
+        let isSent = try await fixture.bridge.submitMutualFund(pin: "123456", messageID: "fresh")
+
+        #expect(isSent)
+        await waitUntil { fixture.bridge.messages.first?.successID == "fund-1" }
+        #expect(fixture.transport.calls.contains("success:fresh:fund-1"))
+        let isAgain = try await fixture.bridge.submitMutualFund(pin: "123456", messageID: "fresh")
+        #expect(!isAgain, "kartu yang sudah punya success-id tidak menunggu PIN lagi")
+    }
+
+    @Test
+    func secondSubmitWhileRunningIsIgnored() async throws {
+        let fixture = try await openPurchase()
+        let service = fixture.service
+        service.beforeSubmit = { [weak bridge = fixture.bridge] in
+            #expect(bridge?.isSubmittingMutualFund(messageID: "fresh") == true)
+            let duplicate = try? await bridge?.submitMutualFund(pin: "123456", messageID: "fresh")
+            #expect(duplicate == false)
+        }
+        let isSent = try await fixture.bridge.submitMutualFund(pin: "123456", messageID: "fresh")
+
+        #expect(isSent)
+        #expect(service.submittedRequests.count == 1)
+        #expect(!fixture.bridge.isSubmittingMutualFund(messageID: "fresh"))
+    }
+
+    @Test
+    func wrongPINDoesNotMarkTheMessage() async throws {
+        let fixture = try await openPurchase()
+        let service = fixture.service
+        service.submitResult = .failure(MutualFundSubmissionError.pinVerification(message: nil))
+        let isSent = try await fixture.bridge.submitMutualFund(pin: "123456", messageID: "fresh")
+
+        #expect(!isSent)
+        #expect(!fixture.transport.calls.contains { $0.hasPrefix("success:") })
+    }
+
+    @Test(arguments: [false, true])
+    func changingConversationDuringSubmitDropsResult(isAckFailure: Bool) async throws {
+        let fixture = try await openPurchase()
+        let service = fixture.service
+        service.beforeSubmit = { [weak bridge = fixture.bridge] in
+            bridge?.replaceOrMerge([], conversationID: "next")
+        }
+        if isAckFailure {
+            service.submitResult = .failure(MutualFundSubmissionError.acknowledgement(message: nil))
+        }
+        let isSent = try await fixture.bridge.submitMutualFund(pin: "123456", messageID: "fresh")
+
+        #expect(!isSent)
+        #expect(fixture.bridge.mutualFunds.isEmpty)
+        #expect(!fixture.transport.calls.contains("success:fresh:fund-1"))
+    }
+
+    @Test
+    func missingCardIsNotSubmitted() async throws {
+        let fixture = makeBridge()
+        let isSent = try await fixture.bridge.submitMutualFund(pin: "123456", messageID: "unknown")
+
+        #expect(!isSent)
+    }
+
+    @Test
+    func receiptActionOpensTheHostDeeplink() throws {
+        let fixture = makeBridge()
+        let service = fixture.service
+        let item = ChatListItem.message(.message(message()), isSpaced: false)
+        fixture.bridge.intentCards(for: item, isEnabled: true).openMutualFundReceipt("fund-1")
+
+        #expect(service.openedReceipts == ["fund-1"])
+    }
+}
+
+// MARK: - Helpers
+
+private extension TanyaAIBridgeMutualFundSubmitTests {
+    func makeBridge() -> MutualFundBridgeFixture {
+        let transport = FakeChatTransport()
+        let service = MutualFundServiceDouble()
+        let bridge = TanyaAIBridge(transport: transport, hostServices: HostServicesDouble(mutualFund: service))
+        return MutualFundBridgeFixture(transport: transport, service: service, bridge: bridge)
+    }
+
+    func openPurchase() async throws -> MutualFundBridgeFixture {
+        let fixture = makeBridge()
+        fixture.bridge.replaceOrMerge([], conversationID: "chat")
+        fixture.bridge.apply(.message(message()))
+        let flow = try #require(fixture.bridge.mutualFunds["fresh"])
+        try await MutualFundFlowFixture.fillPurchase(on: flow)
+        return fixture
+    }
+
+    func message() -> ChatMessage {
+        ChatMessage(id: "fresh", seq: 1, author: .assistant, text: "Reksa dana", status: .active, intent: .mutualFund)
+    }
+}

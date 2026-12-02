@@ -12,11 +12,14 @@ struct MutualFundListing: Equatable {
     let matching: [MutualFundProduct]
     let visible: [MutualFundProduct]
     let isExpandable: Bool
+    /// Daftar sudah dibuka penuh dan lebih panjang dari pratinjau, jadi "Tampilkan lebih sedikit" tampil.
+    let isCollapsible: Bool
 
     init(matching: [MutualFundProduct], isExpanded: Bool) {
         self.matching = matching
         let isLimited = !isExpanded && matching.count > MutualFundRules.previewCount
         visible = isLimited ? Array(matching.prefix(MutualFundRules.previewCount)) : matching
         isExpandable = isLimited
+        isCollapsible = isExpanded && matching.count > MutualFundRules.previewCount
     }
 }

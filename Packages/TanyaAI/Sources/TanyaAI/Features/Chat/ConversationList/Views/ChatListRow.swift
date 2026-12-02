@@ -95,14 +95,20 @@ private extension ChatListRow {
         }
     }
 
-    /// Pesan dari history (tanpa flow) tampil sebagai kartu riwayat; form tidak dibuka lagi.
+    /// Pesan dari history (tanpa flow) tampil sebagai kartu riwayat: berhasil (dengan bukti transaksi) bila pesan punya
+    /// `success-id`, selain itu "pernah membuka". Form tidak dibuka lagi.
     @ViewBuilder
     func mutualFundCard(for message: ChatMessage) -> some View {
-        if let flow = intents.mutualFund {
-            MutualFundCard(flow: flow) { onSheet(.mutualFundChoices(messageID: message.id, field: $0)) }
+        if let flow = intents.mutualFund, message.successID == nil || flow.state.outcome != nil {
+            MutualFundCard(flow: flow) { onSheet(mutualFundSheet($0, messageID: message.id)) }
                 .disabled(!intents.isEnabled)
+        } else if let successID = message.successID {
+            MutualFundStatusCard(kind: .purchasedInHistory) {
+                guard intents.isEnabled else { return }
+                intents.openMutualFundReceipt(successID)
+            }
         } else {
-            MutualFundCard.history(locale: locale)
+            MutualFundStatusCard(kind: .opened)
         }
     }
 
@@ -121,6 +127,17 @@ private extension ChatListRow {
         if let date = day.date {
             TextChip(text: ChatDateFormat.dayLabel(for: date, locale: locale))
                 .accessibilityIdentifier(ChatElementIdentifier.dateChip)
+        }
+    }
+
+    func mutualFundSheet(_ request: MutualFundSheetRequest, messageID: String) -> ChatSheet {
+        switch request {
+        case .choices(let field):
+            return .mutualFundChoices(messageID: messageID, field: field)
+        case .terms:
+            return .mutualFundTerms(messageID: messageID)
+        case .pin:
+            return .mutualFundPIN(messageID: messageID)
         }
     }
 }

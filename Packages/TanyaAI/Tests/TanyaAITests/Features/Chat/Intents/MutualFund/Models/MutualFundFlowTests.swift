@@ -10,7 +10,7 @@ import Testing
 
 @testable import TanyaAI
 
-/// Validasi lebih dulu lalu daftar produk; detail dan grafik paralel; setiap bagian punya coba lagi sendiri.
+/// Validasi lebih dulu lalu daftar produk; detail per produk di-cache; "Batalkan" langkah pertama mengakhiri form.
 @MainActor
 struct MutualFundFlowTests {
     @Test
@@ -49,71 +49,29 @@ struct MutualFundFlowTests {
     }
 
     @Test
-    func choosingAProductLoadsDetailAndChart() async throws {
+    func choosingAProductLoadsItsDetail() async throws {
         let fixture = await readyFlow()
-        let flow = fixture.flow
-        let service = fixture.service
-        let product = try #require(MutualFundFixture.products.first)
-        flow.choose(product)
+        fixture.flow.choose(try #require(MutualFundFixture.products.first))
 
-        #expect(flow.state.step == .productDetail)
-        await waitUntil { flow.state.review?.detail.value != nil && flow.state.review?.chart.value != nil }
-        #expect(service.calls.contains("detail:alpha"))
-        #expect(service.chartRequests == [MutualFundPeriod.initial])
+        #expect(fixture.flow.state.step == .productDetail)
+        await waitUntil { fixture.flow.state.review?.detail.value != nil }
+        #expect(fixture.service.calls.contains("detail:alpha"))
     }
 
     @Test
-    func lateChartOfAnEarlierPeriodDoesNotReplaceTheCurrentOne() async throws {
+    func returningToAProductUsesTheCache() async throws {
         let fixture = await readyFlow()
         let flow = fixture.flow
-        let service = fixture.service
-        service.chartDelays[.oneYear] = 200_000_000
-        flow.choose(try #require(MutualFundFixture.products.first))
-        flow.select(MutualFundPeriod.oneMonth)
-        let monthChart = MutualFundChart(points: [], axisLabels: [], lineColor: "#EA2F2A", gradientColors: [])
-        service.chartResult = .success(monthChart)
-
-        await waitUntil { flow.state.review?.chart == .loaded(monthChart) }
-        await waitUntil { service.chartRequests.count == 2 && flow.charts.count == 2 }
-        #expect(flow.state.review?.period == .oneMonth)
-        #expect(flow.state.review?.chart == .loaded(monthChart))
-    }
-
-    @Test
-    func returningToAProductOrPeriodUsesTheCache() async throws {
-        let fixture = await readyFlow()
-        let flow = fixture.flow
-        let service = fixture.service
         let product = try #require(MutualFundFixture.products.first)
         flow.choose(product)
-        await waitUntil { flow.state.review?.detail.value != nil && flow.state.review?.chart.value != nil }
-        flow.changeProduct()
+        await waitUntil { flow.state.review?.detail.value != nil }
+        flow.backToCatalog()
         #expect(flow.state.step == .chooseProduct)
 
         flow.choose(product)
         #expect(flow.state.review?.detail.value != nil)
-        #expect(flow.state.review?.chart.value != nil)
         try await Task.sleep(nanoseconds: 50_000_000)
-        #expect(service.calls.filter { $0 == "detail:alpha" }.count == 1)
-        #expect(service.chartRequests.count == 1)
-    }
-
-    /// Kembali ke periode yang request-nya masih berjalan tidak mengirim request kedua; gagalnya request itu bisa
-    /// dicoba lagi sampai grafik tampil, bukan tertahan di loading.
-    @Test
-    func periodInFlightIsRequestedOnceAndCanBeRetried() async throws {
-        let fixture = await readyFlow()
-        let flow = fixture.flow
-        let service = fixture.service
-        service.chartReplies[.oneYear] = [MutualFundReply(delay: 200_000_000, result: .failure(URLError(.timedOut)))]
-        flow.choose(try #require(MutualFundFixture.products.first))
-        flow.select(MutualFundPeriod.oneMonth)
-        flow.select(MutualFundPeriod.oneYear)
-        await waitUntil { flow.state.review?.chart == .failed }
-        #expect(service.chartRequests.filter { $0 == .oneYear }.count == 1)
-
-        flow.retryChart()
-        await waitUntil { flow.state.review?.chart.value != nil }
+        #expect(fixture.service.calls.filter { $0 == "detail:alpha" }.count == 1)
     }
 
     /// Memilih ulang produk yang detailnya masih dimuat tidak mengirim request kedua; gagalnya bisa dicoba lagi.
@@ -121,48 +79,52 @@ struct MutualFundFlowTests {
     func productInFlightIsRequestedOnceAndCanBeRetried() async throws {
         let fixture = await readyFlow()
         let flow = fixture.flow
-        let service = fixture.service
-        service.detailReplies = [MutualFundReply(delay: 200_000_000, result: .failure(URLError(.timedOut)))]
+        fixture.service.detailReplies = [MutualFundReply(delay: 200_000_000, result: .failure(URLError(.timedOut)))]
         let product = try #require(MutualFundFixture.products.first)
         flow.choose(product)
-        flow.changeProduct()
+        flow.backToCatalog()
         flow.choose(product)
         await waitUntil { flow.state.review?.detail == .failed }
-        #expect(service.calls.filter { $0 == "detail:alpha" }.count == 1)
+        #expect(fixture.service.calls.filter { $0 == "detail:alpha" }.count == 1)
 
         flow.retryDetail()
         await waitUntil { flow.state.review?.detail.value != nil }
     }
 
     @Test
-    func failedDetailRetriesWithoutReloadingTheChart() async throws {
+    func cancelEndsTheFormOnlyFromTheFirstStep() async throws {
         let fixture = await readyFlow()
         let flow = fixture.flow
-        let service = fixture.service
-        service.detailResult = .failure(URLError(.timedOut))
         flow.choose(try #require(MutualFundFixture.products.first))
-        await waitUntil { flow.state.review?.detail == .failed }
+        flow.cancel()
+        #expect(flow.state.outcome == nil, "langkah 2 memakai backToCatalog")
 
-        service.detailResult = .success(MutualFundFixture.detail(productID: "alpha"))
-        flow.retryDetail()
-        await waitUntil { flow.state.review?.detail.value != nil }
-        #expect(service.chartRequests.count == 1)
+        flow.backToCatalog()
+        flow.cancel()
+        #expect(flow.state.outcome == .cancelled)
+        flow.choose(try #require(MutualFundFixture.products.first))
+        #expect(flow.state.review == nil, "form yang dibatalkan tidak bisa dibuka lagi")
     }
 
     @Test
-    func hostActionsAndComingSoon() async throws {
+    func confirmWaitsForTheDetail() async throws {
         let fixture = await readyFlow()
-        let flow = fixture.flow
-        let service = fixture.service
-        flow.choose(try #require(MutualFundFixture.products.first))
+        fixture.service.detailResult = .failure(URLError(.timedOut))
+        fixture.flow.choose(try #require(MutualFundFixture.products.first))
+        fixture.flow.confirmProduct()
+        #expect(fixture.flow.state.purchase == nil)
+        await waitUntil { fixture.flow.state.review?.detail == .failed }
+        fixture.flow.confirmProduct()
+        #expect(fixture.flow.state.purchase == nil)
+    }
+
+    @Test
+    func documentsOpenInTheHost() async throws {
+        let fixture = await readyFlow()
         let document = try #require(MutualFundFixture.detail(productID: "alpha").documents.first)
-        flow.openDocument(document)
-        flow.openProductDetail()
-        flow.continuePurchase()
+        fixture.flow.openDocument(document)
 
-        #expect(service.openedDocuments == [document])
-        #expect(service.openedProductIDs == ["alpha"])
-        #expect(flow.state.review?.isComingSoonShown == true)
+        #expect(fixture.service.openedDocuments == [document])
     }
 
     @Test

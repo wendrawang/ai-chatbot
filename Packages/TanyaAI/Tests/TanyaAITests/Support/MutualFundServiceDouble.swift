@@ -9,22 +9,28 @@ import Foundation
 
 @testable import TanyaAI
 
-/// Service reksa dana tiruan: hasil tiap request bisa diganti, jeda per periode grafik meniru respons yang terlambat.
+/// Service reksa dana tiruan: hasil tiap request bisa diganti dan setiap panggilan dicatat. Nilai PIN tidak disimpan.
 @MainActor
 final class MutualFundServiceDouble: MutualFundService {
     var validationError: Error?
     var productsResult: Result<[MutualFundProduct], Error> = .success(MutualFundFixture.products)
     var detailResult: Result<MutualFundDetail, Error> = .success(MutualFundFixture.detail(productID: "alpha"))
-    var chartResult: Result<MutualFundChart, Error> = .success(MutualFundFixture.chart)
-    var chartDelays: [MutualFundPeriod: UInt64] = [:]
-    /// Jawaban berurutan per periode; habis = `chartResult`.
-    var chartReplies: [MutualFundPeriod: [MutualFundReply<MutualFundChart>]] = [:]
     /// Jawaban detail berurutan; habis = `detailResult`.
     var detailReplies: [MutualFundReply<MutualFundDetail>] = []
+    var defaultAccountResult: Result<MutualFundAccount?, Error> = .success(MutualFundFixture.accounts.first)
+    var accountsResult: Result<[MutualFundAccount], Error> = .success(MutualFundFixture.accounts)
+    var termsResult: Result<String, Error> = .success(MutualFundFixture.terms)
+    var prepareError: Error?
+    var submitResult: Result<MutualFundReceipt, Error> = .success(MutualFundFixture.receipt)
+    /// Dipanggil sebelum `submit` menjawab, untuk meniru perubahan percakapan saat request berjalan.
+    var beforeSubmit: (() async -> Void)?
     private(set) var calls: [String] = []
-    private(set) var chartRequests: [MutualFundPeriod] = []
+    private(set) var preparedRequests: [MutualFundPurchaseRequest] = []
+    private(set) var submittedRequests: [MutualFundPurchaseRequest] = []
+    private(set) var presentedErrorCount = 0
     private(set) var openedDocuments: [MutualFundDocument] = []
-    private(set) var openedProductIDs: [String] = []
+    private(set) var openedLinks: [URL] = []
+    private(set) var openedReceipts: [String] = []
 
     func validate() async throws {
         calls.append("validate")
@@ -44,25 +50,45 @@ final class MutualFundServiceDouble: MutualFundService {
         return try reply.result.get()
     }
 
-    func chart(productID: String, period: MutualFundPeriod) async throws -> MutualFundChart {
-        calls.append("chart:\(productID)")
-        chartRequests.append(period)
-        if let reply = chartReplies[period]?.first {
-            chartReplies[period]?.removeFirst()
-            try? await Task.sleep(nanoseconds: reply.delay)
-            return try reply.result.get()
-        }
-        if let delay = chartDelays[period] {
-            try? await Task.sleep(nanoseconds: delay)
-        }
-        return try chartResult.get()
+    func defaultAccount() async throws -> MutualFundAccount? {
+        calls.append("defaultAccount")
+        return try defaultAccountResult.get()
+    }
+
+    func accounts() async throws -> [MutualFundAccount] {
+        calls.append("accounts")
+        return try accountsResult.get()
+    }
+
+    func terms(productID: String) async throws -> String {
+        calls.append("terms:\(productID)")
+        return try termsResult.get()
+    }
+
+    func prepare(_ request: MutualFundPurchaseRequest) async throws {
+        preparedRequests.append(request)
+        if let prepareError { throw prepareError }
+    }
+
+    func submit(_ request: MutualFundPurchaseRequest, pin: String) async throws -> MutualFundReceipt {
+        submittedRequests.append(request)
+        await beforeSubmit?()
+        return try submitResult.get()
+    }
+
+    func presentError(_ error: Error) {
+        presentedErrorCount += 1
     }
 
     func openDocument(_ document: MutualFundDocument) {
         openedDocuments.append(document)
     }
 
-    func openProductDetail(productID: String) {
-        openedProductIDs.append(productID)
+    func openLink(_ url: URL) {
+        openedLinks.append(url)
+    }
+
+    func openTransactionReceipt(successID: String) {
+        openedReceipts.append(successID)
     }
 }

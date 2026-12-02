@@ -21,6 +21,11 @@ public struct MutualFundProduct: Identifiable, Equatable, Sendable {
     public let netAssetValue: Decimal
     /// Angka unggulan di baris produk, mis. "YTM" 7,17%; label dan nilainya dari BE.
     public let highlight: MutualFundMetric
+    /// Label risiko produk dari BE apa adanya, mis. "Tinggi".
+    public let riskLabel: String
+    /// Field BE: risiko produk lebih tinggi dari profil risiko nasabah. Jenis yang punya produk seperti ini
+    /// menampilkan peringatan; langkah pembelian menulis "Tidak Sesuai".
+    public let isAboveRiskProfile: Bool
 
     public init(
         id: String,
@@ -29,7 +34,9 @@ public struct MutualFundProduct: Identifiable, Equatable, Sendable {
         category: MutualFundCategory,
         currency: String,
         netAssetValue: Decimal,
-        highlight: MutualFundMetric
+        highlight: MutualFundMetric,
+        riskLabel: String,
+        isAboveRiskProfile: Bool
     ) {
         self.id = id
         self.name = name
@@ -38,5 +45,7 @@ public struct MutualFundProduct: Identifiable, Equatable, Sendable {
         self.currency = currency
         self.netAssetValue = netAssetValue
         self.highlight = highlight
+        self.riskLabel = riskLabel
+        self.isAboveRiskProfile = isAboveRiskProfile
     }
 }

@@ -8,8 +8,9 @@
 import DesignKit
 import SwiftUI
 
-/// Langkah pilih produk (Figma "Pembelian Reksadana"): "Pilih Kategori" dengan jenis reksa dana dan mata uang
-/// berdampingan (pilihannya di bottom sheet), petunjuk, lalu baris produk lima dulu dan "Tampilkan lebih banyak".
+/// Langkah pilih produk: "Pilih Kategori" (jenis lebar, mata uang sempit; pilihannya di bottom sheet), peringatan bila
+/// jenis berisiko di atas profil nasabah, lalu baris produk lima dulu dengan "Tampilkan lebih banyak/sedikit", atau
+/// kondisi kosong. "Batalkan" selalu di bawah dan mengakhiri form.
 @MainActor
 struct MutualFundCatalogSection: View {
     @Environment(\.locale) private var locale
@@ -20,21 +21,30 @@ struct MutualFundCatalogSection: View {
     let onChoose: (MutualFundChoiceField) -> Void
 
     var body: some View {
+        VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
+            products
+            FilledButton(
+                title: String(ChatCopy.mutualFundCancel, locale: locale), variant: .outlined, onTap: flow.cancel
+            )
+            .accessibilityIdentifier(ChatElementIdentifier.mutualFundCancel)
+        }
+    }
+
+    @ViewBuilder
+    private var products: some View {
         switch catalog.products {
         case .loading:
             IntentCardLoading()
         case .loaded:
             let listing = catalog.listing
-            VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
-                choiceFields
-                productList(listing)
-            }
+            choiceFields
+            productList(listing)
         case .failed:
             MutualFundFailure(message: .mutualFundProductsFailed, onRetry: flow.retryProducts)
         }
     }
 
-    /// Satu label "Pilih Kategori" untuk jenis dan mata uang yang berdampingan dengan lebar sama.
+    /// Satu label "Pilih Kategori"; mata uang selebar isinya, jenis mengisi sisa lebar.
     private var choiceFields: some View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
             Text(String(ChatCopy.mutualFundChooseCategory, locale: locale))
@@ -52,6 +62,7 @@ struct MutualFundCatalogSection: View {
                     placeholder: String(ChatCopy.mutualFundCurrency, locale: locale),
                     onTap: { onChoose(.currency) }
                 )
+                .fixedSize(horizontal: true, vertical: false)
                 .accessibilityIdentifier(ChatElementIdentifier.mutualFundCurrency)
             }
         }
@@ -60,23 +71,59 @@ struct MutualFundCatalogSection: View {
     @ViewBuilder
     private func productList(_ listing: MutualFundListing) -> some View {
         if listing.matching.isEmpty {
-            StatusCaption(text: String(ChatCopy.mutualFundEmpty, locale: locale))
+            EmptyState(
+                title: String(ChatCopy.mutualFundEmptyTitle, locale: locale),
+                message: String(ChatCopy.mutualFundEmpty, locale: locale)
+            ) {
+                // TODO: Ganti dengan ilustrasi Figma "Produk Tidak Tersedia"; sementara lingkaran abu-abu.
+                Circle().fill(colors.colorsSurfaceSelected)
+            }
+            .accessibilityIdentifier(ChatElementIdentifier.mutualFundEmpty)
         } else {
             VStack(alignment: .leading, spacing: .zero) {
                 Text(String(ChatCopy.mutualFundChooseProduct, locale: locale))
                     .designFont(.body)
                     .foregroundColor(colors.colorsTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if catalog.isAboveRiskProfile {
+                    riskWarning
+                }
                 ForEach(listing.visible) { product in
                     productRow(product)
                 }
             }
         }
+        lengthToggle(listing)
+    }
+
+    /// TODO: Copy dan warna sementara; copy di sketch belum benar (kata user 2 Des 2026).
+    private var riskWarning: some View {
+        Text(String(ChatCopy.mutualFundRiskWarning, locale: locale))
+            .designFont(.captionStrong)
+            .foregroundColor(colors.colorsTextPrimaryDark)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(FigmaSize.spacingMedium.scaledToArtwork)
+            .frame(maxWidth: .infinity)
+            .cardStyle(isOutlined: false, isElevated: false, fillColor: colors.colorsSurfaceWarning)
+            .padding(.top, FigmaSize.spacingMedium.scaledToArtwork)
+            .accessibilityIdentifier(ChatElementIdentifier.mutualFundRiskWarning)
+    }
+
+    @ViewBuilder
+    private func lengthToggle(_ listing: MutualFundListing) -> some View {
         if listing.isExpandable {
             FilledButton(
                 title: String(ChatCopy.mutualFundShowMore, locale: locale),
                 variant: .outlined,
                 onTap: flow.expandProducts
+            )
+            .accessibilityIdentifier(ChatElementIdentifier.mutualFundSeeAll)
+        } else if listing.isCollapsible {
+            FilledButton(
+                title: String(ChatCopy.mutualFundShowLess, locale: locale),
+                variant: .outlined,
+                onTap: flow.collapseProducts
             )
             .accessibilityIdentifier(ChatElementIdentifier.mutualFundSeeAll)
         }
