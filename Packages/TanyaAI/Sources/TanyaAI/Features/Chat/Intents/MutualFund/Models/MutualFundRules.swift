@@ -14,5 +14,5 @@ enum MutualFundRules {
     /// Dokumen produk per baris di langkah informasi produk.
     static let documentsPerRow = 2
     /// Nilai persen ke pecahan untuk format persen.
-    static let percentScale: Decimal = 100
+    static let percentScale: Double = 100
 }

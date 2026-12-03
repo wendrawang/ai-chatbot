@@ -98,8 +98,8 @@
 "mutualFund.minimumRedemption" = "Min. Penjualan";
 "mutualFund.allocation" = "Alokasi Aset";
 "mutualFund.categoryName" = "Reksa Dana %@";
-"mutualFund.riskSuitable" = "%@ - Sesuai";
-"mutualFund.riskUnsuitable" = "%@ - Tidak Sesuai";
+"mutualFund.riskSuitable" = "Sesuai";
+"mutualFund.riskUnsuitable" = "Tidak Sesuai";
 "mutualFund.account" = "Pilih Sumber Dana";
 "mutualFund.accounts.failed" = "Daftar rekening belum bisa dimuat.";
 "mutualFund.amount" = "Nominal Pembelian";

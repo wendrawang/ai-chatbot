@@ -65,12 +65,11 @@ enum SandboxMutualFundData {
                     logoURL: nil,
                     category: group.category,
                     currency: index % 5 == 0 ? "USD" : "IDR",
-                    netAssetValue: group.basePrice + Decimal(index * 37) + Decimal(index) / 100,
+                    netAssetValue: group.basePrice + Double(index * 37) + Double(index) / 100,
                     highlight: MutualFundMetric(
                         label: group.metricLabel,
-                        percent: Decimal(index * 37 % 90 - 15) / 10
+                        percent: Double(index * 37 % 90 - 15) / 10
                     ),
-                    riskLabel: group.riskLabel,
                     isAboveRiskProfile: group.isAboveRiskProfile
                 )
             }
@@ -78,11 +77,12 @@ enum SandboxMutualFundData {
     }
 
     static func detail(productID: String) -> MutualFundDetail {
-        let product = products.first { $0.id == productID }
+        let category = products.first { $0.id == productID }?.category
+        let group = groups.first { $0.category == category }
         return MutualFundDetail(
             productID: productID,
-            riskLevel: product?.riskLabel ?? "Rendah",
-            managedAssets: (product?.netAssetValue ?? 1_000) * 1_000_000_000,
+            riskLevel: group?.riskLabel ?? "Rendah",
+            managedAssets: "IDR 8,8 T",
             minimumPurchase: 10_000,
             minimumRedemption: 100_000,
             allocations: [

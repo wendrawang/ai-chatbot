@@ -26,7 +26,7 @@ enum MutualFundAllocationColors {
                 id: allocation.label,
                 label: allocation.label,
                 valueText: MutualFundFormat.percent(allocation.percent, locale: locale),
-                weight: NSDecimalNumber(decimal: allocation.percent).doubleValue,
+                weight: allocation.percent,
                 color: allocation.color.map { Color(hex: $0, fallback: fallback) } ?? fallback
             )
         }

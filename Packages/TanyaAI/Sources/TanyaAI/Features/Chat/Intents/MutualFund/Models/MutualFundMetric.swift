@@ -10,9 +10,9 @@ import Foundation
 /// Angka produk dengan labelnya dari BE apa adanya, mis. "YTM" 7,17 atau "Return 1 Tahun" 4,06. Nilai dalam persen.
 public struct MutualFundMetric: Equatable, Sendable {
     public let label: String
-    public let percent: Decimal
+    public let percent: Double
 
-    public init(label: String, percent: Decimal) {
+    public init(label: String, percent: Double) {
         self.label = label
         self.percent = percent
     }

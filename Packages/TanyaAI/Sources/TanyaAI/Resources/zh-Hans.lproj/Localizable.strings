@@ -98,8 +98,8 @@
 "mutualFund.minimumRedemption" = "最低赎回";
 "mutualFund.allocation" = "资产配置";
 "mutualFund.categoryName" = "%@基金";
-"mutualFund.riskSuitable" = "%@ - 适合";
-"mutualFund.riskUnsuitable" = "%@ - 不适合";
+"mutualFund.riskSuitable" = "适合";
+"mutualFund.riskUnsuitable" = "不适合";
 "mutualFund.account" = "选择资金来源";
 "mutualFund.accounts.failed" = "暂时无法加载账户列表。";
 "mutualFund.amount" = "申购金额";

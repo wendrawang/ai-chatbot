@@ -35,7 +35,7 @@ struct MutualFundTermsSheet: View {
     private var content: some View {
         switch flow.terms {
         case .loaded(let html):
-            HTMLContent(html: html, onOpenLink: flow.openLink)
+            HTMLContent(html: html, style: .original, onOpenLink: flow.openLink)
         case .failed:
             MutualFundFailure(message: .mutualFundTermsFailed) {
                 Task { await flow.loadTerms() }

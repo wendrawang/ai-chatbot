@@ -98,8 +98,8 @@
 "mutualFund.minimumRedemption" = "Min. Redemption";
 "mutualFund.allocation" = "Asset Allocation";
 "mutualFund.categoryName" = "%@ Fund";
-"mutualFund.riskSuitable" = "%@ - Suitable";
-"mutualFund.riskUnsuitable" = "%@ - Not Suitable";
+"mutualFund.riskSuitable" = "Suitable";
+"mutualFund.riskUnsuitable" = "Not Suitable";
 "mutualFund.account" = "Choose Source of Funds";
 "mutualFund.accounts.failed" = "The account list couldn't be loaded.";
 "mutualFund.amount" = "Purchase Amount";

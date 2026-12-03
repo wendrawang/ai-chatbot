@@ -39,7 +39,7 @@ enum MutualFundFixture {
         MutualFundDetail(
             productID: productID,
             riskLevel: "Rendah - Menengah",
-            managedAssets: 8_800_000_000_000,
+            managedAssets: "IDR 8,8 T",
             minimumPurchase: 10_000,
             minimumRedemption: 100_000,
             allocations: [
@@ -61,8 +61,8 @@ enum MutualFundFixture {
         name: String,
         category: String = "Pasar Uang",
         currency: String = "IDR",
-        nav: Decimal,
-        percent: Decimal,
+        nav: Double,
+        percent: Double,
         isAboveRiskProfile: Bool = false
     ) -> MutualFundProduct {
         MutualFundProduct(
@@ -73,7 +73,6 @@ enum MutualFundFixture {
             currency: currency,
             netAssetValue: nav,
             highlight: MutualFundMetric(label: "YTM", percent: percent),
-            riskLabel: "Rendah",
             isAboveRiskProfile: isAboveRiskProfile
         )
     }

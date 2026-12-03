@@ -42,10 +42,10 @@ struct MutualFundFormatTests {
         #expect(falling == "Return 1Y ↘\u{FE0E} 0,50%")
     }
 
+    /// Nilai `Double` dari BE tampil tanpa sisa biner: 0,1 + 0,2 tetap "0,30".
     @Test
-    func managedAssetsAreAbbreviated() {
-        let text = MutualFundFormat.compactPrice(8_800_000_000_000, currency: "IDR", locale: indonesian)
-        // Foundation memakai spasi tak terputus sebelum satuan, jadi "T" tidak terpisah dari angkanya.
-        #expect(text == "IDR 8,8\u{00A0}T")
+    func doubleValuesFromTheBackendAreRounded() {
+        #expect(MutualFundFormat.price(0.1 + 0.2, currency: "USD", locale: english) == "USD 0.30")
+        #expect(MutualFundFormat.percent(33.333_333, locale: indonesian) == "33,33%")
     }
 }

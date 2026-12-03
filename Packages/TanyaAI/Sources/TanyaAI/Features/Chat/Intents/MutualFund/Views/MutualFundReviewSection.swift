@@ -62,10 +62,7 @@ struct MutualFundReviewSection: View {
                 .foregroundColor(colors.colorsTextPrimaryDark)
                 .accessibilityAddTraits(.isHeader)
             KeyValueRow(label: String(ChatCopy.mutualFundProductRisk, locale: locale), value: detail.riskLevel)
-            KeyValueRow(
-                label: String(ChatCopy.mutualFundAssets, locale: locale),
-                value: MutualFundFormat.compactPrice(detail.managedAssets, currency: currency, locale: locale)
-            )
+            KeyValueRow(label: String(ChatCopy.mutualFundAssets, locale: locale), value: detail.managedAssets)
             KeyValueRow(
                 label: String(ChatCopy.mutualFundMinimumPurchase, locale: locale),
                 value: MutualFundFormat.price(detail.minimumPurchase, currency: currency, locale: locale)

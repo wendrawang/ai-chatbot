@@ -107,8 +107,10 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
 
 - `validate()` → `products()` → `detail(productID:)`. `products()` mengembalikan seluruh daftar BE sekaligus;
   `category` diisi nama jenis dari BE apa adanya (mis. "Pasar Uang"), karena pilihan jenis dikelompokkan dari field
-  ini. `isAboveRiskProfile` diambil dari field respons daftar produk (peringatan risiko), `riskLabel` dari label
-  risikonya.
+  ini. `isAboveRiskProfile` diambil dari field respons daftar produk (peringatan risiko dan "Sesuai/Tidak Sesuai").
+  `id`/`productID` diisi product code dari BE. `logoURL` berupa string URL apa adanya. Angka (`netAssetValue`,
+  persen metrik dan alokasi, minimum pembelian/penjualan) berupa `Double` dari BE tanpa konversi;
+  `managedAssets` berupa teks siap tampil (mis. "IDR 8,8 T").
 - `defaultAccount(currencyCode:)` saat langkah 3 dibuka; `accounts(currencyCode:)` saat sheet sumber dana dibuka.
   `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
   dana dengan mata uang itu.

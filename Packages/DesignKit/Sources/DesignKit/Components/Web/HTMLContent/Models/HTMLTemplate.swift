@@ -8,9 +8,10 @@
 import SwiftUI
 import UIKit
 
-/// Dokumen HTML pembungkus isi dari pemakai: viewport selebar layar, Fira Sans dari bundle DesignKit (`@font-face`
-/// relatif ke folder font yang menjadi base URL), ukuran dan warna teks dari token, tanpa margin. Juga skrip pembaca
-/// tinggi isi. String di sini format HTML/CSS/JS, bukan copy.
+/// Dokumen HTML pembungkus isi dari pemakai. `document`: viewport selebar layar, Fira Sans dari bundle DesignKit
+/// (`@font-face` relatif ke folder font yang menjadi base URL), ukuran dan warna teks dari token, tanpa margin.
+/// `originalDocument`: isi apa adanya dengan viewport dan tanpa margin saja. Juga skrip pembaca tinggi isi. String di
+/// sini format HTML/CSS/JS, bukan copy.
 enum HTMLTemplate {
     static let heightScript = "document.documentElement.scrollHeight"
     private static let channelMaximum: CGFloat = 255
@@ -34,6 +35,18 @@ enum HTMLTemplate {
         body { font-family: 'Fira Sans', -apple-system, sans-serif; font-size: \(fontSize)px; line-height: 1.5;
                color: \(hex(textColor)); word-wrap: break-word; }
         a { color: \(hex(linkColor)); }
+        img { max-width: 100%; height: auto; }
+        </style></head><body>\(body)</body></html>
+        """
+    }
+
+    /// HTML dari BE apa adanya: hanya viewport selebar layar, tanpa margin, latar transparan, dan gambar selebar wadah.
+    static func originalDocument(body: String) -> String {
+        """
+        <!DOCTYPE html><html><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+        <style>
+        html, body { margin: 0; padding: 0; background: transparent; }
         img { max-width: 100%; height: auto; }
         </style></head><body>\(body)</body></html>
         """

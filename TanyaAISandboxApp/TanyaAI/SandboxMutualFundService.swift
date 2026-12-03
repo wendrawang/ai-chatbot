@@ -55,7 +55,8 @@ final class SandboxMutualFundService: MutualFundService {
 
     func prepare(_ request: MutualFundPurchaseRequest) async throws {
         try await wait()
-        guard request.amount >= SandboxMutualFundData.detail(productID: request.productID).minimumPurchase else {
+        let minimum = SandboxMutualFundData.detail(productID: request.productID).minimumPurchase
+        guard request.amount >= Decimal(minimum) else {
             throw URLError(.cannotParseResponse)
         }
     }

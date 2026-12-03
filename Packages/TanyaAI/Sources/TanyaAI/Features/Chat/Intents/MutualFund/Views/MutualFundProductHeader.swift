@@ -8,8 +8,8 @@
 import DesignKit
 import SwiftUI
 
-/// Kepala langkah pembelian: logo produk (atau inisial di lingkaran merah bila logo tidak ada), nama, jenis, dan risiko
-/// dengan "Sesuai/Tidak Sesuai" dari field BE.
+/// Kepala langkah pembelian: logo produk (atau inisial di lingkaran merah bila logo tidak ada), nama, jenis, dan
+/// "Sesuai/Tidak Sesuai" dari `isAboveRiskProfile`.
 @MainActor
 struct MutualFundProductHeader: View {
     @Environment(\.locale) private var locale
@@ -18,7 +18,7 @@ struct MutualFundProductHeader: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-            RemoteImage(url: product.logoURL, pointSize: logoSize) {
+            RemoteImage(url: product.logoURL.flatMap(URL.init(string:)), pointSize: logoSize) {
                 initials
             } fallback: {
                 initials
@@ -69,6 +69,6 @@ private extension MutualFundProductHeader {
 
     var risk: String {
         let copy = product.isAboveRiskProfile ? ChatCopy.mutualFundRiskUnsuitable : .mutualFundRiskSuitable
-        return String(format: String(copy, locale: locale), locale: locale, product.riskLabel)
+        return String(copy, locale: locale)
     }
 }

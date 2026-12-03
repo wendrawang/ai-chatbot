@@ -44,7 +44,7 @@ struct MutualFundCatalogSection: View {
         }
     }
 
-    /// Satu label "Pilih Kategori"; mata uang selebar isinya, jenis mengisi sisa lebar.
+    /// Satu label "Pilih Kategori"; mata uang selebar isinya, jenis mengisi sisa lebar dan maksimal satu baris ("…").
     private var choiceFields: some View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingMedium.scaledToArtwork) {
             Text(String(ChatCopy.mutualFundChooseCategory, locale: locale))
@@ -54,6 +54,7 @@ struct MutualFundCatalogSection: View {
                 SelectField(
                     value: catalog.category,
                     placeholder: String(ChatCopy.mutualFundCategory, locale: locale),
+                    lineLimit: CustomTextLines.fieldInput,
                     onTap: { onChoose(.category) }
                 )
                 .accessibilityIdentifier(ChatElementIdentifier.mutualFundCategory)

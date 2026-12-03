@@ -27,4 +27,15 @@ struct HTMLTemplateTests {
         let directory = try #require(HTMLTemplate.fontDirectory)
         #expect(FileManager.default.fileExists(atPath: directory.appendingPathComponent("FiraSans-Regular.ttf").path))
     }
+
+    /// Tampilan apa adanya: font, ukuran, dan warna dari HTML BE; hanya viewport dan margin yang diatur.
+    @Test
+    func originalDocumentKeepsTheBackendStyle() {
+        let document = HTMLTemplate.originalDocument(body: "<p style=\"color:red\">Syarat</p>")
+        #expect(document.contains("<body><p style=\"color:red\">Syarat</p></body>"))
+        #expect(document.contains("width=device-width"))
+        #expect(!document.contains("@font-face"))
+        #expect(!document.contains("font-size"))
+        #expect(!document.contains("color: #"))
+    }
 }

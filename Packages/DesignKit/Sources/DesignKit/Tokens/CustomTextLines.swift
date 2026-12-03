@@ -12,7 +12,8 @@ public enum CustomTextLines {
     public static let composerInput = 1...4
     public static let headerTitle = 1
     public static let textChip = 1
-    /// Placeholder field teks satu baris.
+    /// Field satu baris: placeholder field teks, dan nilai `SelectField` yang dibatasi satu baris (mis. jenis reksa
+    /// dana).
     public static let fieldInput = 1
     /// Teks `ToneBadge`.
     public static let chip = 1

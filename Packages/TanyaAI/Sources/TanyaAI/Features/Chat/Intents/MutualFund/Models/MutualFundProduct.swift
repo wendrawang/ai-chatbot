@@ -7,36 +7,34 @@
 
 import Foundation
 
-/// Satu produk di daftar lengkap, dipetakan host dari respons BE. Angka berupa nilai, bukan teks; format tampilan milik
-/// TanyaAI.
+/// Satu produk di daftar lengkap, dipetakan host dari respons BE. Angka berupa nilai `Double` dari BE apa adanya, bukan
+/// teks; format tampilan milik TanyaAI.
 public struct MutualFundProduct: Identifiable, Equatable, Sendable {
+    /// Product code dari BE; dipakai untuk detail, S&K, dan request pembelian (`productID`).
     public let id: String
     public let name: String
-    /// Logo di kepala langkah detail; nil = lingkaran abu-abu.
-    public let logoURL: URL?
+    /// URL logo dari BE apa adanya; nil, kosong, atau tidak valid = inisial nama produk.
+    public let logoURL: String?
     /// Nama jenis dari BE apa adanya, mis. "Pasar Uang"; daftar jenis dikelompokkan dari field ini.
     public let category: String
     /// Kode mata uang dari BE, mis. "IDR"; juga pilihan mata uang.
     public let currency: String
     /// NAB per unit.
-    public let netAssetValue: Decimal
+    public let netAssetValue: Double
     /// Angka unggulan di baris produk, mis. "YTM" 7,17%; label dan nilainya dari BE.
     public let highlight: MutualFundMetric
-    /// Label risiko produk dari BE apa adanya, mis. "Tinggi".
-    public let riskLabel: String
     /// Field BE: risiko produk lebih tinggi dari profil risiko nasabah. Jenis yang punya produk seperti ini
-    /// menampilkan peringatan; langkah pembelian menulis "Tidak Sesuai".
+    /// menampilkan peringatan; kepala langkah pembelian menulis "Sesuai" atau "Tidak Sesuai" dari field ini.
     public let isAboveRiskProfile: Bool
 
     public init(
         id: String,
         name: String,
-        logoURL: URL?,
+        logoURL: String?,
         category: String,
         currency: String,
-        netAssetValue: Decimal,
+        netAssetValue: Double,
         highlight: MutualFundMetric,
-        riskLabel: String,
         isAboveRiskProfile: Bool
     ) {
         self.id = id
@@ -46,7 +44,6 @@ public struct MutualFundProduct: Identifiable, Equatable, Sendable {
         self.currency = currency
         self.netAssetValue = netAssetValue
         self.highlight = highlight
-        self.riskLabel = riskLabel
         self.isAboveRiskProfile = isAboveRiskProfile
     }
 }
