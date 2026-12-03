@@ -41,18 +41,17 @@ extension TanyaAIBridge {
     }
 
     func isSubmittingMutualFund(messageID: String) -> Bool {
-        guard let flow = mutualFunds[messageID] else { return false }
-        return submittingMutualFunds.contains(ObjectIdentifier(flow))
+        guard mutualFunds[messageID] != nil else { return false }
+        return submittingMutualFunds.contains(messageID)
     }
 
     /// PIN pembelian ke host, lalu `success-id` ke gateway setelah ACK berhasil (sama seperti Surat Referensi). False =
     /// tidak dikirim (sudah berjalan, kartu sudah selesai, atau PIN ditolak). ACK gagal dilempar ke sheet PIN.
     func submitMutualFund(pin: String, messageID: String) async throws -> Bool {
         guard isReady, let flow = pendingMutualFund(messageID: messageID) else { return false }
-        let flowIdentity = ObjectIdentifier(flow)
-        guard !submittingMutualFunds.contains(flowIdentity) else { return false }
-        submittingMutualFunds.insert(flowIdentity)
-        defer { submittingMutualFunds.remove(flowIdentity) }
+        guard !submittingMutualFunds.contains(messageID) else { return false }
+        submittingMutualFunds.insert(messageID)
+        defer { submittingMutualFunds.remove(messageID) }
 
         let receipt: MutualFundReceipt?
         do {

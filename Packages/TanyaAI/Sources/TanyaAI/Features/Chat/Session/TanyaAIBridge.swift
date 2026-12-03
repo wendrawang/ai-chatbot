@@ -75,7 +75,8 @@ public final class TanyaAIBridge: ObservableObject {
     /// Kartu reksa dana per `message_id` dan state-nya untuk pengukuran ulang baris.
     var mutualFunds: [String: MutualFundFlow] = [:]
     @Published var mutualFundStates: [ChatListItemID: MutualFundState] = [:]
-    @Published var submittingMutualFunds: Set<ObjectIdentifier> = []
+    /// `message_id` kartu reksa dana yang PIN-nya sedang dikirim ke host.
+    @Published var submittingMutualFunds: Set<String> = []
     let onSessionExpired: (() -> Void)?
     let onConnectionFailed: ((Error) -> Void)?
     let sleep: (TimeInterval) async throws -> Void
