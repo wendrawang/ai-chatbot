@@ -13,7 +13,7 @@ import Foundation
 /// daftar rekening, dan syarat & ketentuan disimpan terpisah karena hanya diamati field atau sheet pemiliknya.
 @MainActor
 final class MutualFundFlow: ObservableObject {
-    @Published private(set) var state = MutualFundState() {
+    @Published var state = MutualFundState() {
         didSet {
             guard state != oldValue else { return }
             onChange(self, state)
@@ -79,11 +79,6 @@ final class MutualFundFlow: ObservableObject {
     func retryProducts() {
         guard state.catalog.products == .failed else { return }
         Task { await loadProducts() }
-    }
-
-    /// Mengubah state dari extension di file lain; `state` sendiri tetap hanya-baca di luar kelas ini.
-    func update(_ change: (inout MutualFundState) -> Void) {
-        change(&state)
     }
 }
 

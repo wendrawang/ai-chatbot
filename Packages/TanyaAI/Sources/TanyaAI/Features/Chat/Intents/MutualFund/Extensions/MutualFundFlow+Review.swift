@@ -10,24 +10,22 @@
 extension MutualFundFlow {
     func choose(_ product: MutualFundProduct) {
         guard state.stage == .ready, state.outcome == nil, state.review == nil else { return }
-        update {
-            $0.review = MutualFundReview(
-                product: product,
-                detail: details[product.id].map(MutualFundLoad.loaded) ?? .loading
-            )
-        }
+        state.review = MutualFundReview(
+            product: product,
+            detail: details[product.id].map(MutualFundLoad.loaded) ?? .loading
+        )
         Task { await loadDetail(productID: product.id) }
     }
 
     /// "Batalkan" di langkah informasi produk: kembali ke daftar dengan pilihan sebelumnya.
     func backToCatalog() {
         guard state.purchase == nil else { return }
-        update { $0.review = nil }
+        state.review = nil
     }
 
     func retryDetail() {
         guard let review = state.review, review.detail == .failed else { return }
-        update { $0.review?.detail = .loading }
+        state.review?.detail = .loading
         Task { await loadDetail(productID: review.product.id) }
     }
 
@@ -37,7 +35,7 @@ extension MutualFundFlow {
         amount = nil
         preparedRequest = nil
         startPurchaseSession()
-        update { $0.purchase = MutualFundPurchase(product: review.product, detail: detail) }
+        state.purchase = MutualFundPurchase(product: review.product, detail: detail)
         Task { await loadDefaultAccount() }
     }
 
@@ -66,7 +64,7 @@ private extension MutualFundFlow {
 
     func showDetail(_ detail: MutualFundLoad<MutualFundDetail>, productID: String) {
         guard state.review?.product.id == productID else { return }
-        update { $0.review?.detail = detail }
+        state.review?.detail = detail
     }
 
     func loadDefaultAccount() async {
@@ -74,6 +72,6 @@ private extension MutualFundFlow {
         let purchaseID = purchaseID
         let account = try? await service.defaultAccount(currencyCode: currencyCode)
         guard purchaseID != nil, self.purchaseID == purchaseID, state.purchase?.account == .loading else { return }
-        update { $0.purchase?.account = .loaded(account ?? nil) }
+        state.purchase?.account = .loaded(account ?? nil)
     }
 }
