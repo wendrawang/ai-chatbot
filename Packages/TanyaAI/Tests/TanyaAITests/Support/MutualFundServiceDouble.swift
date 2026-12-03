@@ -58,16 +58,16 @@ final class MutualFundServiceDouble: MutualFundService {
         return try reply.result.get()
     }
 
-    func defaultAccount() async throws -> MutualFundAccount? {
-        calls.append("defaultAccount")
+    func defaultAccount(currencyCode: String) async throws -> MutualFundAccount? {
+        calls.append("defaultAccount:\(currencyCode)")
         guard !defaultAccountReplies.isEmpty else { return try defaultAccountResult.get() }
         let reply = defaultAccountReplies.removeFirst()
         try? await Task.sleep(nanoseconds: reply.delay)
         return try reply.result.get()
     }
 
-    func accounts() async throws -> [MutualFundAccount] {
-        calls.append("accounts")
+    func accounts(currencyCode: String) async throws -> [MutualFundAccount] {
+        calls.append("accounts:\(currencyCode)")
         guard !accountsReplies.isEmpty else { return try accountsResult.get() }
         let reply = accountsReplies.removeFirst()
         try? await Task.sleep(nanoseconds: reply.delay)

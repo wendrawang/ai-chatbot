@@ -38,12 +38,12 @@ final class SandboxMutualFundService: MutualFundService {
         return SandboxMutualFundData.detail(productID: productID)
     }
 
-    func defaultAccount() async throws -> MutualFundAccount? {
+    func defaultAccount(currencyCode: String) async throws -> MutualFundAccount? {
         try await wait()
         return SandboxMutualFundData.accounts.first
     }
 
-    func accounts() async throws -> [MutualFundAccount] {
+    func accounts(currencyCode: String) async throws -> [MutualFundAccount] {
         try await wait()
         return SandboxMutualFundData.accounts
     }

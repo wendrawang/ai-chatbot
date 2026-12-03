@@ -93,10 +93,10 @@ struct MutualFundPurchaseRaceTests {
             MutualFundReply(delay: 300_000_000, result: .success(current))
         ]
         flow.confirmProduct()
-        await waitUntil { fixture.service.calls.contains("defaultAccount") }
+        await waitUntil { fixture.service.calls.contains("defaultAccount:IDR") }
         flow.backToReview()
         flow.confirmProduct()
-        await waitUntil { fixture.service.calls.filter { $0 == "defaultAccount" }.count == 2 }
+        await waitUntil { fixture.service.calls.filter { $0 == "defaultAccount:IDR" }.count == 2 }
         try await Task.sleep(nanoseconds: 450_000_000)
 
         #expect(flow.state.purchase?.account == .loaded(current))
@@ -130,7 +130,7 @@ struct MutualFundPurchaseRaceTests {
             MutualFundReply(delay: .zero, result: .success(MutualFundFixture.accounts))
         ]
         let first = Task { await flow.loadAccounts() }
-        await waitUntil { fixture.service.calls.contains("accounts") }
+        await waitUntil { fixture.service.calls.contains("accounts:IDR") }
         await flow.loadAccounts()
         await first.value
 

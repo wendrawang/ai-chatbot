@@ -39,13 +39,13 @@ extension MutualFundFlow {
     }
 
     func loadAccounts() async {
-        guard accountOptions?.value == nil else { return }
+        guard let currencyCode = state.purchase?.product.currency, accountOptions?.value == nil else { return }
         let requestID = UUID()
         accountsRequestID = requestID
         accountOptions = .loading
         let result: MutualFundLoad<[MutualFundAccount]>
         do {
-            result = .loaded(try await service.accounts())
+            result = .loaded(try await service.accounts(currencyCode: currencyCode))
         } catch {
             result = .failed
         }

@@ -109,7 +109,9 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
   `category` diisi nama jenis dari BE apa adanya (mis. "Pasar Uang"), karena pilihan jenis dikelompokkan dari field
   ini. `isAboveRiskProfile` diambil dari field respons daftar produk (peringatan risiko), `riskLabel` dari label
   risikonya.
-- `defaultAccount()` saat langkah 3 dibuka; `accounts()` saat sheet sumber dana dibuka.
+- `defaultAccount(currencyCode:)` saat langkah 3 dibuka; `accounts(currencyCode:)` saat sheet sumber dana dibuka.
+  `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
+  dana dengan mata uang itu.
 - `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.
 - `prepare(_:)` dipanggil saat Konfirmasi, sebelum PIN; throw = host menampilkan error lewat `presentError(_:)`.
 - `submit(_:pin:)` mengirim PIN; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =

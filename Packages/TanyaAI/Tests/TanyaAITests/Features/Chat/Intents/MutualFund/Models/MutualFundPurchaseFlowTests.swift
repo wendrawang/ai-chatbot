@@ -23,7 +23,7 @@ struct MutualFundPurchaseFlowTests {
         #expect(fixture.flow.state.step == .purchase)
         #expect(fixture.flow.state.purchase?.account == .loaded(MutualFundFixture.accounts.first))
         #expect(fixture.flow.amount == nil, "nominal lama tidak terbawa")
-        #expect(fixture.service.calls.filter { $0 == "defaultAccount" }.count == 1)
+        #expect(fixture.service.calls.filter { $0 == "defaultAccount:IDR" }.count == 1)
     }
 
     @Test
@@ -72,8 +72,19 @@ struct MutualFundPurchaseFlowTests {
         fixture.flow.selectAccount("current")
         fixture.flow.selectAccount("missing")
 
-        #expect(fixture.service.calls.filter { $0 == "accounts" }.count == 1)
+        #expect(fixture.service.calls.filter { $0 == "accounts:IDR" }.count == 1)
         #expect(fixture.flow.state.purchase?.account == .loaded(MutualFundFixture.accounts.last))
+    }
+
+    /// Rekening bawaan dan daftar rekening diminta dengan mata uang produk yang dipilih, bukan selalu IDR.
+    @Test
+    func accountsAreRequestedInTheCurrencyOfTheChosenProduct() async throws {
+        let fixture = await readyFlow()
+        let product = try #require(MutualFundFixture.products.first { $0.currency == "USD" })
+        try await MutualFundFlowFixture.openPurchase(on: fixture.flow, product: product)
+        await fixture.flow.loadAccounts()
+
+        #expect(fixture.service.calls.suffix(2) == ["defaultAccount:USD", "accounts:USD"])
     }
 
     @Test

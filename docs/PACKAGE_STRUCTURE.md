@@ -299,9 +299,10 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   menampilkan kartu riwayat. Bukan form field: satu kartu bertahap ("Pembelian Reksadana", `StepIndicator` 3 langkah;
   langkah selesai = centang hijau).
 - Semua request dipanggil FE lewat `MutualFundService` milik host: `validate()` lebih dulu (throw = kartu
-  tidak tampil, host menampilkan alasannya), lalu `products()`, `detail` saat produk dipilih, `defaultAccount()` saat
-  masuk langkah 3, `accounts()` dan `terms(productID:)` saat sheet-nya dibuka, `prepare` sebelum PIN, `submit` dengan
-  PIN. Produk yang request detailnya masih berjalan tidak diminta lagi. Dokumen, link S&K, dan bukti transaksi
+  tidak tampil, host menampilkan alasannya), lalu `products()`, `detail` saat produk dipilih,
+  `defaultAccount(currencyCode:)` saat masuk langkah 3, `accounts(currencyCode:)` dan `terms(productID:)` saat sheet-nya
+  dibuka (`currencyCode` = mata uang produk terpilih), `prepare` sebelum PIN, `submit` dengan PIN. Produk yang
+  request detailnya masih berjalan tidak diminta lagi. Dokumen, link S&K, dan bukti transaksi
   diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
 - `products()` = satu daftar penuh dari BE. Tiap produk membawa nama jenis, mata uang, metrik, NAB, nama, dan flag
   di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana. Jenis urut kemunculan pertama di BE dan

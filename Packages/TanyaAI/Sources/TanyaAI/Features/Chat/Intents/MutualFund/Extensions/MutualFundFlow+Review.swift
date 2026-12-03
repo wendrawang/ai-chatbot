@@ -70,8 +70,9 @@ private extension MutualFundFlow {
     }
 
     func loadDefaultAccount() async {
+        guard let currencyCode = state.purchase?.product.currency else { return }
         let purchaseID = purchaseID
-        let account = try? await service.defaultAccount()
+        let account = try? await service.defaultAccount(currencyCode: currencyCode)
         guard purchaseID != nil, self.purchaseID == purchaseID, state.purchase?.account == .loading else { return }
         update { $0.purchase?.account = .loaded(account ?? nil) }
     }

@@ -12,9 +12,10 @@ import Testing
 @MainActor
 extension MutualFundFlowFixture {
     /// Membawa kartu yang daftar produknya sudah tampil ke langkah pembelian dengan rekening bawaan terisi.
-    static func openPurchase(on flow: MutualFundFlow) async throws {
+    /// `product` nil = produk pertama.
+    static func openPurchase(on flow: MutualFundFlow, product: MutualFundProduct? = nil) async throws {
         await waitUntil { flow.state.catalog.products.value != nil }
-        flow.choose(try #require(MutualFundFixture.products.first))
+        flow.choose(try #require(product ?? MutualFundFixture.products.first))
         await waitUntil { flow.state.review?.detail.value != nil }
         flow.confirmProduct()
         await waitUntil { flow.state.purchase?.account.value != nil }

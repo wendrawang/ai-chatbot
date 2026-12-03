@@ -21,11 +21,13 @@ public protocol MutualFundService: AnyObject {
     /// Informasi produk untuk langkah kedua.
     func detail(productID: String) async throws -> MutualFundDetail
 
-    /// Rekening bawaan saat langkah pembelian dibuka; nil = nasabah memilih sendiri.
-    func defaultAccount() async throws -> MutualFundAccount?
+    /// Rekening bawaan saat langkah pembelian dibuka; nil = nasabah memilih sendiri. `currencyCode` = mata uang produk
+    /// terpilih dari daftar produk (mis. "IDR"), supaya host hanya mengembalikan rekening dengan mata uang itu.
+    func defaultAccount(currencyCode: String) async throws -> MutualFundAccount?
 
-    /// Daftar rekening sumber dana, diambil saat pilihan sumber dana dibuka.
-    func accounts() async throws -> [MutualFundAccount]
+    /// Daftar rekening sumber dana untuk mata uang produk terpilih (`currencyCode`), diambil saat pilihan sumber dana
+    /// dibuka.
+    func accounts(currencyCode: String) async throws -> [MutualFundAccount]
 
     /// Syarat & ketentuan produk berbentuk HTML, diambil saat sheet syarat & ketentuan dibuka.
     func terms(productID: String) async throws -> String
