@@ -30,7 +30,7 @@ struct MutualFundChoiceSheet: View {
     @ViewBuilder
     private var content: some View {
         if field == .account, flow.accountOptions == .failed {
-            MutualFundFailure(message: .mutualFundAccountsFailed) {
+            IntentLoadFailure(message: .mutualFundAccountsFailed) {
                 Task { await flow.loadAccounts() }
             }
             .padding(FigmaSize.spacingLarge.scaledToArtwork)

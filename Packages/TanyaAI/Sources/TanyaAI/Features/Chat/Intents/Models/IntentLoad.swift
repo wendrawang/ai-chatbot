@@ -1,12 +1,12 @@
 //
-//  MutualFundLoad.swift
+//  IntentLoad.swift
 //  TanyaAI
 //
 //  Created by Wendra on 2/12/26.
 //
 
-/// Status satu request service host di kartu reksa dana.
-enum MutualFundLoad<Value: Equatable>: Equatable {
+/// Status satu request service host di kartu intent (mis. daftar produk, detail, rekening, syarat & ketentuan).
+enum IntentLoad<Value: Equatable>: Equatable {
     case loading
     case loaded(Value)
     /// Gagal; kartu menampilkan "Coba lagi" untuk bagian ini saja.

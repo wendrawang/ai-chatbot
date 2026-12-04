@@ -11,7 +11,7 @@ struct MutualFundPurchase: Equatable {
     let product: MutualFundProduct
     let detail: MutualFundDetail
     /// Rekening terpilih; `.loading` selama rekening bawaan diambil, `.loaded(nil)` = belum dipilih.
-    var account = MutualFundLoad<MutualFundAccount?>.loading
+    var account = IntentLoad<MutualFundAccount?>.loading
     var isTermsAccepted = false
     /// Pemeriksaan sebelum PIN sedang berjalan; tombol Konfirmasi menjadi loading.
     var isPreparing = false

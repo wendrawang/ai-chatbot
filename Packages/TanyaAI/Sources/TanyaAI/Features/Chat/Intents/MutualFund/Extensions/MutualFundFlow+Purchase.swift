@@ -21,7 +21,7 @@ extension MutualFundFlow {
         guard state.outcome == nil else { return }
         preparedRequest = nil
         endPurchaseSession()
-        update { $0.purchase = nil }
+        state.purchase = nil
     }
 
     /// Langkah pembelian baru: rekening, S&K, dan request yang masih berjalan dari langkah sebelumnya tidak berlaku.
@@ -43,7 +43,7 @@ extension MutualFundFlow {
         let requestID = UUID()
         accountsRequestID = requestID
         accountOptions = .loading
-        let result: MutualFundLoad<[MutualFundAccount]>
+        let result: IntentLoad<[MutualFundAccount]>
         do {
             result = .loaded(try await service.accounts(currencyCode: currencyCode))
         } catch {
@@ -57,7 +57,7 @@ extension MutualFundFlow {
     func selectAccount(_ accountID: String) {
         guard let account = accountOptions?.value?.first(where: { $0.id == accountID }) else { return }
         preparedRequest = nil
-        update { $0.purchase?.account = .loaded(account) }
+        state.purchase?.account = .loaded(account)
     }
 
     func loadTerms() async {
@@ -65,7 +65,7 @@ extension MutualFundFlow {
         let requestID = UUID()
         termsRequestID = requestID
         terms = .loading
-        let result: MutualFundLoad<String>
+        let result: IntentLoad<String>
         do {
             result = .loaded(try await service.terms(productID: productID))
         } catch {
@@ -76,7 +76,7 @@ extension MutualFundFlow {
     }
 
     func acceptTerms() {
-        update { $0.purchase?.isTermsAccepted = true }
+        state.purchase?.isTermsAccepted = true
     }
 
     /// Pemeriksaan host sebelum PIN. True = sheet PIN boleh dibuka dan pembelian yang diperiksa disimpan untuk PIN;
@@ -85,8 +85,8 @@ extension MutualFundFlow {
     func prepare() async -> Bool {
         guard isPurchaseConfirmable, let request else { return false }
         preparedRequest = nil
-        update { $0.purchase?.isPreparing = true }
-        defer { update { $0.purchase?.isPreparing = false } }
+        state.purchase?.isPreparing = true
+        defer { state.purchase?.isPreparing = false }
         do {
             try await service.prepare(request)
         } catch {
@@ -107,21 +107,22 @@ extension MutualFundFlow {
         do {
             let receipt = try await service.submit(request, pin: pin)
             preparedRequest = nil
-            update {
-                $0.outcome = .purchased(receipt)
-                $0.purchase = nil
-                $0.review = nil
-            }
+            // Disalin lalu diganti sekali, supaya table hanya mengukur ulang baris satu kali.
+            var finished = state
+            finished.outcome = .purchased(receipt)
+            finished.purchase = nil
+            finished.review = nil
+            state = finished
             return receipt
         } catch MutualFundSubmissionError.pinVerification(let message) {
-            update { $0.pinError = message ?? String() }
+            state.pinError = message ?? String()
             return nil
         }
     }
 
     func clearPinError() {
         guard state.pinError != nil else { return }
-        update { $0.pinError = nil }
+        state.pinError = nil
     }
 
     func presentError(_ error: Error) {

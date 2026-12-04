@@ -25,7 +25,7 @@ struct MutualFundReviewSection: View {
                 .foregroundColor(colors.colorsTextPrimaryDark)
                 .fixedSize(horizontal: false, vertical: true)
             detailContent
-            MutualFundStepActions(
+            IntentStepActions(
                 isConfirmEnabled: review.detail.value != nil,
                 onCancel: flow.backToCatalog,
                 onConfirm: flow.confirmProduct
@@ -50,7 +50,7 @@ struct MutualFundReviewSection: View {
             }
             MutualFundDocumentList(documents: detail.documents, onOpen: flow.openDocument)
         case .failed:
-            MutualFundFailure(message: .mutualFundDetailFailed, onRetry: flow.retryDetail)
+            IntentLoadFailure(message: .mutualFundDetailFailed, onRetry: flow.retryDetail)
         }
     }
 

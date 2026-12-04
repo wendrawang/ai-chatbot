@@ -290,8 +290,16 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   validasi gagal = tanpa kartu, siap = `StepCard`), copy VoiceOver langkah `intent.step`, dan
   `IntentStepCardIdentifiers` untuk UI test. Bagian yang dimuat di dalam kartu memakai spinner `IntentCardLoading`.
 - Langkah intent conform ke `IntentStep` (`number`, `title`, `total`), biasanya enum seperti `MutualFundStep`.
+- Bagian umum di `Intents/Views` dan `Intents/Models`, tanpa state flow; intent mengisi nilai dan callback:
+  `IntentLoad<Value>` (loading/loaded/failed satu request host), `IntentLoadFailure` (pesan + "Coba lagi"),
+  `IntentStepActions` (Batalkan/Konfirmasi, spinner saat memeriksa), `IntentTermsSheet` (S&K HTML + "Setuju"),
+  `IntentPINSheet` (PIN transaksi, pesan PIN salah, ACK gagal diteruskan setelah sheet tertutup), dan
+  `IntentStatusCard` (kartu akhir, "Lihat Bukti Transaksi" opsional). Copy dan identifier UI test-nya `intent.*`.
 - Per intent tetap: service host (protocol), flow per pesan yang memegang state `Equatable` (dipublikasikan bridge
-  supaya table mengukur ulang baris), isi tiap langkah, dan sheet pilihan bila perlu.
+  supaya table mengukur ulang baris), isi tiap langkah, sheet pilihan bila perlu, dan pembungkus tipis yang
+  menyambungkan flow ke sheet PIN/S&K dan kartu status (mis. `MutualFundPINSheet`). Sambungan chat juga per intent:
+  `TanyaAIHostServices`, `ChatIntent`, flow/state/penanda kirim PIN (`message_id`) di bridge, kasus `ChatSheet`,
+  `ChatSheetModifier`, `ChatListRow`, dan `ChatIntentCards`.
 
 ### Intent reksa dana
 

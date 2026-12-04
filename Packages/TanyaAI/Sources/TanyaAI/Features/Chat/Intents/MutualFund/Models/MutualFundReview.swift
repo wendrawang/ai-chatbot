@@ -8,5 +8,5 @@
 /// Langkah informasi produk. Nama produk memakai data dari daftar, jadi langsung tampil selama detail diambil.
 struct MutualFundReview: Equatable {
     let product: MutualFundProduct
-    var detail = MutualFundLoad<MutualFundDetail>.loading
+    var detail = IntentLoad<MutualFundDetail>.loading
 }

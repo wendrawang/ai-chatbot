@@ -36,7 +36,7 @@ struct MutualFundPurchaseSection: View {
             .disabled(purchase.isPreparing)
             // Selalu tampil dan selalu aktif (keputusan user 2 Des 2026); hanya informasi.
             ToggleRow(label: String(ChatCopy.mutualFundFeeIncluded, locale: locale), isOn: .constant(true))
-            MutualFundStepActions(
+            IntentStepActions(
                 isConfirmEnabled: flow.isPurchaseConfirmable,
                 isLoading: purchase.isPreparing,
                 onCancel: flow.backToReview,
@@ -78,7 +78,7 @@ struct MutualFundPurchaseSection: View {
             onSheet(.terms)
         } label: {
             HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-                Text(String(ChatCopy.mutualFundTerms, locale: locale))
+                Text(String(ChatCopy.intentTerms, locale: locale))
                     .designFont(.body)
                     .foregroundColor(colors.colorsTextPrimaryDark)
                     .frame(maxWidth: .infinity, alignment: .leading)

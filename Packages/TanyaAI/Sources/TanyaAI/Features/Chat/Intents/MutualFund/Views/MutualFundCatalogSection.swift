@@ -24,9 +24,9 @@ struct MutualFundCatalogSection: View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
             products
             FilledButton(
-                title: String(ChatCopy.mutualFundCancel, locale: locale), variant: .outlined, onTap: flow.cancel
+                title: String(ChatCopy.intentCancel, locale: locale), variant: .outlined, onTap: flow.cancel
             )
-            .accessibilityIdentifier(ChatElementIdentifier.mutualFundCancel)
+            .accessibilityIdentifier(ChatElementIdentifier.intentCancel)
         }
     }
 
@@ -40,7 +40,7 @@ struct MutualFundCatalogSection: View {
             choiceFields
             productList(listing)
         case .failed:
-            MutualFundFailure(message: .mutualFundProductsFailed, onRetry: flow.retryProducts)
+            IntentLoadFailure(message: .mutualFundProductsFailed, onRetry: flow.retryProducts)
         }
     }
 
