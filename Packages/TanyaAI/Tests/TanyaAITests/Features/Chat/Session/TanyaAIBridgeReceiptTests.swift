@@ -39,6 +39,22 @@ struct TanyaAIBridgeReceiptTests {
         #expect(bridge.messages[1].successID == "SUC-1")
     }
 
+    /// Percakapan berganti selama request berjalan dan percakapan baru punya pesan dengan ID sama: pesan baru tidak
+    /// boleh menerima `success-id` milik transaksi percakapan lama.
+    @Test
+    func receiptOfAnEarlierConversationIsNotApplied() async throws {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        let nextHistory = bridge.messages
+        transport.beforeSuccessID = { [weak bridge] in
+            bridge?.replaceOrMerge(nextHistory, conversationID: "next")
+        }
+        try await bridge.attachSuccessID("SUC-1", toMessageID: "m-2")
+        #expect(bridge.conversationID == "next")
+        #expect(bridge.messages.map(\.id) == ["m-1", "m-2", "m-3"])
+        #expect(bridge.messages.allSatisfy { $0.successID == nil })
+    }
+
     @Test
     func unauthorizedReceiptExpiresTheSession() async {
         var expiredCount = 0
