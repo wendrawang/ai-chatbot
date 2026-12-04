@@ -7,9 +7,11 @@
 
 import SwiftUI
 
-/// Tombol bergaris selebar wadah: teks di kiri dan ikon di kanan, mis. "Prospektus" dengan ikon unduh. Copy, ikon, dan
-/// aksi dari pemakai; nonaktif lewat `.disabled(...)` dari pemakai. Kotaknya mengisi tinggi yang ditawarkan supaya
-/// tombol berdampingan sama tinggi; pemakai membatasi barisnya dengan `.fixedSize(horizontal: false, vertical: true)`.
+/// Tombol selebar wadah: teks di kiri dan ikon di kanan, mis. "Prospektus" dengan ikon unduh. Tanpa kartu sendiri;
+/// pemakai yang memasang `.cardStyle(...)`, jadi satu kartu bisa berisi beberapa tombol (mis. Prospektus | Fund Fact
+/// Sheet). Copy, ikon, dan aksi dari pemakai; nonaktif lewat `.disabled(...)` dari pemakai. Isinya mengisi tinggi yang
+/// ditawarkan supaya tombol berdampingan sama tinggi; pemakai membatasi barisnya dengan
+/// `.fixedSize(horizontal: false, vertical: true)`.
 /// TODO: Konfirmasi tinggi, padding, dan warna dengan Figma; sementara dari foto sketch.
 @MainActor
 public struct IconTextButton: View {
@@ -40,7 +42,6 @@ public struct IconTextButton: View {
             }
             .padding(FigmaSize.spacingLarge.scaledToArtwork)
             .frame(maxHeight: .infinity)
-            .cardStyle(isElevated: false)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -9,8 +9,9 @@ import DesignKit
 import SwiftUI
 
 /// Langkah pembelian (sketch 2 Des 2026): kepala produk, sumber dana (rekening bawaan dari host; daftar di bottom
-/// sheet), nominal, pemberitahuan, syarat & ketentuan (bottom sheet HTML, centang hijau setelah disetujui), baris biaya
-/// yang selalu tampil, lalu "Batalkan" (kembali ke informasi produk) dan "Konfirmasi" (pemeriksaan host lalu PIN).
+/// sheet), nominal, pemberitahuan, kartu syarat & ketentuan (bottom sheet HTML, centang hijau setelah disetujui),
+/// baris biaya yang selalu tampil, lalu "Batalkan" (kembali ke informasi produk) dan "Konfirmasi" (pemeriksaan host
+/// lalu PIN).
 @MainActor
 struct MutualFundPurchaseSection: View {
     @Environment(\.locale) private var locale
@@ -84,6 +85,9 @@ struct MutualFundPurchaseSection: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 termsMark
             }
+            .padding(FigmaSize.spacingLarge.scaledToArtwork)
+            // Sketch 4 Des 2026: kartu tanpa garis tepi, hanya bayangan.
+            .cardStyle(isOutlined: false)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
