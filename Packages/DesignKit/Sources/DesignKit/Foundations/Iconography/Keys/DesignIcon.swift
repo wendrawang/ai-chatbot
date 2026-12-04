@@ -21,6 +21,9 @@ public enum DesignIcon: String, CaseIterable {
     /// TODO: Ganti PDF dummy dengan aset Figma chevron field pilihan, nama tetap.
     case chevronDown
     case chevronRight
+    /// Unduh dokumen (prospektus, fund fact sheet).
+    /// TODO: Ganti PDF dummy dengan aset Figma ikon unduh, nama tetap.
+    case download
     /// TODO: Ganti PDF dummy dengan aset Figma ikon headset kartu status, nama tetap.
     case headset
     case lightbulb

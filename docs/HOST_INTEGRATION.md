@@ -90,15 +90,37 @@ func loadWelcome() {
 ```
 
 `TanyaAIHostServices` meminta satu properti per intent. Contoh ini mengambil adapter yang sudah disiapkan
-oleh fitur Surat Referensi di host.
+oleh fitur Surat Referensi dan Reksa Dana di host.
 
 ```swift
 extension TanyaAIUseCase: TanyaAIHostServices {
     @MainActor var referenceLetter: ReferenceLetterService? { referenceLetterAdapter }
+    @MainActor var mutualFund: MutualFundService? { mutualFundAdapter }
 }
 ```
 
-Kembalikan `nil` dari properti itu untuk menonaktifkan Surat Referensi. Host juga bisa memakai
+Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
+
+### Service reksa dana
+
+`MutualFundService` dipanggil berurutan oleh kartu; host hanya memetakan API miliknya:
+
+- `validate()` → `products()` → `detail(productID:)`. `products()` mengembalikan seluruh daftar BE sekaligus;
+  `category` diisi nama jenis dari BE apa adanya (mis. "Pasar Uang"), karena pilihan jenis dikelompokkan dari field
+  ini. `isAboveRiskProfile` diambil dari field respons daftar produk (peringatan risiko dan "Sesuai/Tidak Sesuai").
+  `id`/`productID` diisi product code dari BE. `logoURL` berupa string URL apa adanya. Angka (`netAssetValue`,
+  persen metrik dan alokasi, minimum pembelian/penjualan) berupa `Double` dari BE tanpa konversi;
+  `managedAssets` berupa teks siap tampil (mis. "IDR 8,8 T").
+- `defaultAccount(currencyCode:)` saat langkah 3 dibuka; `accounts(currencyCode:)` saat sheet sumber dana dibuka.
+  `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
+  dana dengan mata uang itu.
+- `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.
+- `prepare(_:)` dipanggil saat Konfirmasi, sebelum PIN; throw = host menampilkan error lewat `presentError(_:)`.
+- `submit(_:pin:)` mengirim PIN; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
+  `.acknowledgement(message:)`. `successID` dari `MutualFundReceipt` dikirim package ke gateway.
+- `openTransactionReceipt(successID:)` = deeplink bukti transaksi milik host. Jangan menyimpan atau me-log PIN.
+
+Host juga bisa memakai
 objek khusus service intent, seperti [sandbox](../TanyaAISandboxApp/TanyaAI/SandboxHostServices.swift).
 Untuk halaman yang tidak mendukung intent form, panggil `TanyaAIBridge(transport: useCase)`.
 

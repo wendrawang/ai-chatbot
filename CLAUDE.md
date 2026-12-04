@@ -62,6 +62,11 @@ usulan ditulis di body PR sebagai pertanyaan untuk owner. Bila berbeda, ikuti do
   Referensi memakai `ReferenceLetterService` dari host. PIN gagal tampil di sheet PIN. ACK gagal diteruskan ke
   host setelah sheet PIN hilang. Lihat [struktur intent form](docs/PACKAGE_STRUCTURE.md#intent-berbentuk-form).
   Swipe-back ditahan host selama sheet terbuka (milik navigasi host, bukan package).
+- Reksa dana (`buy-mutual-funds`): satu kartu tiga langkah dengan `MutualFundService` host (validasi → daftar produk →
+  informasi produk → sumber dana, nominal, S&K HTML di sheet → `prepare` → PIN → bukti transaksi lewat deeplink host).
+  `HTMLContent` hanya untuk S&K; selain itu tetap tanpa HTML renderer. Nominal = DesignKit `AmountField`
+  (`UITextField`, pengecualian batas UIKit).
+  Lihat [intent reksa dana](docs/PACKAGE_STRUCTURE.md#intent-reksa-dana).
 - Ukuran welcome/kartu/bubble masih estimasi screenshot (TODO di `CustomSizes`);
   aset `chatBackground`/`welcomeOrb` placeholder (`ChatImage`), ganti file, nama tetap.
 - Struktur fungsi → jenis file: [docs/PACKAGE_STRUCTURE.md](docs/PACKAGE_STRUCTURE.md).

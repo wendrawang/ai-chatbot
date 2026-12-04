@@ -28,4 +28,18 @@ extension TanyaAIBridge {
         }
         return items
     }
+
+    /// Kartu intent untuk satu baris; `isEnabled` dari host.
+    func intentCards(for item: ChatListItem, isEnabled: Bool) -> ChatIntentCards {
+        ChatIntentCards(
+            referenceLetter: referenceLetter(for: item),
+            isReferenceLetterEnabled: isReferenceLetterEnabled(for: item),
+            mutualFund: mutualFund(for: item),
+            isMutualFundEnabled: isMutualFundEnabled(for: item),
+            openMutualFundReceipt: { [weak self] in
+                self?.hostServices?.mutualFund?.openTransactionReceipt(successID: $0)
+            },
+            isEnabled: isEnabled
+        )
+    }
 }

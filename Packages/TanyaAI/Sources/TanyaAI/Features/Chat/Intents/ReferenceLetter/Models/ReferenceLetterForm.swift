@@ -64,7 +64,7 @@ final class ReferenceLetterForm: ObservableObject {
     }
 
     func submit(pin: String) async throws -> ReferenceLetterReceipt? {
-        guard ReferenceLetterPIN.isValid(pin),
+        guard TransactionPIN.isValid(pin),
             case .form = layout,
             let inquiry,
             draft.validate(),

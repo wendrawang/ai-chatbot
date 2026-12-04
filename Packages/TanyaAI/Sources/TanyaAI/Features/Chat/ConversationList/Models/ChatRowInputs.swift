@@ -16,13 +16,16 @@ struct ChatRowInputs: Equatable {
     private let welcome: WelcomeContent?
     private let locale: Locale
     private let paletteID: ObjectIdentifier
+    /// Halaman tidak dinonaktifkan host; kartu intent memakainya untuk `.disabled`.
+    private let isEnabled: Bool
 
     init(
         welcome: WelcomeContent? = nil, locale: Locale = .current,
-        colors: any FigmaColorProtocol = EnvironmentValues().designColors
+        colors: any FigmaColorProtocol = EnvironmentValues().designColors, isEnabled: Bool = true
     ) {
         self.welcome = welcome
         self.locale = locale
         paletteID = ObjectIdentifier(type(of: colors))
+        self.isEnabled = isEnabled
     }
 }

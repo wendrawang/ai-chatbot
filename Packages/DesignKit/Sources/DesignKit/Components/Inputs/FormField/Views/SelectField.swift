@@ -10,7 +10,8 @@ import SwiftUI
 /// Field pilihan: tampil seperti dropdown dan memanggil `onTap`, biasanya untuk membuka daftar pilihan di bottom sheet.
 /// `value` nil = belum dipilih, jadi `placeholder` tampil abu-abu. Teks ringkasan untuk pilihan banyak (mis.
 /// "Terpilih 3 rekening") disusun pemakai. `error` tampil merah di bawah kotak. Nonaktif lewat `.disabled(...)`
-/// dari pemakai: latar abu-abu dan tidak bisa diketuk.
+/// dari pemakai: latar abu-abu dan tidak bisa diketuk. `lineLimit` nil = teks turun baris sepanjang isinya; angka =
+/// berhenti di jumlah baris itu dan sisanya "…".
 @MainActor
 public struct SelectField: View {
     @Environment(\.designColors) private var colors
@@ -19,6 +20,7 @@ public struct SelectField: View {
     private let value: String?
     private let placeholder: String
     private let error: String?
+    private let lineLimit: Int?
     private let onTap: () -> Void
 
     public init(
@@ -26,12 +28,14 @@ public struct SelectField: View {
         value: String?,
         placeholder: String,
         error: String? = nil,
+        lineLimit: Int? = nil,
         onTap: @escaping () -> Void
     ) {
         self.label = label
         self.value = value
         self.placeholder = placeholder
         self.error = error
+        self.lineLimit = lineLimit
         self.onTap = onTap
     }
 
@@ -56,6 +60,7 @@ public struct SelectField: View {
             .designFont(.field)
             .foregroundColor(value == nil ? colors.colorsTextSecondary : colors.colorsTextPrimaryDark)
             .multilineTextAlignment(.leading)
+            .lineLimit(lineLimit)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

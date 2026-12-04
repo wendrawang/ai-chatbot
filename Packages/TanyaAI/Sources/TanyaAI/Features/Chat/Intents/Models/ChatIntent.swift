@@ -12,6 +12,7 @@ enum ChatIntent: String, Sendable {
     /// State antre/agen tetap diatur event `state` dan `system`, bukan intent ini.
     case liveAgent = "handover-to-agent"
     case referenceLetter = "request-bank-reference-letter"
+    case mutualFund = "buy-mutual-funds"
     case unknown
 
     /// Nil bila `intent` tidak ada atau kosong (pesan nasabah, agen, dan jawaban tanpa intent).
