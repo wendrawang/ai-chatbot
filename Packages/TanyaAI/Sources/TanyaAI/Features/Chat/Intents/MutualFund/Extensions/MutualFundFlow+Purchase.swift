@@ -43,7 +43,7 @@ extension MutualFundFlow {
         let requestID = UUID()
         accountsRequestID = requestID
         accountOptions = .loading
-        let result: MutualFundLoad<[MutualFundAccount]>
+        let result: IntentLoad<[MutualFundAccount]>
         do {
             result = .loaded(try await service.accounts(currencyCode: currencyCode))
         } catch {
@@ -65,7 +65,7 @@ extension MutualFundFlow {
         let requestID = UUID()
         termsRequestID = requestID
         terms = .loading
-        let result: MutualFundLoad<String>
+        let result: IntentLoad<String>
         do {
             result = .loaded(try await service.terms(productID: productID))
         } catch {

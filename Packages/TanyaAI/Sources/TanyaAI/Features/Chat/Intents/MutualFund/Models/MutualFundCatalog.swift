@@ -12,7 +12,7 @@ import Foundation
 /// jenis yang tampil; ganti jenis menutup daftar panjang dan mempertahankan mata uang hanya bila jenis baru juga
 /// memilikinya.
 struct MutualFundCatalog: Equatable {
-    var products = MutualFundLoad<[MutualFundProduct]>.loading
+    var products = IntentLoad<[MutualFundProduct]>.loading
     private(set) var isExpanded = false
     /// Nil = mata uang pertama jenis yang tampil.
     private var chosenCurrency: String?

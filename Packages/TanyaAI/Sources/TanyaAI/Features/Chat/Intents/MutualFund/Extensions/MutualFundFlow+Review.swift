@@ -12,7 +12,7 @@ extension MutualFundFlow {
         guard state.stage == .ready, state.outcome == nil, state.review == nil else { return }
         state.review = MutualFundReview(
             product: product,
-            detail: details[product.id].map(MutualFundLoad.loaded) ?? .loading
+            detail: details[product.id].map(IntentLoad.loaded) ?? .loading
         )
         Task { await loadDetail(productID: product.id) }
     }
@@ -62,7 +62,7 @@ private extension MutualFundFlow {
         }
     }
 
-    func showDetail(_ detail: MutualFundLoad<MutualFundDetail>, productID: String) {
+    func showDetail(_ detail: IntentLoad<MutualFundDetail>, productID: String) {
         guard state.review?.product.id == productID else { return }
         state.review?.detail = detail
     }

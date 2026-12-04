@@ -28,9 +28,9 @@ final class MutualFundFlow: ObservableObject {
         }
     }
     /// Pilihan sumber dana di bottom sheet; nil = belum pernah dibuka.
-    @Published var accountOptions: MutualFundLoad<[MutualFundAccount]>?
+    @Published var accountOptions: IntentLoad<[MutualFundAccount]>?
     /// Isi syarat & ketentuan (HTML) di bottom sheet; nil = belum pernah dibuka.
-    @Published var terms: MutualFundLoad<String>?
+    @Published var terms: IntentLoad<String>?
     /// Detail yang sudah diterima, supaya kembali ke produk yang sama tidak meminta ulang.
     var details: [String: MutualFundDetail] = [:]
     /// Detail yang request-nya masih berjalan; produk yang sama tidak diminta dua kali.

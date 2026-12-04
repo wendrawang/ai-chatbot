@@ -86,7 +86,7 @@ final class MutualFundUITests: XCTestCase {
         for digit in "123456" {
             application.buttons["pin.digit.\(digit)"].tap()
         }
-        let receipt = application.buttons["chat.mutualFund.receipt"]
+        let receipt = application.buttons["chat.intent.receipt"]
         XCTAssertTrue(receipt.waitForExistence(timeout: 5))
         XCTAssertEqual(receipt.label, "View Transaction Receipt")
         XCTAssertTrue(waitUntilGone(element("sheet")))
@@ -163,13 +163,13 @@ private extension MutualFundUITests {
     }
 
     func tapCancel() {
-        let cancel = application.buttons["chat.mutualFund.cancel"]
+        let cancel = application.buttons["chat.intent.cancel"]
         application.revealReferenceLetter(cancel)
         cancel.tap()
     }
 
     func tapConfirm() {
-        let confirm = application.buttons["chat.mutualFund.confirm"]
+        let confirm = application.buttons["chat.intent.confirm"]
         application.revealReferenceLetter(confirm)
         XCTAssertTrue(waitUntil { confirm.isEnabled })
         confirm.tap()

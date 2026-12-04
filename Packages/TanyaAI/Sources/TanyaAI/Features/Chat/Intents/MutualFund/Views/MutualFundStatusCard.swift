@@ -5,11 +5,10 @@
 //  Created by Wendra on 2/12/26.
 //
 
-import DesignKit
 import SwiftUI
 
-/// Kartu status reksa dana (`NoticeCard`). Pembelian berhasil membawa "Lihat Bukti Transaksi" yang membuka deeplink
-/// host; kartu lain hanya teks.
+/// Kartu status reksa dana: `IntentStatusCard` dengan judul, pesan, dan identifier sesuai `kind`. Pembelian berhasil
+/// membawa "Lihat Bukti Transaksi" lewat `onOpenReceipt`.
 @MainActor
 struct MutualFundStatusCard: View {
     @Environment(\.locale) private var locale
@@ -17,22 +16,7 @@ struct MutualFundStatusCard: View {
     var onOpenReceipt: (() -> Void)?
 
     var body: some View {
-        if let onOpenReceipt {
-            NoticeCard(title: title, message: message) {
-                icon
-            } action: {
-                FilledButton(title: String(ChatCopy.mutualFundReceipt, locale: locale), onTap: onOpenReceipt)
-                    .accessibilityIdentifier(ChatElementIdentifier.mutualFundReceipt)
-            }
-            .accessibilityIdentifier(identifier)
-        } else {
-            NoticeCard(title: title, message: message) { icon }
-                .accessibilityIdentifier(identifier)
-        }
-    }
-
-    private var icon: some View {
-        Image(DesignIcon.checkmark).resizable().scaledToFit()
+        IntentStatusCard(title: title, message: message, identifier: identifier, onOpenReceipt: onOpenReceipt)
     }
 }
 
