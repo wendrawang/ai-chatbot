@@ -10,6 +10,7 @@ import SwiftUI
 /// Isi HTML dari BE (mis. syarat & ketentuan) setinggi isinya; `style` memilih tampilan apa adanya atau font dan warna
 /// DesignKit (bawaan). Digulir oleh wadah
 /// pemakai (mis. bottom sheet), bukan oleh web view. Tautan diteruskan ke `onOpenLink`; JavaScript isi tidak jalan.
+/// Selama web view masih merender (HTML besar butuh waktu), `LoadingIndicator` tampil supaya area tidak kosong.
 /// Hanya untuk dokumen HTML dari BE; pesan chat tetap memakai `MarkdownContent` native, bukan HTML.
 @MainActor
 public struct HTMLContent: View {
@@ -26,14 +27,32 @@ public struct HTMLContent: View {
     }
 
     public var body: some View {
-        HTMLWebView(
-            document: document,
-            baseURL: baseURL,
-            onHeightChange: { height = $0 },
-            onOpenLink: onOpenLink
-        )
-        .frame(height: height)
+        ZStack(alignment: .top) {
+            HTMLWebView(
+                document: document,
+                baseURL: baseURL,
+                onHeightChange: { height = $0 },
+                onOpenLink: onOpenLink
+            )
+            .frame(height: height)
+            loading
+        }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Web view tetap dipasang (tinggi nol) agar dokumen termuat; spinner hilang begitu tinggi isi terbaca.
+    @ViewBuilder
+    private var loading: some View {
+        if !isRendered {
+            LoadingIndicator()
+                .padding(.vertical, FigmaSize.spacingMedium.scaledToArtwork)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// Tinggi isi baru terbaca setelah web view selesai memuat dan merender dokumen.
+    private var isRendered: Bool {
+        height > .zero
     }
 
     private var document: String {
