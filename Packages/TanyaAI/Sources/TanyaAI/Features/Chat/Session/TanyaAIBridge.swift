@@ -71,12 +71,15 @@ public final class TanyaAIBridge: ObservableObject {
     let hostServices: TanyaAIHostServices?
     var referenceLetters: [String: ReferenceLetterForm] = [:]
     @Published var referenceLetterLayouts: [ChatListItemID: ReferenceLetterLayout] = [:]
-    @Published var submittingReferenceLetters: Set<ObjectIdentifier> = []
+    /// Form Surat Referensi yang PIN-nya sedang dikirim ke host, per `message_id`. Form disimpan (bukan hanya ID)
+    /// supaya form baru dengan ID sama setelah percakapan berganti tidak ikut terkunci.
+    @Published var submittingReferenceLetters: [String: ReferenceLetterForm] = [:]
     /// Kartu reksa dana per `message_id` dan state-nya untuk pengukuran ulang baris.
     var mutualFunds: [String: MutualFundFlow] = [:]
     @Published var mutualFundStates: [ChatListItemID: MutualFundState] = [:]
-    /// `message_id` kartu reksa dana yang PIN-nya sedang dikirim ke host.
-    @Published var submittingMutualFunds: Set<String> = []
+    /// Kartu reksa dana yang PIN-nya sedang dikirim ke host, per `message_id`. Flow disimpan (bukan hanya ID) supaya
+    /// kartu baru dengan ID sama setelah percakapan berganti tidak ikut terkunci.
+    @Published var submittingMutualFunds: [String: MutualFundFlow] = [:]
     let onSessionExpired: (() -> Void)?
     let onConnectionFailed: ((Error) -> Void)?
     let sleep: (TimeInterval) async throws -> Void

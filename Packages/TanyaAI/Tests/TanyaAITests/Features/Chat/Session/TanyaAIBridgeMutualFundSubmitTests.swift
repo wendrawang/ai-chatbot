@@ -44,6 +44,38 @@ struct TanyaAIBridgeMutualFundSubmitTests {
     }
 
     @Test
+    func pendingSubmitDoesNotLockReplacementCard() async throws {
+        let fixture = try await openPurchase()
+        let bridge = fixture.bridge
+        var requests: [CheckedContinuation<Void, Never>] = []
+        fixture.service.beforeSubmit = { await withCheckedContinuation { requests.append($0) } }
+        defer { requests.forEach { $0.resume() } }
+
+        let firstSubmit = Task { try await bridge.submitMutualFund(pin: "123456", messageID: "fresh") }
+        await waitUntil { requests.count == 1 }
+        try #require(requests.count == 1)
+        #expect(bridge.isSubmittingMutualFund(messageID: "fresh"))
+
+        bridge.replaceOrMerge([], conversationID: "next")
+        bridge.apply(.message(message()))
+        try await MutualFundFlowFixture.preparePurchase(on: try #require(bridge.mutualFunds["fresh"]))
+        #expect(!bridge.isSubmittingMutualFund(messageID: "fresh"), "kartu baru dengan ID sama tidak ikut terkunci")
+        let secondSubmit = Task { try await bridge.submitMutualFund(pin: "123456", messageID: "fresh") }
+        await waitUntil { requests.count == 2 }
+        try #require(requests.count == 2)
+
+        requests.removeFirst().resume()
+        let isFirstSent = try await firstSubmit.value
+        #expect(!isFirstSent)
+        #expect(bridge.isSubmittingMutualFund(messageID: "fresh"), "kiriman lama tidak melepas kunci kartu baru")
+
+        requests.removeFirst().resume()
+        let isSecondSent = try await secondSubmit.value
+        #expect(isSecondSent)
+        #expect(!bridge.isSubmittingMutualFund(messageID: "fresh"))
+    }
+
+    @Test
     func wrongPINDoesNotMarkTheMessage() async throws {
         let fixture = try await openPurchase()
         let service = fixture.service
