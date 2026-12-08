@@ -43,6 +43,27 @@ struct MutualFundPurchaseRaceTests {
         #expect(fixture.service.submittedRequests == fixture.service.preparedRequests)
     }
 
+    /// Toggle biaya dimatikan setelah pemeriksaan sukses: pembelian lama tidak berlaku, dan pemeriksaan berikutnya
+    /// serta PIN mengirim pilihan baru.
+    @Test
+    func feeToggleIsSentAndNeedsANewCheck() async throws {
+        let fixture = await readyFlow()
+        let flow = fixture.flow
+        try await MutualFundFlowFixture.fillPurchase(on: flow)
+        #expect(flow.request?.isFeeIncluded == true, "nyala sejak awal")
+        let isReady = await flow.prepare()
+        try #require(isReady)
+        flow.setFeeIncluded(false)
+        #expect(try await flow.submit(pin: "123456") == nil)
+        #expect(fixture.service.submittedRequests.isEmpty)
+
+        let isReadyAgain = await flow.prepare()
+        try #require(isReadyAgain)
+        _ = try await flow.submit(pin: "123456")
+        #expect(fixture.service.preparedRequests.map(\.isFeeIncluded) == [true, false])
+        #expect(fixture.service.submittedRequests.map(\.isFeeIncluded) == [false])
+    }
+
     /// Nominal berubah setelah pemeriksaan sukses: pembelian lama tidak lagi berlaku untuk PIN.
     @Test
     func editAfterPreparationNeedsANewCheck() async throws {

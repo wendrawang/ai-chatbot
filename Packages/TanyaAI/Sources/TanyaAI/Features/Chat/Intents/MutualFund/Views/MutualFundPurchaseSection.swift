@@ -10,8 +10,8 @@ import SwiftUI
 
 /// Langkah pembelian (sketch 2 Des 2026): kepala produk, sumber dana (rekening bawaan dari host; daftar di bottom
 /// sheet), nominal, pemberitahuan, kartu syarat & ketentuan (bottom sheet HTML, centang hijau setelah disetujui),
-/// baris biaya yang selalu tampil, lalu "Batalkan" (kembali ke informasi produk) dan "Konfirmasi" (pemeriksaan host
-/// lalu PIN).
+/// toggle biaya (nyala sejak awal, bisa diubah, ikut dikirim), lalu "Batalkan" (kembali ke informasi produk) dan
+/// "Konfirmasi" (pemeriksaan host lalu PIN).
 @MainActor
 struct MutualFundPurchaseSection: View {
     @Environment(\.locale) private var locale
@@ -33,10 +33,9 @@ struct MutualFundPurchaseSection: View {
                     .foregroundColor(colors.colorsTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 termsRow
+                feeToggle
             }
             .disabled(purchase.isPreparing)
-            // Selalu tampil dan selalu aktif (keputusan user 2 Des 2026); hanya informasi.
-            ToggleRow(label: String(ChatCopy.mutualFundFeeIncluded, locale: locale), isOn: .constant(true))
             IntentStepActions(
                 isConfirmEnabled: flow.isPurchaseConfirmable,
                 isLoading: purchase.isPreparing,
@@ -44,6 +43,15 @@ struct MutualFundPurchaseSection: View {
                 onConfirm: confirm
             )
         }
+    }
+
+    /// Pilihan nasabah ikut dikirim ke host bersama pembelian (keputusan user 9 Des 2026).
+    private var feeToggle: some View {
+        ToggleRow(
+            label: String(ChatCopy.mutualFundFeeIncluded, locale: locale),
+            isOn: Binding(get: { purchase.isFeeIncluded }, set: flow.setFeeIncluded)
+        )
+        .accessibilityIdentifier(ChatElementIdentifier.mutualFundFeeIncluded)
     }
 
     private var amountField: some View {

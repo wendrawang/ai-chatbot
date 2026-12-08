@@ -10,8 +10,8 @@ import XCTest
 /// `--mutual-fund-demo`: pesan bot membuka kartu reksa dana tiga langkah. Langkah 1: lima produk dulu lalu
 /// "Tampilkan lebih banyak/sedikit", jenis dan mata uang lewat bottom sheet, peringatan risiko untuk saham, "Batalkan"
 /// mengakhiri form. Langkah 2: informasi produk. Langkah 3: sumber dana, nominal, S&K di sheet ("Setuju" aktif setelah
-/// digulir sampai bawah), Konfirmasi membuka PIN, lalu kartu hasil dengan "Lihat Bukti Transaksi". Validasi ditolak =
-/// kartu tidak tampil. PIN di sini PIN tiruan sandbox.
+/// digulir sampai bawah), toggle biaya bisa dimatikan, Konfirmasi membuka PIN, lalu kartu hasil dengan "Lihat Bukti
+/// Transaksi". Validasi ditolak = kartu tidak tampil. PIN di sini PIN tiruan sandbox.
 final class MutualFundUITests: XCTestCase {
     private let application = XCUIApplication()
 
@@ -78,6 +78,7 @@ final class MutualFundUITests: XCTestCase {
         chooseAccount(from: account)
         acceptTerms()
         enterAmount("100000")
+        switchFeeOff()
         capture("mutual-fund-purchase")
 
         tapConfirm()
@@ -163,6 +164,15 @@ private extension MutualFundUITests {
         amount.tap()
         amount.typeText(digits)
         XCTAssertEqual(amount.value as? String, "IDR 100,000")
+    }
+
+    /// Toggle biaya nyala sejak awal dan bisa dimatikan nasabah.
+    func switchFeeOff() {
+        let fee = application.switches["chat.mutual.fund.fee.included"]
+        application.revealReferenceLetter(fee)
+        XCTAssertEqual(fee.value as? String, "1")
+        fee.switches.firstMatch.tap()
+        XCTAssertTrue(waitUntil { fee.value as? String == "0" }, "toggle biaya bisa dimatikan")
     }
 
     func tapCancel() {

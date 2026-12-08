@@ -14,11 +14,14 @@ public struct MutualFundPurchaseRequest: Equatable, Sendable {
     /// Nominal pembelian dalam mata uang produk.
     public let amount: Decimal
     public let currency: String
+    /// Pilihan nasabah di toggle "Sudah termasuk biaya transaksi": true = biaya diambil dari `amount`.
+    public let isFeeIncluded: Bool
 
-    public init(productID: String, accountID: String, amount: Decimal, currency: String) {
+    public init(productID: String, accountID: String, amount: Decimal, currency: String, isFeeIncluded: Bool) {
         self.productID = productID
         self.accountID = accountID
         self.amount = amount
         self.currency = currency
+        self.isFeeIncluded = isFeeIncluded
     }
 }

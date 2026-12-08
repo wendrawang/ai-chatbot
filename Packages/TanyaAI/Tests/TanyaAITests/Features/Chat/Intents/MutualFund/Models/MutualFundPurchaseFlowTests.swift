@@ -116,7 +116,7 @@ struct MutualFundPurchaseFlowTests {
 
         flow.amount = 100_000
         let request = MutualFundPurchaseRequest(
-            productID: "alpha", accountID: "saving", amount: 100_000, currency: "IDR")
+            productID: "alpha", accountID: "saving", amount: 100_000, currency: "IDR", isFeeIncluded: true)
         #expect(flow.request == request)
     }
 

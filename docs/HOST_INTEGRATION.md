@@ -116,6 +116,8 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
   dana dengan mata uang itu.
 - `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.
 - `prepare(_:)` dipanggil saat Konfirmasi, sebelum PIN; throw = host menampilkan error lewat `presentError(_:)`.
+  `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala
+  sejak awal); request yang sama dikirim lagi bersama PIN di `submit(_:pin:)`.
 - `submit(_:pin:)` mengirim PIN; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
   `.acknowledgement(message:)`. `successID` dari `MutualFundReceipt` dikirim package ke gateway.
 - `openTransactionReceipt(successID:)` = deeplink bukti transaksi milik host. Jangan menyimpan atau me-log PIN.

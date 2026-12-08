@@ -79,6 +79,13 @@ extension MutualFundFlow {
         state.purchase?.isTermsAccepted = true
     }
 
+    /// Toggle biaya ikut dikirim ke host, jadi berubah = pemeriksaan host sebelumnya tidak berlaku lagi.
+    func setFeeIncluded(_ isIncluded: Bool) {
+        guard let purchase = state.purchase, purchase.isFeeIncluded != isIncluded else { return }
+        preparedRequest = nil
+        state.purchase?.isFeeIncluded = isIncluded
+    }
+
     /// Pemeriksaan host sebelum PIN. True = sheet PIN boleh dibuka dan pembelian yang diperiksa disimpan untuk PIN;
     /// gagal = host menampilkan error miliknya. Isi form yang berubah selama pemeriksaan, atau kartu yang sudah dibuang
     /// bridge, tidak membuka PIN.
@@ -150,7 +157,8 @@ extension MutualFundFlow {
             productID: purchase.product.id,
             accountID: account.id,
             amount: amount,
-            currency: purchase.product.currency
+            currency: purchase.product.currency,
+            isFeeIncluded: purchase.isFeeIncluded
         )
     }
 }
