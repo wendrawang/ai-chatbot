@@ -51,6 +51,12 @@ enum SandboxMutualFundData {
         <li>Penjualan kembali mengikuti ketentuan prospektus produk.</li>
         <li>Pembelian tidak dapat dibatalkan setelah PIN transaksi diterima.</li>
         <li>Informasi produk dapat berubah sesuai keputusan manajer investasi.</li>
+        <li>Nasabah wajib membaca prospektus sebelum memutuskan berinvestasi.</li>
+        <li>Pajak atas hasil investasi mengikuti peraturan perpajakan yang berlaku.</li>
+        <li>Bank bertindak sebagai agen penjual efek reksa dana, bukan manajer investasi.</li>
+        <li>Perubahan data nasabah harus diperbarui sebelum transaksi berikutnya.</li>
+        <li>Pengaduan dapat disampaikan melalui layanan nasabah yang tersedia.</li>
+        <li>Ketentuan ini tunduk pada hukum yang berlaku di Indonesia.</li>
         </ol>
         <p>Reksa dana bukan produk perbankan dan tidak dijamin oleh lembaga penjamin simpanan.</p>
         <p>Baca juga <a href="https://example.com/ringkasan">ringkasan produk</a>.</p>

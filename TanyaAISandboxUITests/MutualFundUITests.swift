@@ -9,9 +9,9 @@ import XCTest
 
 /// `--mutual-fund-demo`: pesan bot membuka kartu reksa dana tiga langkah. Langkah 1: lima produk dulu lalu
 /// "Tampilkan lebih banyak/sedikit", jenis dan mata uang lewat bottom sheet, peringatan risiko untuk saham, "Batalkan"
-/// mengakhiri form. Langkah 2: informasi produk. Langkah 3: sumber dana, nominal, S&K di sheet, Konfirmasi membuka PIN,
-/// lalu kartu hasil dengan "Lihat Bukti Transaksi". Validasi ditolak = kartu tidak tampil. PIN di sini PIN tiruan
-/// sandbox.
+/// mengakhiri form. Langkah 2: informasi produk. Langkah 3: sumber dana, nominal, S&K di sheet ("Setuju" aktif setelah
+/// digulir sampai bawah), Konfirmasi membuka PIN, lalu kartu hasil dengan "Lihat Bukti Transaksi". Validasi ditolak =
+/// kartu tidak tampil. PIN di sini PIN tiruan sandbox.
 final class MutualFundUITests: XCTestCase {
     private let application = XCUIApplication()
 
@@ -148,7 +148,10 @@ private extension MutualFundUITests {
         XCTAssertTrue(sheet.staticTexts["Terms & Conditions"].exists)
         let agree = sheet.buttons["Agree"]
         XCTAssertTrue(agree.waitForExistence(timeout: 3))
-        XCTAssertTrue(waitUntil { agree.isEnabled }, "Setuju aktif setelah S&K dimuat")
+        XCTAssertFalse(agree.isEnabled, "Setuju belum aktif sebelum S&K digulir sampai bawah")
+        sheet.swipeUp()
+        sheet.swipeUp()
+        XCTAssertTrue(waitUntil { agree.isEnabled }, "Setuju aktif setelah S&K digulir sampai bawah")
         capture("mutual-fund-terms")
         agree.tap()
         XCTAssertTrue(waitUntilGone(sheet))
