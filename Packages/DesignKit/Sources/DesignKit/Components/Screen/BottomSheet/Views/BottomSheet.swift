@@ -119,10 +119,10 @@ struct BottomSheet<Content: View>: View {
                     .background(ScrollBounceDisabler(isScrollEnabled: isScrolling))
             }
             .fixedSize(horizontal: false, vertical: !isScrolling)
-            .coordinateSpace(name: BottomSheetScrollSpace.name)
+            .coordinateSpace(name: BottomSheetScrollSpace.content)
             .onChange(of: isScrolling) { isScrolling in
                 guard isScrolling, isRevealingFocus else { return }
-                proxy.scrollTo(BottomSheetFocus.id, anchor: .center)
+                proxy.scrollTo(BottomSheetFocus.target, anchor: .center)
             }
         }
         .overlayPreferenceValue(BottomSheetFooterKey.self) { pinnedFooter($0) }
@@ -152,7 +152,7 @@ struct BottomSheet<Content: View>: View {
                     Color.clear
                         .onAppear { contentHeight = proxy.size.height }
                         .onChange(of: proxy.size.height) { contentHeight = $0 }
-                        .onChange(of: proxy.frame(in: .named(BottomSheetScrollSpace.name)).minY) { contentTop = $0 }
+                        .onChange(of: proxy.frame(in: .named(BottomSheetScrollSpace.content)).minY) { contentTop = $0 }
                 }
             )
     }

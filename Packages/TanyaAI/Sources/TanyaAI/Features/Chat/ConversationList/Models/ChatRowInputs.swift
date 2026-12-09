@@ -10,12 +10,12 @@ import Foundation
 import SwiftUI
 
 /// Nilai yang dibaca baris tetapi tidak tersimpan di `ChatListItem`. Sel yang tampil tidak mengikuti update SwiftUI,
-/// jadi saat salah satunya berubah semua baris dibangun ulang. Palette dibandingkan lewat tipenya karena tiap tema
+/// jadi saat salah satunya berubah semua baris dibangun ulang. Palette dibandingkan lewat nama tipenya karena tiap tema
 /// adalah tipe tersendiri dan `FigmaColorProtocol` tidak `Equatable`.
 struct ChatRowInputs: Equatable {
     private let welcome: WelcomeContent?
     private let locale: Locale
-    private let paletteID: ObjectIdentifier
+    private let paletteName: String
     /// Halaman tidak dinonaktifkan host; kartu intent memakainya untuk `.disabled`.
     private let isEnabled: Bool
 
@@ -25,7 +25,7 @@ struct ChatRowInputs: Equatable {
     ) {
         self.welcome = welcome
         self.locale = locale
-        paletteID = ObjectIdentifier(type(of: colors))
+        paletteName = String(reflecting: type(of: colors))
         self.isEnabled = isEnabled
     }
 }
