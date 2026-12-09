@@ -9,7 +9,8 @@ import Foundation
 import TanyaAI
 
 /// Service reksa dana dummy untuk `--mutual-fund-demo`: data fiktif, jeda tiruan per request, PIN tiruan sama dengan
-/// Surat Referensi (`SandboxOptions.formPin`). Nominal di bawah minimum ditolak pemeriksaan sebelum PIN. Sandbox tidak
+/// Surat Referensi (`SandboxOptions.formPin`). Nominal di bawah minimum (dari data detail produk) ditolak pemeriksaan
+/// sebelum PIN; nomor referensi hasil pemeriksaan menjadi `successID` setelah PIN. Sandbox tidak
 /// punya flow unduh PDF, tautan, atau bukti transaksi host, jadi aksi host itu tidak melakukan apa pun.
 @MainActor
 final class SandboxMutualFundService: MutualFundService {
@@ -33,9 +34,11 @@ final class SandboxMutualFundService: MutualFundService {
         return SandboxMutualFundData.products
     }
 
-    func detail(productID: String) async throws -> MutualFundDetail {
+    func detail(productID: String) async throws -> MutualFundDetailResponse {
         try await wait()
-        return SandboxMutualFundData.detail(productID: productID)
+        let detail = SandboxMutualFundData.detail(productID: productID)
+        let context = SandboxMutualFundDetailContext(minimumPurchase: detail.minimumPurchase)
+        return MutualFundDetailResponse(detail: detail, context: context)
     }
 
     func defaultAccount(currencyCode: String) async throws -> MutualFundAccount? {
@@ -53,20 +56,31 @@ final class SandboxMutualFundService: MutualFundService {
         return SandboxMutualFundData.terms
     }
 
-    func prepare(_ request: MutualFundPurchaseRequest) async throws {
+    func prepare(
+        _ request: MutualFundPurchaseRequest,
+        detail: any MutualFundDetailContext
+    ) async throws -> any MutualFundPreparation {
         try await wait()
-        let minimum = SandboxMutualFundData.detail(productID: request.productID).minimumPurchase
-        guard request.amount >= Decimal(minimum) else {
+        guard let detail = detail as? SandboxMutualFundDetailContext, request.amount >= Decimal(detail.minimumPurchase)
+        else {
             throw URLError(.cannotParseResponse)
         }
+        return SandboxMutualFundPreparation(referenceID: UUID().uuidString)
     }
 
-    func submit(_ request: MutualFundPurchaseRequest, pin: String) async throws -> MutualFundReceipt {
+    func submit(
+        _ request: MutualFundPurchaseRequest,
+        preparation: any MutualFundPreparation,
+        pin: String
+    ) async throws -> MutualFundReceipt {
         try await Task.sleep(nanoseconds: SandboxOptions.formVerifyNanoseconds)
+        guard let preparation = preparation as? SandboxMutualFundPreparation else {
+            throw MutualFundSubmissionError.acknowledgement(message: nil)
+        }
         guard pin == SandboxOptions.formPin else {
             throw MutualFundSubmissionError.pinVerification(message: String(SandboxCopy.formPinWrong, locale: locale))
         }
-        return MutualFundReceipt(successID: UUID().uuidString, transactionDate: Date())
+        return MutualFundReceipt(successID: preparation.referenceID, transactionDate: Date())
     }
 
     func presentError(_ error: Error) {

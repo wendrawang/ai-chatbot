@@ -24,19 +24,20 @@ final class MutualFundFlow: ObservableObject {
     @Published var amount: Decimal? {
         didSet {
             guard amount != oldValue else { return }
-            preparedRequest = nil
+            preparedPurchase = nil
         }
     }
     /// Pilihan sumber dana di bottom sheet; nil = belum pernah dibuka.
     @Published var accountOptions: IntentLoad<[MutualFundAccount]>?
     /// Isi syarat & ketentuan (HTML) di bottom sheet; nil = belum pernah dibuka.
     @Published var terms: IntentLoad<String>?
-    /// Detail yang sudah diterima, supaya kembali ke produk yang sama tidak meminta ulang.
-    var details: [String: MutualFundDetail] = [:]
+    /// Detail yang sudah diterima beserta data host-nya, supaya kembali ke produk yang sama tidak meminta ulang.
+    var details: [String: MutualFundDetailResponse] = [:]
     /// Detail yang request-nya masih berjalan; produk yang sama tidak diminta dua kali.
     var loadingDetails: Set<String> = []
-    /// Pembelian yang lolos `prepare`; hanya ini yang dikirim bersama PIN. Nil = harus diperiksa host lagi.
-    var preparedRequest: MutualFundPurchaseRequest?
+    /// Pembelian yang lolos `prepare` beserta hasilnya; hanya ini yang dikirim bersama PIN. Nil = harus diperiksa host
+    /// lagi.
+    var preparedPurchase: MutualFundPreparedPurchase?
     /// Penanda langkah pembelian yang sedang terbuka; jawaban dari langkah yang sudah ditinggalkan diabaikan.
     var purchaseID: UUID?
     /// Penanda request rekening dan S&K terakhir; jawaban request lama tidak menimpa yang terbaru.

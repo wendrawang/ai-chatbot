@@ -19,7 +19,7 @@ extension MutualFundFlow {
     /// "Batalkan" di langkah pembelian: kembali ke informasi produk yang sama.
     func backToReview() {
         guard state.outcome == nil else { return }
-        preparedRequest = nil
+        preparedPurchase = nil
         endPurchaseSession()
         state.purchase = nil
     }
@@ -56,7 +56,7 @@ extension MutualFundFlow {
 
     func selectAccount(_ accountID: String) {
         guard let account = accountOptions?.value?.first(where: { $0.id == accountID }) else { return }
-        preparedRequest = nil
+        preparedPurchase = nil
         state.purchase?.account = .loaded(account)
     }
 
@@ -82,38 +82,39 @@ extension MutualFundFlow {
     /// Toggle biaya ikut dikirim ke host, jadi berubah = pemeriksaan host sebelumnya tidak berlaku lagi.
     func setFeeIncluded(_ isIncluded: Bool) {
         guard let purchase = state.purchase, purchase.isFeeIncluded != isIncluded else { return }
-        preparedRequest = nil
+        preparedPurchase = nil
         state.purchase?.isFeeIncluded = isIncluded
     }
 
-    /// Pemeriksaan host sebelum PIN. True = sheet PIN boleh dibuka dan pembelian yang diperiksa disimpan untuk PIN;
-    /// gagal = host menampilkan error miliknya. Isi form yang berubah selama pemeriksaan, atau kartu yang sudah dibuang
-    /// bridge, tidak membuka PIN.
+    /// Pemeriksaan host sebelum PIN dengan data host dari detail produk yang dibeli. True = sheet PIN boleh dibuka dan
+    /// pembelian beserta hasil pemeriksaannya disimpan untuk PIN; gagal = host menampilkan error miliknya. Isi form
+    /// yang berubah selama pemeriksaan, atau kartu yang sudah dibuang bridge, tidak membuka PIN.
     func prepare() async -> Bool {
-        guard isPurchaseConfirmable, let request else { return false }
-        preparedRequest = nil
+        guard isPurchaseConfirmable, let request, let detail = details[request.productID]?.context else { return false }
+        preparedPurchase = nil
         state.purchase?.isPreparing = true
         defer { state.purchase?.isPreparing = false }
+        let preparation: any MutualFundPreparation
         do {
-            try await service.prepare(request)
+            preparation = try await service.prepare(request, detail: detail)
         } catch {
             guard !isDetached else { return false }
             service.presentError(error)
             return false
         }
         guard !isDetached, state.purchase != nil, state.outcome == nil, self.request == request else { return false }
-        preparedRequest = request
+        preparedPurchase = MutualFundPreparedPurchase(request: request, preparation: preparation)
         return true
     }
 
     /// PIN ke host. Nil = PIN ditolak (pesan di bawah titik PIN) atau form sudah tidak menunggu PIN. ACK gagal dilempar
     /// ke pemanggil supaya sheet PIN ditutup dulu sebelum host menampilkan error.
     func submit(pin: String) async throws -> MutualFundReceipt? {
-        guard TransactionPIN.isValid(pin), state.outcome == nil, let request = preparedRequest else { return nil }
+        guard TransactionPIN.isValid(pin), state.outcome == nil, let prepared = preparedPurchase else { return nil }
         clearPinError()
         do {
-            let receipt = try await service.submit(request, pin: pin)
-            preparedRequest = nil
+            let receipt = try await service.submit(prepared.request, preparation: prepared.preparation, pin: pin)
+            preparedPurchase = nil
             // Disalin lalu diganti sekali, supaya table hanya mengukur ulang baris satu kali.
             var finished = state
             finished.outcome = .purchased(receipt)

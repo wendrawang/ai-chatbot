@@ -12,7 +12,7 @@ extension MutualFundFlow {
         guard state.stage == .ready, state.outcome == nil, state.review == nil else { return }
         state.review = MutualFundReview(
             product: product,
-            detail: details[product.id].map(IntentLoad.loaded) ?? .loading
+            detail: details[product.id].map { .loaded($0.detail) } ?? .loading
         )
         Task { await loadDetail(productID: product.id) }
     }
@@ -33,7 +33,7 @@ extension MutualFundFlow {
     func confirmProduct() {
         guard let review = state.review, let detail = review.detail.value, state.purchase == nil else { return }
         amount = nil
-        preparedRequest = nil
+        preparedPurchase = nil
         startPurchaseSession()
         state.purchase = MutualFundPurchase(product: review.product, detail: detail)
         Task { await loadDefaultAccount() }
@@ -48,15 +48,15 @@ extension MutualFundFlow {
 
 private extension MutualFundFlow {
     func loadDetail(productID: String) async {
-        if let detail = details[productID] {
-            return showDetail(.loaded(detail), productID: productID)
+        if let response = details[productID] {
+            return showDetail(.loaded(response.detail), productID: productID)
         }
         guard loadingDetails.insert(productID).inserted else { return }
         defer { loadingDetails.remove(productID) }
         do {
-            let detail = try await service.detail(productID: productID)
-            details[productID] = detail
-            showDetail(.loaded(detail), productID: productID)
+            let response = try await service.detail(productID: productID)
+            details[productID] = response
+            showDetail(.loaded(response.detail), productID: productID)
         } catch {
             showDetail(.failed, productID: productID)
         }

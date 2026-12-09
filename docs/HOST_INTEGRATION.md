@@ -115,11 +115,19 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
   `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
   dana dengan mata uang itu.
 - `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.
-- `prepare(_:)` dipanggil saat Konfirmasi, sebelum PIN; throw = host menampilkan error lewat `presentError(_:)`.
-  `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala
-  sejak awal); request yang sama dikirim lagi bersama PIN di `submit(_:pin:)`.
-- `submit(_:pin:)` mengirim PIN; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
+- `detail(productID:)` mengembalikan `MutualFundDetailResponse`: `detail` untuk ditampilkan dan `context`, yaitu tipe
+  milik host yang conform ke `MutualFundDetailContext` berisi data respons detail yang dibutuhkan service berikutnya.
+- `prepare(_:detail:)` dipanggil saat Konfirmasi, sebelum PIN: jalankan semua service pemeriksaan host di sini.
+  `detail` = `context` produk yang dibeli. Kembalikan tipe milik host yang conform ke `MutualFundPreparation`
+  berisi semua data yang dibutuhkan service PIN dan ACK (termasuk bagian `detail` yang masih diperlukan). Throw =
+  host menampilkan error lewat `presentError(_:)`. `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di
+  toggle "Sudah termasuk biaya transaksi" (nyala sejak awal).
+- `submit(_:preparation:pin:)` menjalankan service PIN lalu ACK dengan `preparation` hasil `prepare` terakhir untuk
+  request yang sama; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
   `.acknowledgement(message:)`. `successID` dari `MutualFundReceipt` dikirim package ke gateway.
+- Package hanya menyimpan dan meneruskan `context` dan `preparation` tanpa membaca isinya, jadi ukuran dan nama field
+  BE bebas. Cast kembali ke tipe host (`as?`). Umurnya mengikuti kartu: ganti rekening, nominal, toggle biaya,
+  Batalkan, atau PIN sukses membuang `preparation`, sehingga jangan menyimpan data ini di repository/use case host.
 - `openTransactionReceipt(successID:)` = deeplink bukti transaksi milik host. Jangan menyimpan atau me-log PIN.
 
 Host juga bisa memakai

@@ -310,7 +310,9 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   tidak tampil, host menampilkan alasannya), lalu `products()`, `detail` saat produk dipilih,
   `defaultAccount(currencyCode:)` saat masuk langkah 3, `accounts(currencyCode:)` dan `terms(productID:)` saat sheet-nya
   dibuka (`currencyCode` = mata uang produk terpilih), `prepare` sebelum PIN, `submit` dengan PIN. Produk yang
-  request detailnya masih berjalan tidak diminta lagi. Dokumen, link S&K, dan bukti transaksi
+  request detailnya masih berjalan tidak diminta lagi. Data host dibawa antarlangkah sebagai nilai tertutup:
+  `MutualFundDetailContext` dari detail (cache per produk) ke `prepare`, lalu `MutualFundPreparation` dari `prepare`
+  ke `submit` (disimpan bersama request yang diperiksa di `MutualFundPreparedPurchase`, dibuang bersama request itu). Dokumen, link S&K, dan bukti transaksi
   diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
 - `products()` = satu daftar penuh dari BE. Tiap produk membawa nama jenis, mata uang, metrik, NAB, nama, dan flag
   di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana. Jenis urut kemunculan pertama di BE dan

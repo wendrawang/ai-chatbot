@@ -18,8 +18,8 @@ public protocol MutualFundService: AnyObject {
     /// Semua produk sekaligus, urutan BE dipakai apa adanya, termasuk penanda risiko di atas profil nasabah.
     func products() async throws -> [MutualFundProduct]
 
-    /// Informasi produk untuk langkah kedua.
-    func detail(productID: String) async throws -> MutualFundDetail
+    /// Informasi produk untuk langkah kedua beserta data host (`context`) yang dibutuhkan `prepare`.
+    func detail(productID: String) async throws -> MutualFundDetailResponse
 
     /// Rekening bawaan saat langkah pembelian dibuka; nil = nasabah memilih sendiri. `currencyCode` = mata uang produk
     /// terpilih dari daftar produk (mis. "IDR"), supaya host hanya mengembalikan rekening dengan mata uang itu.
@@ -32,13 +32,22 @@ public protocol MutualFundService: AnyObject {
     /// Syarat & ketentuan produk berbentuk HTML, diambil saat sheet syarat & ketentuan dibuka.
     func terms(productID: String) async throws -> String
 
-    /// Pemeriksaan pembelian sebelum PIN (mis. nominal minimum, saldo). Throw = sheet PIN tidak dibuka dan
-    /// `presentError(_:)` dipanggil.
-    func prepare(_ request: MutualFundPurchaseRequest) async throws
+    /// Pemeriksaan pembelian sebelum PIN (mis. nominal minimum, saldo). `detail` = `context` dari `detail(productID:)`
+    /// produk yang dibeli. Kembalikan semua data yang dibutuhkan service PIN dan ACK, termasuk bagian `detail` yang
+    /// masih diperlukan. Throw = sheet PIN tidak dibuka dan `presentError(_:)` dipanggil.
+    func prepare(
+        _ request: MutualFundPurchaseRequest,
+        detail: any MutualFundDetailContext
+    ) async throws -> any MutualFundPreparation
 
-    /// Host memverifikasi PIN memakai mekanisme existing, lalu mengirim ACK hanya setelah sukses. PIN diteruskan sekali
-    /// dan tidak boleh disimpan atau dicatat. Petakan kegagalan ke `MutualFundSubmissionError`.
-    func submit(_ request: MutualFundPurchaseRequest, pin: String) async throws -> MutualFundReceipt
+    /// Host memverifikasi PIN memakai mekanisme existing, lalu mengirim ACK hanya setelah sukses. `preparation` = hasil
+    /// `prepare` terakhir untuk `request` yang sama. PIN diteruskan sekali dan tidak boleh disimpan atau dicatat.
+    /// Petakan kegagalan ke `MutualFundSubmissionError`.
+    func submit(
+        _ request: MutualFundPurchaseRequest,
+        preparation: any MutualFundPreparation,
+        pin: String
+    ) async throws -> MutualFundReceipt
 
     /// Host menampilkan error miliknya (bottom sheet/snackbar existing), mis. pemeriksaan sebelum PIN atau ACK gagal.
     func presentError(_ error: Error)
