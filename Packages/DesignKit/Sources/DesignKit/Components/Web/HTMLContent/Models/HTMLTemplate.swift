@@ -13,7 +13,11 @@ import UIKit
 /// `originalDocument`: isi apa adanya dengan viewport dan tanpa margin saja. Juga skrip pembaca tinggi isi. String di
 /// sini format HTML/CSS/JS, bukan copy.
 enum HTMLTemplate {
-    static let heightScript = "document.documentElement.scrollHeight"
+    /// Tinggi isi, bukan tinggi viewport: setelah frame web view dibesarkan, `scrollHeight` tidak pernah lebih kecil
+    /// dari frame itu, jadi dokumen yang memendek (lebar bertambah) tidak terbaca. Tinggi `html` mengikuti isi;
+    /// `body.scrollHeight` cadangan untuk HTML BE yang memasang `html { height: 100% }`.
+    static let heightScript =
+        "Math.max(document.documentElement.getBoundingClientRect().height, document.body.scrollHeight)"
     private static let channelMaximum: CGFloat = 255
     private static let hexChannel = "%02X"
 

@@ -21,7 +21,9 @@ public struct HTMLContent: View {
     @Environment(\.isBottomSheetScrolledToEnd) private var isScrolledToEnd
     @State private var height: CGFloat = .zero
     /// Isi yang sudah tergambar ikut terukur di layout; diisi setelah layout, bersamaan dengan ukuran baru wadah (mis.
-    /// `BottomSheet`), supaya `isScrolledToEnd` yang masih milik isi lama (spinner) tidak dianggap sudah dibaca.
+    /// `BottomSheet`), supaya `isScrolledToEnd` yang masih milik isi lama (spinner) tidak dianggap sudah dibaca. Dibaca
+    /// dari frame web view (nol sebelum tergambar), bukan dari seluruh area: dokumen setinggi spinner tidak mengubah
+    /// tinggi area, sehingga perubahannya tidak terlihat di sana.
     @State private var isShown = false
     private let html: String
     private let style: HTMLContentStyle
@@ -49,14 +51,14 @@ public struct HTMLContent: View {
                 onOpenLink: onOpenLink
             )
             .frame(height: height)
+            .background(
+                GeometryReader { proxy in
+                    Color.clear.onChange(of: proxy.size.height) { _ in isShown = isRendered }
+                }
+            )
             loading
         }
         .frame(maxWidth: .infinity)
-        .background(
-            GeometryReader { proxy in
-                Color.clear.onChange(of: proxy.size.height) { _ in isShown = isRendered }
-            }
-        )
         .onChange(of: isShown && isScrolledToEnd) { isAtEnd in
             guard isAtEnd else { return }
             onReadToEnd()

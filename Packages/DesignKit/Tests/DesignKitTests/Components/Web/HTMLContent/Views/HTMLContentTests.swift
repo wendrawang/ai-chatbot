@@ -67,13 +67,44 @@ struct HTMLContentTests {
         defer { window.isHidden = true }
         await waitUntil(timeout: 10) { readCount > .zero }
     }
+
+    /// HTML BE yang memasang tinggi penuh pada `html` dan `body` tetap tergambar setinggi isinya, bukan nol.
+    @Test
+    func fullHeightBackendStyleStillRenders() async throws {
+        let html = "<style>html, body { height: 100%; }</style><p>Syarat dan ketentuan.</p>"
+        let window = showSheet(html: html) {}
+        defer { window.isHidden = true }
+        let webView = try #require(window.descendants(of: WKWebView.self).first)
+        await waitUntil(timeout: 10) { webView.bounds.height > .zero }
+    }
+
+    /// Dokumen setinggi spinner: tinggi wadah tidak berubah saat dokumen menggantikan spinner, tetapi tetap terbaca.
+    @Test
+    func documentAsTallAsTheSpinnerIsRead() async throws {
+        let spinner = UIHostingController(rootView: HTMLContent(html: String(), onOpenLink: { _ in }))
+        let spinnerHeight = spinner.sizeThatFits(in: CGSize(width: 320, height: CGFloat.infinity)).height
+        #expect(spinnerHeight > .zero)
+        var readCount = 0
+        let html = "<div style=\"height: \(spinnerHeight)px\"></div>"
+        let window = showSheet(html: html) { readCount += 1 }
+        defer { window.isHidden = true }
+        let webView = try #require(window.descendants(of: WKWebView.self).first)
+        await waitUntil(timeout: 10) { webView.bounds.height == spinnerHeight }
+        await waitUntil { readCount > .zero }
+    }
 }
 
 // MARK: - Helpers
 
 private extension HTMLContentTests {
     func showSheet(paragraphs: Int, onReadToEnd: @escaping () -> Void) -> UIWindow {
-        let html = String(repeating: "<p>Syarat dan ketentuan yang panjang.</p>", count: paragraphs)
+        showSheet(
+            html: String(repeating: "<p>Syarat dan ketentuan yang panjang.</p>", count: paragraphs),
+            onReadToEnd: onReadToEnd
+        )
+    }
+
+    func showSheet(html: String, onReadToEnd: @escaping () -> Void) -> UIWindow {
         let sheet = BottomSheet(
             closeLabel: "Tutup",
             bottomInset: .zero,

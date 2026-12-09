@@ -9,7 +9,8 @@ import SwiftUI
 import WebKit
 
 /// `WKWebView` untuk `HTMLContent`: tanpa scroll sendiri (wadah pemakai yang menggulir), latar transparan, JavaScript
-/// isi dimatikan, data tidak disimpan. Delegate diputus saat view dibongkar.
+/// isi dimatikan, data tidak disimpan. Lebar yang berubah membuat tinggi diukur ulang. Delegate dan pengamatan ukuran
+/// diputus saat view dibongkar.
 struct HTMLWebView: UIViewRepresentable {
     let document: String
     let baseURL: URL?
@@ -30,6 +31,7 @@ struct HTMLWebView: UIViewRepresentable {
         webView.scrollView.backgroundColor = .clear
         webView.scrollView.isScrollEnabled = false
         webView.navigationDelegate = context.coordinator
+        context.coordinator.observeResize(of: webView)
         return webView
     }
 
@@ -38,11 +40,13 @@ struct HTMLWebView: UIViewRepresentable {
         context.coordinator.onOpenLink = onOpenLink
         guard context.coordinator.loadedHTML != document else { return }
         context.coordinator.loadedHTML = document
+        context.coordinator.measuredWidth = nil
         webView.loadHTMLString(document, baseURL: baseURL)
     }
 
     static func dismantleUIView(_ webView: WKWebView, coordinator: HTMLContentCoordinator) {
         webView.stopLoading()
         webView.navigationDelegate = nil
+        coordinator.resizeObservation = nil
     }
 }
