@@ -90,6 +90,17 @@ struct HTMLContentTests {
         #expect(scrollHeight == webView.bounds.height)
     }
 
+    /// Elemen tersembunyi dengan `margin: auto` (margin terhitung "auto", bukan angka) tidak menggagalkan ukuran, jadi
+    /// dokumen tetap tergambar dan terbaca.
+    @Test
+    func hiddenAutoMarginElementStillReads() async throws {
+        var readCount = 0
+        let html = "<p>Syarat dan ketentuan.</p><div style=\"display: none; margin: auto\"></div>"
+        let window = showSheet(html: html) { readCount += 1 }
+        defer { window.isHidden = true }
+        await waitUntil(timeout: 10) { readCount > .zero }
+    }
+
     /// HTML BE berupa teks polos tanpa elemen tetap tergambar setinggi teksnya.
     @Test
     func plainTextBackendStillRenders() async throws {

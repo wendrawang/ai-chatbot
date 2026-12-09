@@ -16,17 +16,19 @@ enum HTMLTemplate {
     /// Batas bawah isi, bukan tinggi viewport: `scrollHeight`, atau tinggi `html`/`body` yang dipasang `height: 100%`
     /// oleh HTML BE, tidak pernah lebih kecil dari frame web view, jadi dokumen yang memendek (lebar bertambah) tidak
     /// terbaca. Yang diambil: tepi bawah teks dan elemen langsung di `body` (termasuk margin bawahnya), ditambah
-    /// padding dan border bawah `body`.
+    /// padding dan border bawah `body`. Nilai CSS yang bukan angka (mis. margin "auto" pada elemen tersembunyi)
+    /// dihitung nol, supaya satu NaN tidak menggagalkan seluruh ukuran.
     static let heightScript = """
         (() => {
+            const number = (value) => parseFloat(value) || 0;
             const body = document.body;
             const range = document.createRange();
             range.selectNodeContents(body);
             const bottoms = Array.from(body.children, (element) =>
-                element.getBoundingClientRect().bottom + parseFloat(getComputedStyle(element).marginBottom));
+                element.getBoundingClientRect().bottom + number(getComputedStyle(element).marginBottom));
             const style = getComputedStyle(body);
             return Math.max(range.getBoundingClientRect().bottom, ...bottoms)
-                + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+                + number(style.paddingBottom) + number(style.borderBottomWidth);
         })()
         """
     private static let channelMaximum: CGFloat = 255
