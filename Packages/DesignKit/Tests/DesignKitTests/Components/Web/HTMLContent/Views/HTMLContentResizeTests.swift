@@ -20,10 +20,12 @@ struct HTMLContentResizeTests {
     private let wideWidth: CGFloat = 390
     private let narrowWidth: CGFloat = 320
 
-    @Test
-    func widthChangeRemeasuresTheDocument() async throws {
+    /// Juga untuk HTML BE yang memasang tinggi penuh pada `html` dan `body`: tingginya ikut frame lama, jadi yang
+    /// dihitung tetap batas bawah isi.
+    @Test(arguments: [String(), "<style>html, body { height: 100%; }</style>"])
+    func widthChangeRemeasuresTheDocument(style: String) async throws {
         let sentence = String(repeating: "Syarat dan ketentuan yang panjang sekali untuk dibungkus. ", count: 6)
-        let paragraphs = String(repeating: "<p>\(sentence)</p>", count: 20)
+        let paragraphs = style + String(repeating: "<p>\(sentence)</p>", count: 20)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: wideWidth, height: 640))
         window.rootViewController = UIHostingController(
             rootView: ScrollView { HTMLContent(html: paragraphs, onOpenLink: { _ in }) }

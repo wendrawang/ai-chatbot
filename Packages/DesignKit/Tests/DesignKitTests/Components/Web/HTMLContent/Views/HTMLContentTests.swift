@@ -78,6 +78,27 @@ struct HTMLContentTests {
         await waitUntil(timeout: 10) { webView.bounds.height > .zero }
     }
 
+    /// Tinggi dari batas bawah isi sama dengan `scrollHeight` WebKit untuk dokumen biasa: margin paragraf pertama dan
+    /// terakhir ikut terhitung, jadi tidak ada isi yang terpotong di bawah frame.
+    @Test
+    func renderedHeightKeepsTheWholeDocument() async throws {
+        let window = showSheet(paragraphs: 3) {}
+        defer { window.isHidden = true }
+        let webView = try #require(window.descendants(of: WKWebView.self).first)
+        await waitUntil(timeout: 10) { webView.bounds.height > .zero }
+        let scrollHeight = try await webView.evaluateJavaScript("document.documentElement.scrollHeight") as? CGFloat
+        #expect(scrollHeight == webView.bounds.height)
+    }
+
+    /// HTML BE berupa teks polos tanpa elemen tetap tergambar setinggi teksnya.
+    @Test
+    func plainTextBackendStillRenders() async throws {
+        let window = showSheet(html: "Syarat dan ketentuan tanpa tag.") {}
+        defer { window.isHidden = true }
+        let webView = try #require(window.descendants(of: WKWebView.self).first)
+        await waitUntil(timeout: 10) { webView.bounds.height > .zero }
+    }
+
     /// Dokumen setinggi spinner: tinggi wadah tidak berubah saat dokumen menggantikan spinner, tetapi tetap terbaca.
     @Test
     func documentAsTallAsTheSpinnerIsRead() async throws {

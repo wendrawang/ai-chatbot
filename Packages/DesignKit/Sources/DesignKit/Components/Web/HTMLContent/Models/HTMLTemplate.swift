@@ -13,11 +13,22 @@ import UIKit
 /// `originalDocument`: isi apa adanya dengan viewport dan tanpa margin saja. Juga skrip pembaca tinggi isi. String di
 /// sini format HTML/CSS/JS, bukan copy.
 enum HTMLTemplate {
-    /// Tinggi isi, bukan tinggi viewport: setelah frame web view dibesarkan, `scrollHeight` tidak pernah lebih kecil
-    /// dari frame itu, jadi dokumen yang memendek (lebar bertambah) tidak terbaca. Tinggi `html` mengikuti isi;
-    /// `body.scrollHeight` cadangan untuk HTML BE yang memasang `html { height: 100% }`.
-    static let heightScript =
-        "Math.max(document.documentElement.getBoundingClientRect().height, document.body.scrollHeight)"
+    /// Batas bawah isi, bukan tinggi viewport: `scrollHeight`, atau tinggi `html`/`body` yang dipasang `height: 100%`
+    /// oleh HTML BE, tidak pernah lebih kecil dari frame web view, jadi dokumen yang memendek (lebar bertambah) tidak
+    /// terbaca. Yang diambil: tepi bawah teks dan elemen langsung di `body` (termasuk margin bawahnya), ditambah
+    /// padding dan border bawah `body`.
+    static let heightScript = """
+        (() => {
+            const body = document.body;
+            const range = document.createRange();
+            range.selectNodeContents(body);
+            const bottoms = Array.from(body.children, (element) =>
+                element.getBoundingClientRect().bottom + parseFloat(getComputedStyle(element).marginBottom));
+            const style = getComputedStyle(body);
+            return Math.max(range.getBoundingClientRect().bottom, ...bottoms)
+                + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+        })()
+        """
     private static let channelMaximum: CGFloat = 255
     private static let hexChannel = "%02X"
 
