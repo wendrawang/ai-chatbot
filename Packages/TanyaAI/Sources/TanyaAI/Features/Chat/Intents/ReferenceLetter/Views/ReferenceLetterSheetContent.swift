@@ -35,7 +35,7 @@ struct ReferenceLetterSheetContent: View {
 
     var body: some View {
         switch item {
-        case .attachment, .leaveAgent:
+        case .attachment, .leaveAgent, .mutualFundChoices, .mutualFundTerms, .mutualFundPIN:
             EmptyView()
         case .referenceLetterChoices(_, let field):
             IntentFormOptions(
@@ -49,7 +49,7 @@ struct ReferenceLetterSheetContent: View {
             PinEntry(
                 title: String(ChatCopy.referenceLetterPIN, locale: locale),
                 pin: $pin,
-                length: ReferenceLetterPIN.length,
+                length: TransactionPIN.length,
                 error: errorText,
                 deleteLabel: String(ChatCopy.referenceLetterDeleteDigit, locale: locale),
                 onComplete: complete

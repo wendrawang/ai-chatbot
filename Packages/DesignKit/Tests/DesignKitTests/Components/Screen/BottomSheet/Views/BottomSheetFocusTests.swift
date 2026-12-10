@@ -68,7 +68,7 @@ private extension BottomSheetFocusTests {
             content: {
                 ForEach(0..<40, id: \.self) { row in
                     Color.clear.frame(height: rowHeight)
-                        .id(row == focusedRow ? AnyHashable(BottomSheetFocus.id) : AnyHashable(row))
+                        .id(row == focusedRow ? AnyHashable(BottomSheetFocus.target) : AnyHashable(row))
                 }
             }
         )

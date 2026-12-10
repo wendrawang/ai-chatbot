@@ -261,7 +261,6 @@ TanyaAI/
     │   │   ├── ReferenceLetterForm.swift
     │   │   ├── ReferenceLetterInquiry.swift
     │   │   ├── ReferenceLetterLayout.swift
-    │   │   ├── ReferenceLetterPIN.swift
     │   │   ├── ReferenceLetterReceipt.swift
     │   │   ├── ReferenceLetterRequest.swift
     │   │   └── ReferenceLetterSubmissionError.swift
@@ -279,6 +278,85 @@ melalui `--form-components-demo`. UI test alur Surat Referensi memakai
 `--reference-letter-pin-blocked`, `--reference-letter-ack-failure`, dan `--reference-letter-inquiry-failure`
 untuk menguji ketiga kegagalan. `--reference-letter-slow-inquiry` menunda inquiry agar perubahan tinggi baris
 bisa diukur saat hasilnya datang.
+
+### Kartu bertahap bersama
+
+Intent yang berbentuk satu kartu dengan beberapa langkah (reksa dana sekarang, intent serupa kelak) memakai wadah yang
+sama, supaya tiap intent hanya menulis isi langkahnya:
+
+- DesignKit `StepCard`: permukaan kartu, judul, subjudul, garis pemisah, `StepIndicator` (langkah aktif = lingkaran
+  berangka, langkah lain = titik), lalu isi.
+- TanyaAI `Intents/Views/IntentStepCard`: fase `IntentCardStage` (validasi = titik loading seperti jawaban bot,
+  validasi gagal = tanpa kartu, siap = `StepCard`), copy VoiceOver langkah `intent.step`, dan
+  `IntentStepCardIdentifiers` untuk UI test. Bagian yang dimuat di dalam kartu memakai spinner `IntentCardLoading`.
+- Langkah intent conform ke `IntentStep` (`number`, `title`, `total`), biasanya enum seperti `MutualFundStep`.
+- Bagian umum di `Intents/Views` dan `Intents/Models`, tanpa state flow; intent mengisi nilai dan callback:
+  `IntentLoad<Value>` (loading/loaded/failed satu request host), `IntentLoadFailure` (pesan + "Coba lagi"),
+  `IntentStepActions` (Batalkan/Konfirmasi, spinner saat memeriksa), `IntentTermsSheet` (S&K HTML + "Setuju"),
+  `IntentPINSheet` (PIN transaksi, pesan PIN salah, ACK gagal diteruskan setelah sheet tertutup), dan
+  `IntentStatusCard` (kartu akhir, "Lihat Bukti Transaksi" opsional). Copy dan identifier UI test-nya `intent.*`.
+- Per intent tetap: service host (protocol), flow per pesan yang memegang state `Equatable` (dipublikasikan bridge
+  supaya table mengukur ulang baris), isi tiap langkah, sheet pilihan bila perlu, dan pembungkus tipis yang
+  menyambungkan flow ke sheet PIN/S&K dan kartu status (mis. `MutualFundPINSheet`). Sambungan chat juga per intent:
+  `TanyaAIHostServices`, `ChatIntent`, flow/state/penanda kirim PIN (`message_id`) di bridge, kasus `ChatSheet`,
+  `ChatSheetModifier`, `ChatListRow`, dan `ChatIntentCards`.
+
+### Intent reksa dana
+
+- Intent `buy-mutual-funds` dari pesan baru di stream membuat satu `MutualFundFlow` per ID pesan; history
+  menampilkan kartu riwayat. Bukan form field: satu kartu bertahap ("Pembelian Reksadana", `StepIndicator` 3 langkah;
+  langkah selesai = centang hijau).
+- Semua request dipanggil FE lewat `MutualFundService` milik host: `validate()` lebih dulu (throw = kartu
+  tidak tampil, host menampilkan alasannya), lalu `products()`, `detail` saat produk dipilih,
+  `accounts(currencyCode:)` dan `terms(productID:)` saat sheet-nya
+  dibuka (`currencyCode` = mata uang produk terpilih), `prepare` sebelum PIN, `submit` dengan PIN. Produk yang
+  request detailnya masih berjalan tidak diminta lagi. Data host dibawa antarlangkah sebagai nilai tertutup:
+  `MutualFundDetailContext` dari detail (cache per produk) ke `prepare`, lalu `MutualFundPreparation` dari `prepare`
+  ke `submit` (disimpan bersama request yang diperiksa di `MutualFundPreparedPurchase`, dibuang bersama request itu). Dokumen, link S&K, dan bukti transaksi
+  diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
+- `products()` = satu daftar penuh dari BE. Tiap produk membawa nama jenis, mata uang, metrik, NAB, nama, dan flag
+  di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana. Jenis urut kemunculan pertama di BE dan
+  tampil apa adanya tanpa copy lokal; mata uang urut abjad per jenis, selalu satu terpilih (tanpa "Semua", default
+  yang pertama, dipertahankan saat ganti jenis bila jenis baru memilikinya).
+- Langkah 1 (Figma): "Pilih Kategori" dengan jenis reksa dana (sisa lebar, maksimal satu baris lalu "…") dan mata
+  uang (selebar isinya), pilihannya di bottom sheet `OptionList` satu pilihan; peringatan bila jenis terpilih punya
+  produk dengan `isAboveRiskProfile` dari BE; baris produk (`ValueRow`: nama maksimal dua baris, NAB, badge label +
+  angka dari BE seperti "YTM ↗ 7,17%") sesuai urutan BE, lima dulu lalu "Tampilkan lebih banyak/sedikit", atau
+  `EmptyState`. "Batalkan" selalu ada dan mengakhiri form.
+- Langkah 2: "Informasi Produk" (`KeyValueRow`; dana kelolaan tampil apa adanya dari BE),
+  `ProportionBar` alokasi aset (warna BE bila ada, palet bila tidak), dokumen berpasangan. Batalkan = kembali ke
+  daftar dengan pilihan sebelumnya; Konfirmasi = langkah 3.
+- Langkah 3: kepala produk (logo/inisial, jenis, "Sesuai/Tidak Sesuai" dari `isAboveRiskProfile`), sumber dana
+  (`SelectField`, kosong sampai dipilih dari sheet, tanpa rekening bawaan), nominal (`AmountField`:
+  `UITextField` yang memformat setiap ketikan, pemisah ribuan/desimal sesuai bahasa, pecahan maksimal dua digit),
+  S&K (sheet tinggi maksimum berisi `HTMLContent` + tombol Setuju di bawah), biaya sudah termasuk (selalu aktif).
+  Konfirmasi = `prepare` dengan spinner; gagal = error host, sukses = sheet PIN
+  (`TransactionPIN`, bersama Surat Referensi). PIN ditolak = pesan di bawah titik; ACK gagal = sheet ditutup lalu
+  error host. Sukses = kartu hasil dengan "Lihat Bukti Transaksi" (deeplink host) dan `success-id` ke gateway.
+- Grafik tidak ada di desain terbaru; `LineChart` dan `ChoiceChip` sudah dihapus.
+- `MutualFundState` ada di data table per ID baris, jadi setiap perubahan mengukur ulang baris kartu. Nominal,
+  daftar rekening, dan S&K di luar state supaya mengetik tidak mengukur ulang baris. Halaman yang dinonaktifkan host
+  (`isEnabled`) menonaktifkan kartu lewat `ChatRowInputs`.
+- `HTMLContent` (DesignKit `Components/Web`) satu-satunya pengecualian aturan tanpa HTML renderer: hanya untuk S&K dari
+  API. `WKWebView` tanpa JavaScript konten, data store non-persisten, tanpa scroll sendiri; link diteruskan ke host.
+  `HTMLContentStyle.original` (dipakai S&K reksa dana) menampilkan HTML BE apa adanya; `.design` (bawaan) membungkus
+  dengan Fira Sans dan warna token.
+
+```text
+Features/Chat/Intents/
+├── Models/TransactionPIN.swift   (panjang dan validasi PIN, dipakai Surat Referensi dan reksa dana)
+└── MutualFund/
+    ├── Extensions/   (copy per jenis/langkah, MutualFundFlow+Review, MutualFundFlow+Purchase)
+    ├── Formatting/   (MutualFundFormat, MutualFundAllocationColors)
+    ├── Models/       (model host publik, MutualFundCatalog, MutualFundListing, MutualFundReview, MutualFundPurchase,
+    │                  MutualFundState, MutualFundFlow)
+    ├── Protocols/MutualFundService.swift
+    └── Views/        (MutualFundCard, CatalogSection, ReviewSection, PurchaseSection, StepActions, ProductHeader,
+                       DocumentList, StatusCard, ChoiceSheet, TermsSheet, PINSheet, Failure)
+```
+
+Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`. Bersama
+`--late-message`, kartu datang sendiri tanpa mengetik (keyboard tidak menutupi kartu, untuk screenshot).
 
 ## Panduan developer berikutnya
 

@@ -15,6 +15,7 @@ struct ChatIntentTests {
     @Test(
         arguments: [
             ("handover-to-agent", ChatIntent.liveAgent),
+            ("buy-mutual-funds", .mutualFund),
             ("portfolio-summary", .unknown),
             ("", nil)
         ] as [(String, ChatIntent?)])
