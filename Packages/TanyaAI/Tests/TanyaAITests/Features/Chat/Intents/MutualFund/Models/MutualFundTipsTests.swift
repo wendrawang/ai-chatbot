@@ -40,8 +40,8 @@ struct MutualFundTipsTests {
         #expect(fixture.service.submittedPreparations == [101])
     }
 
-    /// Tanpa tips (nil atau teks kosong): validasi langsung berjalan dalam Konfirmasi yang sama.
-    @Test(arguments: [nil, ""] as [String?])
+    /// Tanpa tips (nil, teks kosong, atau hanya spasi/baris baru): validasi langsung dalam Konfirmasi yang sama.
+    @Test(arguments: [nil, "", "  \n  "] as [String?])
     func purchaseWithoutTipsIsValidatedRightAway(tips: String?) async throws {
         let fixture = try await filledFlow(tips: tips)
         let sheet = await fixture.flow.prepare()

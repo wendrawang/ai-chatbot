@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// Isi bottom sheet milik kartu reksa dana: pilihan, syarat & ketentuan, tips, dan PIN. Tips yang disetujui menutup
-/// sheet, kartu terkunci selama validasi host, lalu sheet PIN dibuka bila lolos.
+/// sheet dan kartu terkunci selama validasi host; validasi lolos = `onValidated` (pemakai yang membuka PIN).
 @MainActor
 struct MutualFundSheetContent: View {
     @ObservedObject var flow: MutualFundFlow
@@ -16,6 +16,7 @@ struct MutualFundSheetContent: View {
     let item: ChatSheet
     let isSubmitting: Bool
     let onSubmit: (String) async throws -> Bool
+    let onValidated: () -> Void
 
     var body: some View {
         switch item {
@@ -25,8 +26,8 @@ struct MutualFundSheetContent: View {
             MutualFundChoiceSheet(flow: flow, field: field, onClose: close)
         case .mutualFundTerms:
             MutualFundTermsSheet(flow: flow, onClose: close)
-        case .mutualFundTips(let messageID):
-            MutualFundTipsSheet(flow: flow, onConfirm: { confirmTips(messageID: messageID) }, onCancel: cancelTips)
+        case .mutualFundTips:
+            MutualFundTipsSheet(flow: flow, onConfirm: confirmTips, onCancel: cancelTips)
         case .mutualFundPIN:
             MutualFundPINSheet(
                 flow: flow,
@@ -46,12 +47,11 @@ private extension MutualFundSheetContent {
         activeSheet = nil
     }
 
-    /// PIN hanya dibuka bila validasi lolos dan belum ada sheet lain yang tampil.
-    func confirmTips(messageID: String) {
+    func confirmTips() {
         activeSheet = nil
         Task {
-            guard await flow.confirmTips(), activeSheet == nil else { return }
-            activeSheet = .mutualFundPIN(messageID: messageID)
+            guard await flow.confirmTips() else { return }
+            onValidated()
         }
     }
 

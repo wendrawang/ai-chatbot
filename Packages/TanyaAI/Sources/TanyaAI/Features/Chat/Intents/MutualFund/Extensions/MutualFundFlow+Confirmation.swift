@@ -5,6 +5,8 @@
 //  Created by Wendra on 10/12/26.
 //
 
+import Foundation
+
 /// "Konfirmasi" langkah pembelian: pemeriksaan host, tips yang disetujui nasabah (bila ada), lalu validasi sebelum PIN.
 /// Selama host memeriksa atau memvalidasi, isi kartu terlihat tapi terkunci dan Konfirmasi menjadi loading.
 extension MutualFundFlow {
@@ -25,7 +27,8 @@ extension MutualFundFlow {
             return nil
         }
         guard isWaiting(for: request) else { return nil }
-        let tips = response.tips.flatMap { $0.isEmpty ? nil : $0 }
+        // Tips berisi spasi/baris baru saja = tanpa tips, supaya sheet konfirmasi tidak tampil kosong.
+        let tips = response.tips.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
         preparedPurchase = MutualFundPreparedPurchase(request: request, preparation: response.preparation, tips: tips)
         if tips != nil { return .tips }
         return await validatePrepared() ? .pin : nil

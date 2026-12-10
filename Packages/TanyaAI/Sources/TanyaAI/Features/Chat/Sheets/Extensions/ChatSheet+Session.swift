@@ -27,6 +27,13 @@ extension ChatSheet {
         return self
     }
 
+    /// Sheet yang boleh dibuka dari kartu: halaman aktif, bridge siap (mis. sesi belum kedaluwarsa), dan pesan pemilik
+    /// belum selesai. Nil = tidak dibuka.
+    func opened(isEnabled: Bool, isReady: Bool, messages: [ChatMessage]) -> ChatSheet? {
+        guard isEnabled, isReady else { return nil }
+        return afterIntentCompletion(in: messages)
+    }
+
     /// Respons success-id dari stream maupun history mengakhiri sheet intent (pilihan, S&K, PIN) untuk pesan
     /// pemiliknya.
     func afterIntentCompletion(in messages: [ChatMessage]) -> ChatSheet? {

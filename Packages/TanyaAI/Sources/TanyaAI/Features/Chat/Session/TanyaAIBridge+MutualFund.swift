@@ -40,6 +40,14 @@ extension TanyaAIBridge {
         mutualFundStates.removeAll()
     }
 
+    /// Kartu yang masih menunggu PIN: pesannya aktif dan belum punya `success-id`.
+    func pendingMutualFund(messageID: String) -> MutualFundFlow? {
+        guard let flow = mutualFunds[messageID],
+            messages.contains(where: { $0.id == messageID && $0.status == .active && $0.successID == nil })
+        else { return nil }
+        return flow
+    }
+
     func isSubmittingMutualFund(messageID: String) -> Bool {
         guard let flow = mutualFunds[messageID] else { return false }
         return submittingMutualFunds[messageID] === flow
@@ -75,13 +83,5 @@ private extension TanyaAIBridge {
     func finishMutualFundSubmit(_ flow: MutualFundFlow, messageID: String) {
         guard submittingMutualFunds[messageID] === flow else { return }
         submittingMutualFunds[messageID] = nil
-    }
-
-    /// Kartu yang masih menunggu PIN: pesannya aktif dan belum punya `success-id`.
-    func pendingMutualFund(messageID: String) -> MutualFundFlow? {
-        guard let flow = mutualFunds[messageID],
-            messages.contains(where: { $0.id == messageID && $0.status == .active && $0.successID == nil })
-        else { return nil }
-        return flow
     }
 }

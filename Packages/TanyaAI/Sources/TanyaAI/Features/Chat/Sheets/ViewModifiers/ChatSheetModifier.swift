@@ -26,6 +26,11 @@ struct ChatSheetModifier: ViewModifier {
     /// modifier dari saat picker dibuka; state selalu dibaca dari nilai terbaru, jadi hasil picker lama (mis. foto
     /// yang masih dimuat) tidak lolos setelah picker sesi lain dibuka.
     @State private var pickerSession: AgentSessionKey?
+    /// Salinan `isEnabled` terbaru untuk callback yang selesai belakangan (validasi tips), dengan alasan yang sama
+    /// seperti `pickerSession`.
+    @State private var isPageEnabled: Bool
+    /// Halaman chat aktif dari host; false = sheet kartu tidak dibuka.
+    private let isEnabled: Bool
     /// Sesi agen yang sedang melayani, tempat lampiran boleh dipilih; nil = lampiran tidak tersedia.
     private let attachmentSession: AgentSessionKey?
     /// Antrean atau sesi agen yang barnya tampil; nil = bar tidak tampil.
@@ -38,6 +43,7 @@ struct ChatSheetModifier: ViewModifier {
     init(
         sheet: Binding<ChatSheet?>,
         bridge: TanyaAIBridge,
+        isEnabled: Bool,
         attachmentSession: AgentSessionKey?,
         leaveSession: AgentSessionKey?,
         onPick: @escaping (URL) -> Void,
@@ -46,6 +52,8 @@ struct ChatSheetModifier: ViewModifier {
     ) {
         _sheet = sheet
         _bridge = ObservedObject(wrappedValue: bridge)
+        _isPageEnabled = State(initialValue: isEnabled)
+        self.isEnabled = isEnabled
         self.attachmentSession = attachmentSession
         self.leaveSession = leaveSession
         self.onPick = onPick
@@ -63,6 +71,7 @@ struct ChatSheetModifier: ViewModifier {
             .sheet(item: $source) { picker($0) }
             .onChange(of: attachmentSession) { closeStale(attachmentSession: $0, leaveSession: leaveSession) }
             .onChange(of: leaveSession) { closeStale(attachmentSession: attachmentSession, leaveSession: $0) }
+            .onChange(of: isEnabled) { isPageEnabled = $0 }
             .onChange(of: bridge.conversationID) { _ in closeIntentSheet() }
             .onChange(of: isIntentCompleted) { isCompleted in
                 if isCompleted { closeIntentSheet() }
@@ -101,7 +110,8 @@ struct ChatSheetModifier: ViewModifier {
                     activeSheet: $sheet,
                     item: sheet,
                     isSubmitting: bridge.isSubmittingMutualFund(messageID: id),
-                    onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) }
+                    onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) },
+                    onValidated: { openMutualFundPIN(messageID: id) }
                 )
             }
         }
@@ -172,6 +182,15 @@ private extension ChatSheetModifier {
 
     func close() {
         sheet = nil
+    }
+
+    /// Validasi setelah tips lolos: PIN lewat gerbang yang sama dengan Konfirmasi tanpa tips (halaman aktif, sesi
+    /// siap, pesan belum selesai), hanya bila kartu masih menunggu PIN dan belum ada sheet lain.
+    func openMutualFundPIN(messageID: String) {
+        guard sheet == nil, bridge.pendingMutualFund(messageID: messageID) != nil,
+            let next = bridge.openableSheet(.mutualFundPIN(messageID: messageID), isEnabled: isPageEnabled)
+        else { return }
+        sheet = next
     }
 
     /// Penolakan diteruskan ke snackbar halaman chat; sheet sumber tidak dibuka lagi (keputusan user). Diabaikan bila

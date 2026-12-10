@@ -8,7 +8,8 @@
 /// Jawaban `MutualFundService.prepare`: tips dari ringkasan pembelian yang harus disetujui nasabah sebelum validasi,
 /// dan data host untuk langkah berikutnya. Package hanya membaca `tips`; `preparation` diteruskan apa adanya.
 public struct MutualFundPreparationResponse {
-    /// Teks tips untuk sheet konfirmasi; nil atau kosong = tanpa sheet, validasi langsung berjalan.
+    /// Teks tips untuk sheet konfirmasi; nil, kosong, atau hanya spasi/baris baru = tanpa sheet, validasi langsung
+    /// berjalan.
     public let tips: String?
     public let preparation: any MutualFundPreparation
 

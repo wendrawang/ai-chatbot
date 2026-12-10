@@ -54,6 +54,19 @@ struct ChatSheetSessionTests {
         #expect(sheet.afterIntentCompletion(in: []) == sheet)
     }
 
+    /// Gerbang sheet dari kartu, juga untuk PIN setelah tips: halaman nonaktif, sesi tidak siap (mis. 401 saat
+    /// validasi berjalan), atau pesan yang sudah selesai tidak membuka sheet.
+    @Test
+    func cardSheetOpensOnlyOnAReadyPageForAPendingMessage() {
+        let pin = ChatSheet.mutualFundPIN(messageID: "fund")
+        let fund = ChatMessage(id: "fund", seq: 1, author: .assistant, text: "Reksa dana", status: .active)
+
+        #expect(pin.opened(isEnabled: true, isReady: true, messages: [fund]) == pin)
+        #expect(pin.opened(isEnabled: true, isReady: false, messages: [fund]) == nil)
+        #expect(pin.opened(isEnabled: false, isReady: true, messages: [fund]) == nil)
+        #expect(pin.opened(isEnabled: true, isReady: true, messages: [fund.receipted(successID: "fund-1")]) == nil)
+    }
+
     /// `success-id` pada pesan pemilik menutup sheet reksa dana; pesan lain tidak.
     @Test
     func mutualFundSheetClosesWhenItsMessageIsCompleted() {

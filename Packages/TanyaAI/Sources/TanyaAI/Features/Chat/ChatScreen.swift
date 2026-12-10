@@ -62,6 +62,7 @@ public struct ChatScreen<Content: View>: View {
             ChatSheetModifier(
                 sheet: $sheet,
                 bridge: bridge,
+                isEnabled: isEnabled,
                 attachmentSession: isAgentSession ? bridge.agentSessionKey : nil,
                 leaveSession: isBannerVisible ? bridge.agentSessionKey : nil,
                 onPick: attach,
@@ -121,10 +122,7 @@ public struct ChatScreen<Content: View>: View {
             content: content,
             actions: actions,
             intents: bridge.intentCards(for: item, isEnabled: isEnabled),
-            onSheet: { candidate in
-                guard isEnabled, bridge.isReady else { return }
-                sheet = candidate.afterIntentCompletion(in: bridge.messages)
-            }
+            onSheet: { sheet = bridge.openableSheet($0, isEnabled: isEnabled) ?? sheet }
         )
         .id(item.id)
         .designColors(colors)
