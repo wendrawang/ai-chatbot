@@ -99,30 +99,6 @@ struct MutualFundPurchaseRaceTests {
         #expect(flow.terms == .loaded(MutualFundFixture.terms))
     }
 
-    /// Keluar dari langkah pembelian lalu masuk lagi untuk produk yang sama: rekening bawaan dari langkah lama yang
-    /// datang lebih dulu tidak dipakai, jawaban langkah baru yang dipakai.
-    @Test
-    func defaultAccountOfAnEarlierPurchaseStepIsIgnored() async throws {
-        let fixture = await readyFlow()
-        let flow = fixture.flow
-        let saving = MutualFundFixture.accounts.first
-        let current = MutualFundFixture.accounts.last
-        flow.choose(try #require(MutualFundFixture.products.first))
-        await waitUntil { flow.state.review?.detail.value != nil }
-        fixture.service.defaultAccountReplies = [
-            MutualFundReply(delay: 100_000_000, result: .success(saving)),
-            MutualFundReply(delay: 300_000_000, result: .success(current))
-        ]
-        flow.confirmProduct()
-        await waitUntil { fixture.service.calls.contains("defaultAccount:IDR") }
-        flow.backToReview()
-        flow.confirmProduct()
-        await waitUntil { fixture.service.calls.filter { $0 == "defaultAccount:IDR" }.count == 2 }
-        try await Task.sleep(nanoseconds: 450_000_000)
-
-        #expect(flow.state.purchase?.account == .loaded(current))
-    }
-
     /// S&K dari langkah pembelian lama tidak mengisi ulang S&K yang dikosongkan saat langkah itu dibuka lagi.
     @Test
     func termsOfAnEarlierPurchaseStepAreIgnored() async throws {

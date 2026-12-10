@@ -81,6 +81,7 @@ private extension MutualFundHostDataTests {
     }
 
     func prepare(_ flow: MutualFundFlow) async throws {
+        await MutualFundFlowFixture.chooseAccount(on: flow)
         flow.amount = 100_000
         flow.acceptTerms()
         let isReady = await flow.prepare()

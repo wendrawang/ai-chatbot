@@ -8,7 +8,7 @@
 import DesignKit
 import SwiftUI
 
-/// Langkah pembelian (sketch 2 Des 2026): kepala produk, sumber dana (rekening bawaan dari host; daftar di bottom
+/// Langkah pembelian (sketch 2 Des 2026): kepala produk, sumber dana (kosong sampai dipilih; daftar di bottom
 /// sheet), nominal, pemberitahuan, kartu syarat & ketentuan (bottom sheet HTML, centang hijau setelah disetujui),
 /// toggle biaya (nyala sejak awal, bisa diubah, ikut dikirim), lalu "Batalkan" (kembali ke informasi produk) dan
 /// "Konfirmasi" (pemeriksaan host lalu PIN).
@@ -64,22 +64,14 @@ struct MutualFundPurchaseSection: View {
         .accessibilityIdentifier(ChatElementIdentifier.mutualFundAmount)
     }
 
-    @ViewBuilder
     private var accountField: some View {
-        switch purchase.account {
-        case .loading:
-            IntentCardLoading(alignment: .leading)
-        case .loaded(let account):
-            SelectField(
-                label: String(ChatCopy.mutualFundAccount, locale: locale),
-                value: account?.title,
-                placeholder: String(ChatCopy.mutualFundAccount, locale: locale),
-                onTap: { onSheet(.choices(.account)) }
-            )
-            .accessibilityIdentifier(ChatElementIdentifier.mutualFundAccount)
-        case .failed:
-            EmptyView()
-        }
+        SelectField(
+            label: String(ChatCopy.mutualFundAccount, locale: locale),
+            value: purchase.account?.title,
+            placeholder: String(ChatCopy.mutualFundAccount, locale: locale),
+            onTap: { onSheet(.choices(.account)) }
+        )
+        .accessibilityIdentifier(ChatElementIdentifier.mutualFundAccount)
     }
 
     private var termsRow: some View {

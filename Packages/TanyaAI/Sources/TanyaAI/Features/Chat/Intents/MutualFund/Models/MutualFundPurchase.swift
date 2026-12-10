@@ -10,8 +10,8 @@
 struct MutualFundPurchase: Equatable {
     let product: MutualFundProduct
     let detail: MutualFundDetail
-    /// Rekening terpilih; `.loading` selama rekening bawaan diambil, `.loaded(nil)` = belum dipilih.
-    var account = IntentLoad<MutualFundAccount?>.loading
+    /// Rekening terpilih dari sheet sumber dana; nil = belum dipilih (tidak ada rekening bawaan).
+    var account: MutualFundAccount?
     var isTermsAccepted = false
     /// Toggle "Sudah termasuk biaya transaksi"; nyala sejak awal seperti sketch, bisa diubah nasabah.
     var isFeeIncluded = true

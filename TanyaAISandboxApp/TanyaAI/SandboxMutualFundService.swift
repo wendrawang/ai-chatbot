@@ -41,11 +41,6 @@ final class SandboxMutualFundService: MutualFundService {
         return MutualFundDetailResponse(detail: detail, context: context)
     }
 
-    func defaultAccount(currencyCode: String) async throws -> MutualFundAccount? {
-        try await wait()
-        return SandboxMutualFundData.accounts.first
-    }
-
     func accounts(currencyCode: String) async throws -> [MutualFundAccount] {
         try await wait()
         return SandboxMutualFundData.accounts

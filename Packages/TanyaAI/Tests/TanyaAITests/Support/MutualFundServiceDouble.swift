@@ -17,9 +17,6 @@ final class MutualFundServiceDouble: MutualFundService {
     var detailResult: Result<MutualFundDetail, Error> = .success(MutualFundFixture.detail(productID: "alpha"))
     /// Jawaban detail berurutan; habis = `detailResult`.
     var detailReplies: [MutualFundReply<MutualFundDetail>] = []
-    var defaultAccountResult: Result<MutualFundAccount?, Error> = .success(MutualFundFixture.accounts.first)
-    /// Jawaban rekening bawaan berurutan; habis = `defaultAccountResult`.
-    var defaultAccountReplies: [MutualFundReply<MutualFundAccount?>] = []
     var accountsResult: Result<[MutualFundAccount], Error> = .success(MutualFundFixture.accounts)
     /// Jawaban daftar rekening berurutan; habis = `accountsResult`.
     var accountsReplies: [MutualFundReply<[MutualFundAccount]>] = []
@@ -63,14 +60,6 @@ final class MutualFundServiceDouble: MutualFundService {
         let reply = detailReplies.removeFirst()
         try? await Task.sleep(nanoseconds: reply.delay)
         return MutualFundDetailResponse(detail: try reply.result.get(), context: context)
-    }
-
-    func defaultAccount(currencyCode: String) async throws -> MutualFundAccount? {
-        calls.append("defaultAccount:\(currencyCode)")
-        guard !defaultAccountReplies.isEmpty else { return try defaultAccountResult.get() }
-        let reply = defaultAccountReplies.removeFirst()
-        try? await Task.sleep(nanoseconds: reply.delay)
-        return try reply.result.get()
     }
 
     func accounts(currencyCode: String) async throws -> [MutualFundAccount] {

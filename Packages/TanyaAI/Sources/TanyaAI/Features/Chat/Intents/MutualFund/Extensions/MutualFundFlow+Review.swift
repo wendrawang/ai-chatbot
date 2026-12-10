@@ -29,14 +29,13 @@ extension MutualFundFlow {
         Task { await loadDetail(productID: review.product.id) }
     }
 
-    /// "Konfirmasi" di langkah informasi produk: masuk ke langkah pembelian dan mengambil rekening bawaan.
+    /// "Konfirmasi" di langkah informasi produk: masuk ke langkah pembelian dengan sumber dana kosong.
     func confirmProduct() {
         guard let review = state.review, let detail = review.detail.value, state.purchase == nil else { return }
         amount = nil
         preparedPurchase = nil
-        startPurchaseSession()
+        clearPurchaseSession()
         state.purchase = MutualFundPurchase(product: review.product, detail: detail)
-        Task { await loadDefaultAccount() }
     }
 
     func openDocument(_ document: MutualFundDocument) {
@@ -65,13 +64,5 @@ private extension MutualFundFlow {
     func showDetail(_ detail: IntentLoad<MutualFundDetail>, productID: String) {
         guard state.review?.product.id == productID else { return }
         state.review?.detail = detail
-    }
-
-    func loadDefaultAccount() async {
-        guard let currencyCode = state.purchase?.product.currency else { return }
-        let purchaseID = purchaseID
-        let account = try? await service.defaultAccount(currencyCode: currencyCode)
-        guard purchaseID != nil, self.purchaseID == purchaseID, state.purchase?.account == .loading else { return }
-        state.purchase?.account = .loaded(account ?? nil)
     }
 }

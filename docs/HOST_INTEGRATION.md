@@ -111,7 +111,8 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
   `id`/`productID` diisi product code dari BE. `logoURL` berupa string URL apa adanya. Angka (`netAssetValue`,
   persen metrik dan alokasi, minimum pembelian/penjualan) berupa `Double` dari BE tanpa konversi;
   `managedAssets` berupa teks siap tampil (mis. "IDR 8,8 T").
-- `defaultAccount(currencyCode:)` saat langkah 3 dibuka; `accounts(currencyCode:)` saat sheet sumber dana dibuka.
+- Tanpa rekening bawaan: sumber dana kosong saat langkah 3 dibuka; `accounts(currencyCode:)` saat sheet sumber dana
+  dibuka.
   `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
   dana dengan mata uang itu.
 - `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.

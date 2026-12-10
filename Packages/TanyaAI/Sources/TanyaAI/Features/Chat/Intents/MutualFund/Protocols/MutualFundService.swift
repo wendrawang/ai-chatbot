@@ -21,10 +21,6 @@ public protocol MutualFundService: AnyObject {
     /// Informasi produk untuk langkah kedua beserta data host (`context`) yang dibutuhkan `prepare`.
     func detail(productID: String) async throws -> MutualFundDetailResponse
 
-    /// Rekening bawaan saat langkah pembelian dibuka; nil = nasabah memilih sendiri. `currencyCode` = mata uang produk
-    /// terpilih dari daftar produk (mis. "IDR"), supaya host hanya mengembalikan rekening dengan mata uang itu.
-    func defaultAccount(currencyCode: String) async throws -> MutualFundAccount?
-
     /// Daftar rekening sumber dana untuk mata uang produk terpilih (`currencyCode`), diambil saat pilihan sumber dana
     /// dibuka.
     func accounts(currencyCode: String) async throws -> [MutualFundAccount]

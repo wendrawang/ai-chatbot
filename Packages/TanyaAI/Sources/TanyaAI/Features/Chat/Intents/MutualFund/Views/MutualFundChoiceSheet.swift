@@ -79,7 +79,7 @@ private extension MutualFundChoiceSheet {
         case .currency:
             return catalog.currency ?? String()
         case .account:
-            return (flow.state.purchase?.account.value ?? nil)?.id ?? String()
+            return flow.state.purchase?.account?.id ?? String()
         }
     }
 

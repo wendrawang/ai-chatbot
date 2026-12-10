@@ -74,7 +74,6 @@ final class MutualFundUITests: XCTestCase {
 
         let account = application.buttons["chat.mutualFund.account"]
         XCTAssertTrue(account.waitForExistence(timeout: 5))
-        XCTAssertEqual(account.value as? String, "Tabungan Nusa - 2345 5678 2386", "rekening bawaan")
         chooseAccount(from: account)
         acceptTerms()
         enterAmount("100000")

@@ -10,38 +10,28 @@ import Testing
 
 @testable import TanyaAI
 
-/// Langkah pembelian: rekening bawaan saat masuk, daftar rekening dan S&K saat sheet dibuka, pemeriksaan host sebelum
-/// PIN, lalu PIN mengakhiri kartu dengan bukti transaksi.
+/// Langkah pembelian: sumber dana kosong saat masuk, daftar rekening dan S&K saat sheet dibuka, pemeriksaan host
+/// sebelum PIN, lalu PIN mengakhiri kartu dengan bukti transaksi.
 @MainActor
 struct MutualFundPurchaseFlowTests {
+    /// Reksa dana tidak punya rekening bawaan: sumber dana kosong dan tidak ada request rekening sebelum sheet dibuka.
     @Test
-    func confirmingTheProductOpensThePurchaseWithTheDefaultAccount() async throws {
+    func confirmingTheProductOpensThePurchaseWithoutAnAccount() async throws {
         let fixture = await readyFlow()
         fixture.flow.amount = 5
         try await MutualFundFlowFixture.openPurchase(on: fixture.flow)
 
         #expect(fixture.flow.state.step == .purchase)
-        #expect(fixture.flow.state.purchase?.account == .loaded(MutualFundFixture.accounts.first))
+        #expect(fixture.flow.state.purchase?.account == nil)
         #expect(fixture.flow.amount == nil, "nominal lama tidak terbawa")
-        #expect(fixture.service.calls.filter { $0 == "defaultAccount:IDR" }.count == 1)
+        #expect(!fixture.service.calls.contains { $0.hasPrefix("accounts") })
     }
 
+    /// Nasabah memilih sumber dana dari sheet lalu bisa melanjutkan.
     @Test
-    func missingDefaultAccountLeavesTheFieldEmpty() async throws {
-        let fixture = await readyFlow()
-        fixture.service.defaultAccountResult = .failure(URLError(.timedOut))
-        try await MutualFundFlowFixture.openPurchase(on: fixture.flow)
-
-        #expect(fixture.flow.state.purchase?.account == .loaded(nil))
-        #expect(!fixture.flow.isPurchaseConfirmable)
-    }
-
-    /// Tanpa rekening bawaan (BE tidak punya atau gagal), nasabah memilih dari sheet lalu bisa melanjutkan.
-    @Test
-    func accountChosenFromTheSheetReplacesAMissingDefault() async throws {
+    func accountChosenFromTheSheetMakesThePurchaseConfirmable() async throws {
         let fixture = await readyFlow()
         let flow = fixture.flow
-        fixture.service.defaultAccountResult = .success(nil)
         try await MutualFundFlowFixture.openPurchase(on: flow)
         flow.amount = 100_000
         flow.acceptTerms()
@@ -73,10 +63,10 @@ struct MutualFundPurchaseFlowTests {
         fixture.flow.selectAccount("missing")
 
         #expect(fixture.service.calls.filter { $0 == "accounts:IDR" }.count == 1)
-        #expect(fixture.flow.state.purchase?.account == .loaded(MutualFundFixture.accounts.last))
+        #expect(fixture.flow.state.purchase?.account == MutualFundFixture.accounts.last)
     }
 
-    /// Rekening bawaan dan daftar rekening diminta dengan mata uang produk yang dipilih, bukan selalu IDR.
+    /// Daftar rekening diminta dengan mata uang produk yang dipilih, bukan selalu IDR.
     @Test
     func accountsAreRequestedInTheCurrencyOfTheChosenProduct() async throws {
         let fixture = await readyFlow()
@@ -84,7 +74,7 @@ struct MutualFundPurchaseFlowTests {
         try await MutualFundFlowFixture.openPurchase(on: fixture.flow, product: product)
         await fixture.flow.loadAccounts()
 
-        #expect(fixture.service.calls.suffix(2) == ["defaultAccount:USD", "accounts:USD"])
+        #expect(fixture.service.calls.last == "accounts:USD")
     }
 
     @Test
@@ -108,6 +98,8 @@ struct MutualFundPurchaseFlowTests {
         let flow = fixture.flow
         try await MutualFundFlowFixture.openPurchase(on: flow)
         flow.amount = 100_000
+        #expect(!flow.isPurchaseConfirmable, "sumber dana belum dipilih")
+        await MutualFundFlowFixture.chooseAccount(on: flow)
         #expect(!flow.isPurchaseConfirmable, "S&K belum disetujui")
         flow.acceptTerms()
         #expect(flow.isPurchaseConfirmable)

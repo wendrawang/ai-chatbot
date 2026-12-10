@@ -20,18 +20,13 @@ extension MutualFundFlow {
     func backToReview() {
         guard state.outcome == nil else { return }
         preparedPurchase = nil
-        endPurchaseSession()
+        clearPurchaseSession()
         state.purchase = nil
     }
 
-    /// Langkah pembelian baru: rekening, S&K, dan request yang masih berjalan dari langkah sebelumnya tidak berlaku.
-    func startPurchaseSession() {
-        endPurchaseSession()
-        purchaseID = UUID()
-    }
-
-    func endPurchaseSession() {
-        purchaseID = nil
+    /// Masuk atau keluar langkah pembelian: daftar rekening, S&K, dan request yang masih berjalan dari langkah
+    /// sebelumnya tidak berlaku.
+    func clearPurchaseSession() {
         accountsRequestID = nil
         termsRequestID = nil
         accountOptions = nil
@@ -57,7 +52,7 @@ extension MutualFundFlow {
     func selectAccount(_ accountID: String) {
         guard let account = accountOptions?.value?.first(where: { $0.id == accountID }) else { return }
         preparedPurchase = nil
-        state.purchase?.account = .loaded(account)
+        state.purchase?.account = account
     }
 
     func loadTerms() async {
@@ -151,7 +146,7 @@ extension MutualFundFlow {
 extension MutualFundFlow {
     /// Pembelian dari isi langkah pembelian; nil bila rekening belum dipilih atau nominal belum diisi.
     var request: MutualFundPurchaseRequest? {
-        guard let purchase = state.purchase, let account = purchase.account.value ?? nil,
+        guard let purchase = state.purchase, let account = purchase.account,
             let amount, amount > .zero
         else { return nil }
         return MutualFundPurchaseRequest(

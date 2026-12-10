@@ -308,7 +308,7 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   langkah selesai = centang hijau).
 - Semua request dipanggil FE lewat `MutualFundService` milik host: `validate()` lebih dulu (throw = kartu
   tidak tampil, host menampilkan alasannya), lalu `products()`, `detail` saat produk dipilih,
-  `defaultAccount(currencyCode:)` saat masuk langkah 3, `accounts(currencyCode:)` dan `terms(productID:)` saat sheet-nya
+  `accounts(currencyCode:)` dan `terms(productID:)` saat sheet-nya
   dibuka (`currencyCode` = mata uang produk terpilih), `prepare` sebelum PIN, `submit` dengan PIN. Produk yang
   request detailnya masih berjalan tidak diminta lagi. Data host dibawa antarlangkah sebagai nilai tertutup:
   `MutualFundDetailContext` dari detail (cache per produk) ke `prepare`, lalu `MutualFundPreparation` dari `prepare`
@@ -327,7 +327,7 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   `ProportionBar` alokasi aset (warna BE bila ada, palet bila tidak), dokumen berpasangan. Batalkan = kembali ke
   daftar dengan pilihan sebelumnya; Konfirmasi = langkah 3.
 - Langkah 3: kepala produk (logo/inisial, jenis, "Sesuai/Tidak Sesuai" dari `isAboveRiskProfile`), sumber dana
-  (`SelectField`, rekening bawaan dari host, daftar di sheet), nominal (`AmountField`:
+  (`SelectField`, kosong sampai dipilih dari sheet, tanpa rekening bawaan), nominal (`AmountField`:
   `UITextField` yang memformat setiap ketikan, pemisah ribuan/desimal sesuai bahasa, pecahan maksimal dua digit),
   S&K (sheet tinggi maksimum berisi `HTMLContent` + tombol Setuju di bawah), biaya sudah termasuk (selalu aktif).
   Konfirmasi = `prepare` dengan spinner; gagal = error host, sukses = sheet PIN
