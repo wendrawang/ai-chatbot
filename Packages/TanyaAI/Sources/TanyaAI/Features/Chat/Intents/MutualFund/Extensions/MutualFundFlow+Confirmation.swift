@@ -1,0 +1,82 @@
+//
+//  MutualFundFlow+Confirmation.swift
+//  TanyaAI
+//
+//  Created by Wendra on 10/12/26.
+//
+
+/// "Konfirmasi" langkah pembelian: pemeriksaan host, tips yang disetujui nasabah (bila ada), lalu validasi sebelum PIN.
+/// Selama host memeriksa atau memvalidasi, isi kartu terlihat tapi terkunci dan Konfirmasi menjadi loading.
+extension MutualFundFlow {
+    /// Pemeriksaan host dengan data detail produk yang dibeli. Ada tips = `.tips` (validasi menunggu persetujuan);
+    /// tanpa tips = validasi langsung, `.pin` bila lolos. Nil = gagal (host menampilkan error miliknya), isi form
+    /// berubah, atau kartu sudah dibuang bridge.
+    func prepare() async -> MutualFundSheetRequest? {
+        guard isPurchaseConfirmable, let request, let detail = details[request.productID]?.context else { return nil }
+        preparedPurchase = nil
+        state.purchase?.isPreparing = true
+        defer { state.purchase?.isPreparing = false }
+        let response: MutualFundPreparationResponse
+        do {
+            response = try await service.prepare(request, detail: detail)
+        } catch {
+            guard !isDetached else { return nil }
+            service.presentError(error)
+            return nil
+        }
+        guard isWaiting(for: request) else { return nil }
+        let tips = response.tips.flatMap { $0.isEmpty ? nil : $0 }
+        preparedPurchase = MutualFundPreparedPurchase(request: request, preparation: response.preparation, tips: tips)
+        if tips != nil { return .tips }
+        return await validatePrepared() ? .pin : nil
+    }
+
+    /// Tips disetujui: validasi host lalu PIN. True = sheet PIN boleh dibuka.
+    func confirmTips() async -> Bool {
+        guard let purchase = state.purchase, !purchase.isPreparing, preparedPurchase?.isValidated == false else {
+            return false
+        }
+        state.purchase?.isPreparing = true
+        defer { state.purchase?.isPreparing = false }
+        return await validatePrepared()
+    }
+
+    /// Tips dibatalkan: Konfirmasi berikutnya memeriksa ulang dari awal.
+    func cancelTips() {
+        guard preparedPurchase?.isValidated == false else { return }
+        preparedPurchase = nil
+    }
+
+    /// Isi sheet tips untuk pembelian yang menunggu persetujuan.
+    var pendingTips: String? {
+        guard let prepared = preparedPurchase, !prepared.isValidated else { return nil }
+        return prepared.tips
+    }
+}
+
+// MARK: - Helpers
+
+private extension MutualFundFlow {
+    /// Validasi host untuk hasil pemeriksaan yang tersimpan; lolos = hasil validasi yang dikirim bersama PIN.
+    func validatePrepared() async -> Bool {
+        guard let prepared = preparedPurchase else { return false }
+        let preparation: any MutualFundPreparation
+        do {
+            preparation = try await service.validatePurchase(prepared.request, preparation: prepared.preparation)
+        } catch {
+            guard !isDetached else { return false }
+            preparedPurchase = nil
+            service.presentError(error)
+            return false
+        }
+        guard isWaiting(for: prepared.request), preparedPurchase?.request == prepared.request else { return false }
+        preparedPurchase?.preparation = preparation
+        preparedPurchase?.isValidated = true
+        return true
+    }
+
+    /// Kartu masih menunggu jawaban untuk `request` ini: belum dibuang, masih di langkah pembelian, dan isi form sama.
+    func isWaiting(for request: MutualFundPurchaseRequest) -> Bool {
+        !isDetached && state.purchase != nil && state.outcome == nil && self.request == request
+    }
+}

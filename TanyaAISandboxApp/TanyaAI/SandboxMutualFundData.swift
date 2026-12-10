@@ -36,6 +36,9 @@ enum SandboxMutualFundData {
         MutualFundAccount(id: "account-2", title: "Giro Nusa - 7781 2003 4551", subtitle: "IDR 45.500.000")
     ]
 
+    /// Contoh tips dari ringkasan pembelian; di host, teks ini dari respons service ringkasan.
+    static let tips = "Nilai investasi dapat naik atau turun. Pastikan produk ini sesuai dengan tujuan investasimu."
+
     static let terms = """
         <h3>Syarat &amp; Ketentuan Pembelian Reksa Dana</h3>
         <p>Dokumen contoh untuk sandbox. Isi asli berasal dari API syarat &amp; ketentuan.</p>

@@ -44,11 +44,11 @@ struct MutualFundHostDataTests {
         let fixture = await readyFlow()
         try await MutualFundFlowFixture.preparePurchase(on: fixture.flow)
         fixture.flow.setFeeIncluded(false)
-        let isReadyAgain = await fixture.flow.prepare()
+        let isReadyAgain = await fixture.flow.prepare() == .pin
         try #require(isReadyAgain)
         _ = try await fixture.flow.submit(pin: "123456")
 
-        #expect(fixture.service.submittedPreparations == [2])
+        #expect(fixture.service.submittedPreparations == [102], "hasil validasi dari pemeriksaan kedua")
     }
 
     /// Kembali ke informasi produk setelah pemeriksaan: hasil pemeriksaan lama tidak terkirim bersama PIN.
@@ -84,7 +84,7 @@ private extension MutualFundHostDataTests {
         await MutualFundFlowFixture.chooseAccount(on: flow)
         flow.amount = 100_000
         flow.acceptTerms()
-        let isReady = await flow.prepare()
+        let isReady = await flow.prepare() == .pin
         try #require(isReady)
     }
 }

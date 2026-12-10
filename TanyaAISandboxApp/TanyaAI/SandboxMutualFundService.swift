@@ -10,7 +10,8 @@ import TanyaAI
 
 /// Service reksa dana dummy untuk `--mutual-fund-demo`: data fiktif, jeda tiruan per request, PIN tiruan sama dengan
 /// Surat Referensi (`SandboxOptions.formPin`). Nominal di bawah minimum (dari data detail produk) ditolak pemeriksaan
-/// sebelum PIN; nomor referensi hasil pemeriksaan menjadi `successID` setelah PIN. Sandbox tidak
+/// sebelum PIN; pemeriksaan yang lolos selalu membawa tips, validasi selalu lolos, dan nomor referensi hasil
+/// pemeriksaan menjadi `successID` setelah PIN. Sandbox tidak
 /// punya flow unduh PDF, tautan, atau bukti transaksi host, jadi aksi host itu tidak melakukan apa pun.
 @MainActor
 final class SandboxMutualFundService: MutualFundService {
@@ -46,7 +47,7 @@ final class SandboxMutualFundService: MutualFundService {
         return SandboxMutualFundData.accounts
     }
 
-    func terms(productID: String) async throws -> String {
+    func terms() async throws -> String {
         try await wait()
         return SandboxMutualFundData.terms
     }
@@ -54,13 +55,22 @@ final class SandboxMutualFundService: MutualFundService {
     func prepare(
         _ request: MutualFundPurchaseRequest,
         detail: any MutualFundDetailContext
-    ) async throws -> any MutualFundPreparation {
+    ) async throws -> MutualFundPreparationResponse {
         try await wait()
         guard let detail = detail as? SandboxMutualFundDetailContext, request.amount >= Decimal(detail.minimumPurchase)
         else {
             throw URLError(.cannotParseResponse)
         }
-        return SandboxMutualFundPreparation(referenceID: UUID().uuidString)
+        let preparation = SandboxMutualFundPreparation(referenceID: UUID().uuidString)
+        return MutualFundPreparationResponse(tips: SandboxMutualFundData.tips, preparation: preparation)
+    }
+
+    func validatePurchase(
+        _ request: MutualFundPurchaseRequest,
+        preparation: any MutualFundPreparation
+    ) async throws -> any MutualFundPreparation {
+        try await wait()
+        return preparation
     }
 
     func submit(

@@ -89,7 +89,7 @@ struct MutualFundPurchaseFlowTests {
         await fixture.flow.loadTerms()
         await fixture.flow.loadTerms()
         #expect(fixture.flow.terms == .loaded(MutualFundFixture.terms))
-        #expect(fixture.service.calls.filter { $0 == "terms:alpha" }.count == 2)
+        #expect(fixture.service.calls.filter { $0 == "terms" }.count == 2)
     }
 
     @Test
@@ -117,7 +117,7 @@ struct MutualFundPurchaseFlowTests {
         let fixture = await readyFlow()
         try await MutualFundFlowFixture.fillPurchase(on: fixture.flow)
         fixture.service.prepareError = URLError(.badServerResponse)
-        let isReady = await fixture.flow.prepare()
+        let isReady = await fixture.flow.prepare() == .pin
 
         #expect(!isReady)
         #expect(fixture.service.presentedErrorCount == 1)
@@ -128,7 +128,7 @@ struct MutualFundPurchaseFlowTests {
     func successfulPreparationOpensThePIN() async throws {
         let fixture = await readyFlow()
         try await MutualFundFlowFixture.fillPurchase(on: fixture.flow)
-        let isReady = await fixture.flow.prepare()
+        let isReady = await fixture.flow.prepare() == .pin
 
         #expect(isReady)
         #expect(fixture.service.preparedRequests == [fixture.flow.request].compactMap { $0 })

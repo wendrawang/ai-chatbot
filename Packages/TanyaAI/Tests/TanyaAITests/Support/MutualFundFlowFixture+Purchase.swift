@@ -35,10 +35,10 @@ extension MutualFundFlowFixture {
         flow.acceptTerms()
     }
 
-    /// Seperti di app: PIN hanya dibuka setelah host memeriksa pembelian.
+    /// Seperti di app: PIN hanya dibuka setelah host memeriksa dan memvalidasi pembelian (tanpa tips).
     static func preparePurchase(on flow: MutualFundFlow) async throws {
         try await fillPurchase(on: flow)
-        let isReady = await flow.prepare()
-        try #require(isReady)
+        let sheet = await flow.prepare()
+        try #require(sheet == .pin)
     }
 }

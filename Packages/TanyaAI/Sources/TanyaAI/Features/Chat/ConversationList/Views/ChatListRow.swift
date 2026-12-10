@@ -136,6 +136,8 @@ private extension ChatListRow {
             return .mutualFundChoices(messageID: messageID, field: field)
         case .terms:
             return .mutualFundTerms(messageID: messageID)
+        case .tips:
+            return .mutualFundTips(messageID: messageID)
         case .pin:
             return .mutualFundPIN(messageID: messageID)
         }

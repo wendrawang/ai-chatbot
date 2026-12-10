@@ -115,16 +115,23 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
   dibuka.
   `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
   dana dengan mata uang itu.
-- `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.
+- `terms()` mengembalikan HTML S&K apa adanya (kode S&K milik host, tidak bergantung produk); link di dalamnya masuk
+  ke `openLink(_:)`.
 - `detail(productID:)` mengembalikan `MutualFundDetailResponse`: `detail` untuk ditampilkan dan `context`, yaitu tipe
   milik host yang conform ke `MutualFundDetailContext` berisi data respons detail yang dibutuhkan service berikutnya.
-- `prepare(_:detail:)` dipanggil saat Konfirmasi, sebelum PIN: jalankan semua service pemeriksaan host di sini.
-  `detail` = `context` produk yang dibeli. Kembalikan tipe milik host yang conform ke `MutualFundPreparation`
-  berisi semua data yang dibutuhkan service PIN dan ACK (termasuk bagian `detail` yang masih diperlukan). Throw =
-  host menampilkan error lewat `presentError(_:)`. `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di
-  toggle "Sudah termasuk biaya transaksi" (nyala sejak awal).
-- `submit(_:preparation:pin:)` menjalankan service PIN lalu ACK dengan `preparation` hasil `prepare` terakhir untuk
-  request yang sama; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
+- `prepare(_:detail:)` dipanggil saat Konfirmasi langkah 3 (kartu terkunci + spinner): jalankan service pemeriksaan
+  nominal lalu ringkasan pembelian. `detail` = `context` produk yang dibeli. Kembalikan
+  `MutualFundPreparationResponse`: `tips` dari ringkasan (nil bila tidak ada) dan tipe milik host yang conform ke
+  `MutualFundPreparation` berisi data yang dibutuhkan langkah berikutnya (termasuk bagian `detail` yang masih
+  diperlukan). Throw = host menampilkan error lewat `presentError(_:)`. `MutualFundPurchaseRequest.isFeeIncluded` =
+  pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala sejak awal).
+- Ada `tips`: package menampilkan sheet konfirmasi berisi teks tips. Konfirmasi = sheet ditutup, kartu terkunci +
+  spinner, lalu `validatePurchase(_:preparation:)`; Batalkan = kembali ke kartu, Konfirmasi berikutnya memanggil
+  `prepare` lagi. Tanpa `tips` (nil/kosong): `validatePurchase` langsung dalam Konfirmasi yang sama.
+- `validatePurchase(_:preparation:)` menjalankan service validasi pembelian dan mengembalikan data untuk PIN dan ACK
+  (boleh `preparation` yang sama bila validasi tidak menambah data). Throw = `presentError(_:)`, PIN tidak dibuka.
+- `submit(_:preparation:pin:)` menjalankan service PIN lalu ACK dengan `preparation` hasil `validatePurchase`
+  terakhir untuk request yang sama; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
   `.acknowledgement(message:)`. `successID` dari `MutualFundReceipt` dikirim package ke gateway.
 - Package hanya menyimpan dan meneruskan `context` dan `preparation` tanpa membaca isinya, jadi ukuran dan nama field
   BE bebas. Cast kembali ke tipe host (`as?`). Umurnya mengikuti kartu: ganti rekening, nominal, toggle biaya,

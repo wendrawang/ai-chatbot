@@ -24,6 +24,11 @@ final class MutualFundServiceDouble: MutualFundService {
     /// Jawaban S&K berurutan; habis = `termsResult`.
     var termsReplies: [MutualFundReply<String>] = []
     var prepareError: Error?
+    /// Tips yang dikembalikan `prepare`; nil = tanpa tips, validasi langsung berjalan.
+    var prepareTips: String?
+    var validationPurchaseError: Error?
+    /// Dipanggil saat `validatePurchase` menunggu host, untuk memeriksa kartu selama validasi.
+    var beforeValidatePurchase: (() async -> Void)?
     /// Dipanggil saat `prepare` menunggu host, untuk meniru perubahan form atau percakapan selama pemeriksaan.
     var beforePrepare: (() async -> Void)?
     var submitResult: Result<MutualFundReceipt, Error> = .success(MutualFundFixture.receipt)
@@ -34,7 +39,9 @@ final class MutualFundServiceDouble: MutualFundService {
     private(set) var submittedRequests: [MutualFundPurchaseRequest] = []
     /// Produk asal data detail yang diterima setiap `prepare`.
     private(set) var preparedDetails: [String] = []
-    /// Nomor hasil pemeriksaan yang diterima setiap `submit`.
+    /// Nomor hasil pemeriksaan yang diterima setiap `validatePurchase`.
+    private(set) var validatedPreparations: [Int] = []
+    /// Nomor hasil pemeriksaan yang diterima setiap `submit`; hasil validasi = nomor pemeriksaan + 100.
     private(set) var submittedPreparations: [Int] = []
     private(set) var presentedErrorCount = 0
     private(set) var openedDocuments: [MutualFundDocument] = []
@@ -70,8 +77,8 @@ final class MutualFundServiceDouble: MutualFundService {
         return try reply.result.get()
     }
 
-    func terms(productID: String) async throws -> String {
-        calls.append("terms:\(productID)")
+    func terms() async throws -> String {
+        calls.append("terms")
         guard !termsReplies.isEmpty else { return try termsResult.get() }
         let reply = termsReplies.removeFirst()
         try? await Task.sleep(nanoseconds: reply.delay)
@@ -81,13 +88,25 @@ final class MutualFundServiceDouble: MutualFundService {
     func prepare(
         _ request: MutualFundPurchaseRequest,
         detail: any MutualFundDetailContext
-    ) async throws -> any MutualFundPreparation {
+    ) async throws -> MutualFundPreparationResponse {
         preparedRequests.append(request)
         preparedDetails.append((detail as? MutualFundDetailContextDouble)?.productID ?? String())
         let preparation = MutualFundPreparationDouble(number: preparedRequests.count)
         await beforePrepare?()
         if let prepareError { throw prepareError }
-        return preparation
+        return MutualFundPreparationResponse(tips: prepareTips, preparation: preparation)
+    }
+
+    func validatePurchase(
+        _ request: MutualFundPurchaseRequest,
+        preparation: any MutualFundPreparation
+    ) async throws -> any MutualFundPreparation {
+        calls.append("validatePurchase")
+        let number = (preparation as? MutualFundPreparationDouble)?.number ?? .zero
+        validatedPreparations.append(number)
+        await beforeValidatePurchase?()
+        if let validationPurchaseError { throw validationPurchaseError }
+        return MutualFundPreparationDouble(number: number + 100)
     }
 
     func submit(

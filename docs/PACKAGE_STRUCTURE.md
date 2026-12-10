@@ -308,11 +308,13 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   langkah selesai = centang hijau).
 - Semua request dipanggil FE lewat `MutualFundService` milik host: `validate()` lebih dulu (throw = kartu
   tidak tampil, host menampilkan alasannya), lalu `products()`, `detail` saat produk dipilih,
-  `accounts(currencyCode:)` dan `terms(productID:)` saat sheet-nya
-  dibuka (`currencyCode` = mata uang produk terpilih), `prepare` sebelum PIN, `submit` dengan PIN. Produk yang
+  `accounts(currencyCode:)` dan `terms()` saat sheet-nya
+  dibuka (`currencyCode` = mata uang produk terpilih), `prepare` lalu `validatePurchase` sebelum PIN, `submit` dengan
+  PIN. Produk yang
   request detailnya masih berjalan tidak diminta lagi. Data host dibawa antarlangkah sebagai nilai tertutup:
   `MutualFundDetailContext` dari detail (cache per produk) ke `prepare`, lalu `MutualFundPreparation` dari `prepare`
-  ke `submit` (disimpan bersama request yang diperiksa di `MutualFundPreparedPurchase`, dibuang bersama request itu). Dokumen, link S&K, dan bukti transaksi
+  ke `validatePurchase` dan hasilnya ke `submit` (disimpan bersama request yang diperiksa di
+  `MutualFundPreparedPurchase`, dibuang bersama request itu). Dokumen, link S&K, dan bukti transaksi
   diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
 - `products()` = satu daftar penuh dari BE. Tiap produk membawa nama jenis, mata uang, metrik, NAB, nama, dan flag
   di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana. Jenis urut kemunculan pertama di BE dan
@@ -330,7 +332,9 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   (`SelectField`, kosong sampai dipilih dari sheet, tanpa rekening bawaan), nominal (`AmountField`:
   `UITextField` yang memformat setiap ketikan, pemisah ribuan/desimal sesuai bahasa, pecahan maksimal dua digit),
   S&K (sheet tinggi maksimum berisi `HTMLContent` + tombol Setuju di bawah), biaya sudah termasuk (selalu aktif).
-  Konfirmasi = `prepare` dengan spinner; gagal = error host, sukses = sheet PIN
+  Konfirmasi = `prepare` (isi kartu tetap terlihat tapi terkunci, Konfirmasi jadi spinner); gagal = error host. Ada
+  tips = sheet konfirmasi tips (`ConfirmationPrompt`); Konfirmasi tips = `validatePurchase` dengan kartu terkunci,
+  Batalkan = kembali ke kartu. Tanpa tips = `validatePurchase` langsung. Validasi lolos = sheet PIN
   (`TransactionPIN`, bersama Surat Referensi). PIN ditolak = pesan di bawah titik; ACK gagal = sheet ditutup lalu
   error host. Sukses = kartu hasil dengan "Lihat Bukti Transaksi" (deeplink host) dan `success-id` ke gateway.
 - Grafik tidak ada di desain terbaru; `LineChart` dan `ChoiceChip` sudah dihapus.
@@ -346,13 +350,14 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
 Features/Chat/Intents/
 ├── Models/TransactionPIN.swift   (panjang dan validasi PIN, dipakai Surat Referensi dan reksa dana)
 └── MutualFund/
-    ├── Extensions/   (copy per jenis/langkah, MutualFundFlow+Review, MutualFundFlow+Purchase)
+    ├── Extensions/   (copy per jenis/langkah, MutualFundFlow+Review, MutualFundFlow+Purchase,
+    │                  MutualFundFlow+Confirmation)
     ├── Formatting/   (MutualFundFormat, MutualFundAllocationColors)
     ├── Models/       (model host publik, MutualFundCatalog, MutualFundListing, MutualFundReview, MutualFundPurchase,
     │                  MutualFundState, MutualFundFlow)
     ├── Protocols/MutualFundService.swift
     └── Views/        (MutualFundCard, CatalogSection, ReviewSection, PurchaseSection, StepActions, ProductHeader,
-                       DocumentList, StatusCard, ChoiceSheet, TermsSheet, PINSheet, Failure)
+                       DocumentList, StatusCard, ChoiceSheet, TermsSheet, TipsSheet, PINSheet, Failure)
 ```
 
 Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`. Bersama

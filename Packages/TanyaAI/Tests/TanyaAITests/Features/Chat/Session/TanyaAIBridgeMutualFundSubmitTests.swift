@@ -115,7 +115,7 @@ struct TanyaAIBridgeMutualFundSubmitTests {
         if isPrepareFailure {
             fixture.service.prepareError = URLError(.badServerResponse)
         }
-        let isReady = await flow.prepare()
+        let isReady = await flow.prepare() == .pin
 
         #expect(!isReady)
         #expect(fixture.service.presentedErrorCount == 0)

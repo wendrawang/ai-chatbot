@@ -94,17 +94,9 @@ struct ChatSheetModifier: ViewModifier {
                     onSubmit: { try await bridge.submitReferenceLetter(pin: $0, messageID: id) }
                 )
             }
-        case .mutualFundChoices(let id, let field):
+        case .mutualFundChoices(let id, _), .mutualFundTerms(let id), .mutualFundTips(let id), .mutualFundPIN(let id):
             if let flow = bridge.mutualFunds[id] {
-                MutualFundChoiceSheet(flow: flow, field: field, onClose: close)
-            }
-        case .mutualFundTerms(let id):
-            if let flow = bridge.mutualFunds[id] {
-                MutualFundTermsSheet(flow: flow, onClose: close)
-            }
-        case .mutualFundPIN(let id):
-            if let flow = bridge.mutualFunds[id] {
-                MutualFundPINSheet(
+                MutualFundSheetContent(
                     flow: flow,
                     activeSheet: $sheet,
                     item: sheet,

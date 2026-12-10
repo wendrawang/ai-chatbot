@@ -117,3 +117,4 @@
 "mutualFund.purchased.history" = "Kamu telah melakukan pembelian Reksa Dana.";
 "intent.receipt" = "Lihat Bukti Transaksi";
 "mutualFund.cancelled" = "Kamu membatalkan pembelian reksa dana.";
+"mutual.fund.tips.title" = "Konfirmasi Pembelian";

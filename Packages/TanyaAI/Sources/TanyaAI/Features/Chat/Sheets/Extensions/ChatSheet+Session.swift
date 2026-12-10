@@ -14,7 +14,8 @@ extension ChatSheet {
             return session == attachmentSession
         case .leaveAgent(let session):
             return session == leaveSession
-        case .referenceLetterChoices, .referenceLetterPIN, .mutualFundChoices, .mutualFundTerms, .mutualFundPIN:
+        case .referenceLetterChoices, .referenceLetterPIN, .mutualFundChoices, .mutualFundTerms, .mutualFundTips,
+            .mutualFundPIN:
             // Sheet intent mengikuti percakapan chat, bukan sesi live agent.
             return true
         }

@@ -35,7 +35,7 @@ struct ReferenceLetterSheetContent: View {
 
     var body: some View {
         switch item {
-        case .attachment, .leaveAgent, .mutualFundChoices, .mutualFundTerms, .mutualFundPIN:
+        case .attachment, .leaveAgent, .mutualFundChoices, .mutualFundTerms, .mutualFundTips, .mutualFundPIN:
             EmptyView()
         case .referenceLetterChoices(_, let field):
             IntentFormOptions(

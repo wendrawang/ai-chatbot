@@ -10,8 +10,8 @@ import XCTest
 /// `--mutual-fund-demo`: pesan bot membuka kartu reksa dana tiga langkah. Langkah 1: lima produk dulu lalu
 /// "Tampilkan lebih banyak/sedikit", jenis dan mata uang lewat bottom sheet, peringatan risiko untuk saham, "Batalkan"
 /// mengakhiri form. Langkah 2: informasi produk. Langkah 3: sumber dana, nominal, S&K di sheet ("Setuju" aktif setelah
-/// digulir sampai bawah), toggle biaya bisa dimatikan, Konfirmasi membuka PIN, lalu kartu hasil dengan "Lihat Bukti
-/// Transaksi". Validasi ditolak = kartu tidak tampil. PIN di sini PIN tiruan sandbox.
+/// digulir sampai bawah), toggle biaya bisa dimatikan, Konfirmasi membuka sheet tips, Konfirmasi tips membuka PIN, lalu
+/// kartu hasil dengan "Lihat Bukti Transaksi". Validasi ditolak = kartu tidak tampil. PIN di sini PIN tiruan sandbox.
 final class MutualFundUITests: XCTestCase {
     private let application = XCUIApplication()
 
@@ -81,7 +81,8 @@ final class MutualFundUITests: XCTestCase {
         capture("mutual-fund-purchase")
 
         tapConfirm()
-        XCTAssertTrue(application.buttons["pin.digit.1"].waitForExistence(timeout: 5), "PIN setelah pemeriksaan")
+        confirmTips()
+        XCTAssertTrue(application.buttons["pin.digit.1"].waitForExistence(timeout: 5), "PIN setelah validasi")
         capture("mutual-fund-pin")
         for digit in "123456" {
             application.buttons["pin.digit.\(digit)"].tap()
@@ -178,6 +179,15 @@ private extension MutualFundUITests {
         let cancel = application.buttons["chat.intent.cancel"]
         application.revealReferenceLetter(cancel)
         cancel.tap()
+    }
+
+    /// Sheet tips dari pemeriksaan host; Konfirmasi menutupnya lalu PIN terbuka setelah validasi.
+    func confirmTips() {
+        let sheet = element("sheet")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "tips setelah pemeriksaan")
+        XCTAssertTrue(sheet.staticTexts["Purchase Confirmation"].exists)
+        capture("mutual-fund-tips")
+        sheet.buttons["confirmation.confirm"].tap()
     }
 
     func tapConfirm() {
