@@ -25,6 +25,7 @@ public struct ChatScreen<Content: View>: View {
     @State private var latestJumpID: UUID?
     /// Bottom sheet yang sedang tampil; nil = tertutup.
     @State private var sheet: ChatSheet?
+    @State private var sheetRequest: ChatSheet?
     @State private var snackbar: SnackbarMessage?
     private let isEnabled: Bool
     private let welcome: WelcomeContent?
@@ -61,6 +62,7 @@ public struct ChatScreen<Content: View>: View {
         .modifier(
             ChatSheetModifier(
                 sheet: $sheet,
+                request: $sheetRequest,
                 bridge: bridge,
                 isEnabled: isEnabled,
                 attachmentSession: isAgentSession ? bridge.agentSessionKey : nil,
@@ -122,7 +124,7 @@ public struct ChatScreen<Content: View>: View {
             content: content,
             actions: actions,
             intents: bridge.intentCards(for: item, isEnabled: isEnabled),
-            onSheet: { sheet = bridge.openableSheet($0, isEnabled: isEnabled) ?? sheet }
+            onSheet: { sheetRequest = $0 }
         )
         .id(item.id)
         .designColors(colors)

@@ -18,6 +18,9 @@ import SwiftUI
 struct ChatSheetModifier: ViewModifier {
     @Environment(\.locale) private var locale
     @Binding private var sheet: ChatSheet?
+    /// Sheet yang diminta kartu, termasuk hasil Konfirmasi yang tiba belakangan; dibuka lewat `open(_:)` lalu
+    /// dikosongkan. Nil = tidak ada permintaan.
+    @Binding private var request: ChatSheet?
     @ObservedObject private var bridge: TanyaAIBridge
     /// Picker sistem yang sedang terbuka; nil = tertutup.
     @State private var source: ChatAttachmentSource?
@@ -26,8 +29,8 @@ struct ChatSheetModifier: ViewModifier {
     /// modifier dari saat picker dibuka; state selalu dibaca dari nilai terbaru, jadi hasil picker lama (mis. foto
     /// yang masih dimuat) tidak lolos setelah picker sesi lain dibuka.
     @State private var pickerSession: AgentSessionKey?
-    /// Salinan `isEnabled` terbaru untuk callback yang selesai belakangan (validasi tips), dengan alasan yang sama
-    /// seperti `pickerSession`.
+    /// Salinan `isEnabled` terbaru untuk permintaan sheet yang tiba belakangan (Konfirmasi, validasi tips), dengan
+    /// alasan yang sama seperti `pickerSession`.
     @State private var isPageEnabled: Bool
     /// Halaman chat aktif dari host; false = sheet kartu tidak dibuka.
     private let isEnabled: Bool
@@ -42,6 +45,7 @@ struct ChatSheetModifier: ViewModifier {
 
     init(
         sheet: Binding<ChatSheet?>,
+        request: Binding<ChatSheet?>,
         bridge: TanyaAIBridge,
         isEnabled: Bool,
         attachmentSession: AgentSessionKey?,
@@ -51,6 +55,7 @@ struct ChatSheetModifier: ViewModifier {
         onLeave: @escaping (AgentSessionKey) -> Void
     ) {
         _sheet = sheet
+        _request = request
         _bridge = ObservedObject(wrappedValue: bridge)
         _isPageEnabled = State(initialValue: isEnabled)
         self.isEnabled = isEnabled
@@ -72,6 +77,7 @@ struct ChatSheetModifier: ViewModifier {
             .onChange(of: attachmentSession) { closeStale(attachmentSession: $0, leaveSession: leaveSession) }
             .onChange(of: leaveSession) { closeStale(attachmentSession: attachmentSession, leaveSession: $0) }
             .onChange(of: isEnabled) { isPageEnabled = $0 }
+            .onChange(of: request) { _ in openRequested() }
             .onChange(of: bridge.conversationID) { _ in closeIntentSheet() }
             .onChange(of: isIntentCompleted) { isCompleted in
                 if isCompleted { closeIntentSheet() }
@@ -111,7 +117,7 @@ struct ChatSheetModifier: ViewModifier {
                     item: sheet,
                     isSubmitting: bridge.isSubmittingMutualFund(messageID: id),
                     onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) },
-                    onValidated: { openMutualFundPIN(messageID: id) }
+                    onValidated: { open(.mutualFundPIN(messageID: id)) }
                 )
             }
         }
@@ -184,13 +190,17 @@ private extension ChatSheetModifier {
         sheet = nil
     }
 
-    /// Validasi setelah tips lolos: PIN lewat gerbang yang sama dengan Konfirmasi tanpa tips (halaman aktif, sesi
-    /// siap, pesan belum selesai), hanya bila kartu masih menunggu PIN dan belum ada sheet lain.
-    func openMutualFundPIN(messageID: String) {
-        guard sheet == nil, bridge.pendingMutualFund(messageID: messageID) != nil,
-            let next = bridge.openableSheet(.mutualFundPIN(messageID: messageID), isEnabled: isPageEnabled)
-        else { return }
-        sheet = next
+    func openRequested() {
+        guard let request else { return }
+        self.request = nil
+        open(request)
+    }
+
+    /// Satu gerbang untuk semua sheet dari kartu, termasuk tips atau PIN dari Konfirmasi dan PIN setelah tips. Nilai
+    /// dibaca saat hasil tiba, bukan saat request dimulai: sheet kartu lain yang sedang tampil tidak tertimpa, dan
+    /// hasil untuk halaman nonaktif, sesi yang tidak siap, atau kartu yang tidak lagi menunggu transaksi diabaikan.
+    func open(_ candidate: ChatSheet) {
+        sheet = bridge.openableSheet(candidate, over: sheet, isEnabled: isPageEnabled) ?? sheet
     }
 
     /// Penolakan diteruskan ke snackbar halaman chat; sheet sumber tidak dibuka lagi (keputusan user). Diabaikan bila
