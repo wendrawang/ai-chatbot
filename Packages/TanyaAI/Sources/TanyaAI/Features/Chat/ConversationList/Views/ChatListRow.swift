@@ -48,9 +48,7 @@ struct ChatListRow<Content: View>: View {
         case .liveAgentNotice(let notice, let isLeaveEnabled):
             LiveAgentNoticeCard(kind: notice.kind, isLeaveEnabled: isLeaveEnabled, onLeave: actions.onLeaveAgentQueue)
         case .agentTyping:
-            // TODO: Desain indikator mengetik belum ada di Figma; sementara teks miring tanpa ikon.
-            StatusCaption(text: String(ChatCopy.liveAgentTyping, locale: locale), isItalic: true)
-                .accessibilityIdentifier(ChatElementIdentifier.agentTyping)
+            agentTyping
         case .answerLoading:
             answerLoading
         case .content:
@@ -62,7 +60,7 @@ struct ChatListRow<Content: View>: View {
 // MARK: - Status
 
 private extension ChatListRow {
-    /// Titik berdenyut tanpa teks selama bot menyiapkan jawaban, supaya layar tidak terkesan diam; copy hanya untuk
+    /// Titik memantul tanpa teks selama bot menyiapkan jawaban, supaya layar tidak terkesan diam; copy hanya untuk
     /// VoiceOver.
     var answerLoading: some View {
         TypingDots()
@@ -70,6 +68,16 @@ private extension ChatListRow {
             .accessibilityElement()
             .accessibilityLabel(String(ChatCopy.answerLoading, locale: locale))
             .accessibilityIdentifier(ChatElementIdentifier.answerLoading)
+    }
+
+    /// Titik kecil berwarna di kiri teks status selama agen mengetik; dibacakan sebagai satu elemen.
+    var agentTyping: some View {
+        HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+            TypingDots(style: .inline)
+            StatusCaption(text: String(ChatCopy.liveAgentTyping, locale: locale), isItalic: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(ChatElementIdentifier.agentTyping)
     }
 }
 
