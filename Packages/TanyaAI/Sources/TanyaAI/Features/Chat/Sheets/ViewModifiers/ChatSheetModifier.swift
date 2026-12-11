@@ -34,6 +34,8 @@ struct ChatSheetModifier: ViewModifier {
     /// Lampiran ditolak (format atau ukuran) dari picker sesi yang masih berlaku.
     private let onReject: (ChatAttachmentRejection) -> Void
     private let onLeave: (AgentSessionKey) -> Void
+    /// Gerbang sheet kartu milik halaman, untuk PIN setelah konfirmasi disetujui.
+    private let onOpen: (ChatSheet) -> Void
 
     init(
         sheet: Binding<ChatSheet?>,
@@ -42,7 +44,8 @@ struct ChatSheetModifier: ViewModifier {
         leaveSession: AgentSessionKey?,
         onPick: @escaping (URL) -> Void,
         onReject: @escaping (ChatAttachmentRejection) -> Void,
-        onLeave: @escaping (AgentSessionKey) -> Void
+        onLeave: @escaping (AgentSessionKey) -> Void,
+        onOpen: @escaping (ChatSheet) -> Void
     ) {
         _sheet = sheet
         _bridge = ObservedObject(wrappedValue: bridge)
@@ -51,6 +54,7 @@ struct ChatSheetModifier: ViewModifier {
         self.onPick = onPick
         self.onReject = onReject
         self.onLeave = onLeave
+        self.onOpen = onOpen
     }
 
     func body(content: Content) -> some View {
@@ -94,22 +98,16 @@ struct ChatSheetModifier: ViewModifier {
                     onSubmit: { try await bridge.submitReferenceLetter(pin: $0, messageID: id) }
                 )
             }
-        case .mutualFundChoices(let id, let field):
+        case .mutualFundChoices(let id, _), .mutualFundTerms(let id), .mutualFundConfirmation(let id),
+            .mutualFundPIN(let id):
             if let flow = bridge.mutualFunds[id] {
-                MutualFundChoiceSheet(flow: flow, field: field, onClose: close)
-            }
-        case .mutualFundTerms(let id):
-            if let flow = bridge.mutualFunds[id] {
-                MutualFundTermsSheet(flow: flow, onClose: close)
-            }
-        case .mutualFundPIN(let id):
-            if let flow = bridge.mutualFunds[id] {
-                MutualFundPINSheet(
+                MutualFundSheetContent(
                     flow: flow,
                     activeSheet: $sheet,
                     item: sheet,
                     isSubmitting: bridge.isSubmittingMutualFund(messageID: id),
-                    onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) }
+                    onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) },
+                    onValidated: { onOpen(.mutualFundPIN(messageID: id)) }
                 )
             }
         }
@@ -117,14 +115,8 @@ struct ChatSheetModifier: ViewModifier {
 
     /// Sheet PIN terkunci selama host memeriksa PIN.
     private var isDismissable: Bool {
-        switch sheet {
-        case .referenceLetterPIN(let id):
-            return !bridge.isSubmittingReferenceLetter(messageID: id)
-        case .mutualFundPIN(let id):
-            return !bridge.isSubmittingMutualFund(messageID: id)
-        default:
-            return true
-        }
+        guard let sheet else { return true }
+        return !bridge.isLocked(sheet)
     }
 
     private var isIntentCompleted: Bool {

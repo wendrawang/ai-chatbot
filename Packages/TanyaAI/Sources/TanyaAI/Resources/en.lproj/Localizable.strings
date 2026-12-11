@@ -117,3 +117,4 @@
 "mutualFund.purchased.history" = "You purchased a mutual fund.";
 "intent.receipt" = "View Transaction Receipt";
 "mutualFund.cancelled" = "You cancelled the mutual fund purchase.";
+"mutual.fund.confirmation.title" = "Purchase Confirmation";

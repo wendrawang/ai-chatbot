@@ -114,17 +114,32 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
 - Tanpa rekening bawaan: sumber dana kosong saat langkah 3 dibuka; `accounts(currencyCode:)` saat sheet sumber dana
   dibuka.
   `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
-  dana dengan mata uang itu.
-- `terms(productID:)` mengembalikan HTML S&K apa adanya; link di dalamnya masuk ke `openLink(_:)`.
+  dana dengan mata uang itu. Tiap rekening dikembalikan sebagai `MutualFundAccountResponse`: `account` untuk sheet dan
+  `context`, yaitu tipe milik host yang conform ke `MutualFundAccountContext` berisi objek rekening BE utuh.
+- `terms()` mengembalikan `MutualFundTermsResponse`: `html` S&K apa adanya (kode S&K milik host, tidak bergantung
+  produk; link di dalamnya masuk ke `openLink(_:)`) dan `context`, yaitu tipe milik host yang conform ke
+  `MutualFundTermsContext` berisi objek S&K BE yang wajib ikut ke ACK. S&K hanya bisa disetujui setelah berhasil
+  dimuat.
 - `detail(productID:)` mengembalikan `MutualFundDetailResponse`: `detail` untuk ditampilkan dan `context`, yaitu tipe
   milik host yang conform ke `MutualFundDetailContext` berisi data respons detail yang dibutuhkan service berikutnya.
-- `prepare(_:detail:)` dipanggil saat Konfirmasi, sebelum PIN: jalankan semua service pemeriksaan host di sini.
-  `detail` = `context` produk yang dibeli. Kembalikan tipe milik host yang conform ke `MutualFundPreparation`
-  berisi semua data yang dibutuhkan service PIN dan ACK (termasuk bagian `detail` yang masih diperlukan). Throw =
-  host menampilkan error lewat `presentError(_:)`. `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di
-  toggle "Sudah termasuk biaya transaksi" (nyala sejak awal).
-- `submit(_:preparation:pin:)` menjalankan service PIN lalu ACK dengan `preparation` hasil `prepare` terakhir untuk
-  request yang sama; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
+- `prepare(_:detail:account:terms:)` dipanggil saat Konfirmasi langkah 3 (kartu terkunci + spinner): jalankan service
+  pemeriksaan nominal lalu ringkasan pembelian. `detail` = `context` produk yang dibeli, `account` = `context`
+  rekening terpilih, `terms` = `context` S&K yang disetujui. Kembalikan
+  `MutualFundPreparationResponse`: `confirmation` (teks konfirmasi dari ringkasan, nil bila tidak ada) dan tipe
+  milik host yang conform ke `MutualFundPreparation` berisi data yang dibutuhkan langkah berikutnya (termasuk
+  bagian `detail`, `account`, dan `terms` yang masih diperlukan). Package meneruskan objek ini ke `validatePurchase`,
+  dan hasil validasi ke `submit`, jadi rekening, produk, dan S&K tidak perlu diminta ulang. Throw = host menampilkan error lewat
+  `presentError(_:)`.
+  `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala
+  sejak awal). `productID` dan `accountID` berupa `id` string dari model TanyaAI, dipakai package untuk mencocokkan
+  data; bila BE butuh tipe lain (mis. product code integer), ambil dari `detail` atau `account`.
+- Ada `confirmation`: package menampilkan sheet konfirmasi berisi teks itu. Konfirmasi = sheet ditutup, kartu terkunci +
+  spinner, lalu `validatePurchase(_:preparation:)`; Batalkan = kembali ke kartu, Konfirmasi berikutnya memanggil
+  `prepare` lagi. Tanpa `confirmation` (nil/kosong/spasi): `validatePurchase` langsung dalam Konfirmasi yang sama.
+- `validatePurchase(_:preparation:)` menjalankan service validasi pembelian dan mengembalikan data untuk PIN dan ACK
+  (boleh `preparation` yang sama bila validasi tidak menambah data). Throw = `presentError(_:)`, PIN tidak dibuka.
+- `submit(_:preparation:pin:)` menjalankan service PIN lalu ACK dengan `preparation` hasil `validatePurchase`
+  terakhir untuk request yang sama; PIN ditolak = `MutualFundSubmissionError.pinVerification(message:)`, ACK gagal =
   `.acknowledgement(message:)`. `successID` dari `MutualFundReceipt` dikirim package ke gateway.
 - Package hanya menyimpan dan meneruskan `context` dan `preparation` tanpa membaca isinya, jadi ukuran dan nama field
   BE bebas. Cast kembali ke tipe host (`as?`). Umurnya mengikuti kartu: ganti rekening, nominal, toggle biaya,

@@ -11,7 +11,7 @@ import SwiftUI
 /// Langkah pembelian (sketch 2 Des 2026): kepala produk, sumber dana (kosong sampai dipilih; daftar di bottom
 /// sheet), nominal, pemberitahuan, kartu syarat & ketentuan (bottom sheet HTML, centang hijau setelah disetujui),
 /// toggle biaya (nyala sejak awal, bisa diubah, ikut dikirim), lalu "Batalkan" (kembali ke informasi produk) dan
-/// "Konfirmasi" (pemeriksaan host lalu PIN).
+/// "Konfirmasi" (pemeriksaan host, konfirmasi bila ada, validasi, lalu PIN).
 @MainActor
 struct MutualFundPurchaseSection: View {
     @Environment(\.locale) private var locale
@@ -122,11 +122,11 @@ private extension MutualFundPurchaseSection {
 // MARK: - Actions
 
 private extension MutualFundPurchaseSection {
-    /// Pemeriksaan host dulu; sheet PIN dibuka hanya setelah sukses.
+    /// Pemeriksaan host dulu; lolos = sheet konfirmasi (bila ada) atau PIN.
     func confirm() {
         Task {
-            guard await flow.prepare() else { return }
-            onSheet(.pin)
+            guard let sheet = await flow.prepare() else { return }
+            onSheet(sheet)
         }
     }
 }

@@ -22,30 +22,46 @@ public protocol MutualFundService: AnyObject {
     func detail(productID: String) async throws -> MutualFundDetailResponse
 
     /// Daftar rekening sumber dana untuk mata uang produk terpilih (`currencyCode`), diambil saat pilihan sumber dana
-    /// dibuka.
-    func accounts(currencyCode: String) async throws -> [MutualFundAccount]
+    /// dibuka. Tiap rekening membawa data host (`context`) yang diteruskan ke `prepare` bila rekening itu dipilih.
+    func accounts(currencyCode: String) async throws -> [MutualFundAccountResponse]
 
-    /// Syarat & ketentuan produk berbentuk HTML, diambil saat sheet syarat & ketentuan dibuka.
-    func terms(productID: String) async throws -> String
+    /// Syarat & ketentuan pembelian reksa dana berbentuk HTML, diambil saat sheet syarat & ketentuan dibuka, beserta
+    /// data host (`context`) yang diteruskan ke `prepare` setelah nasabah menyetujuinya. Kode S&K milik host, jadi
+    /// tidak bergantung pada produk.
+    func terms() async throws -> MutualFundTermsResponse
 
-    /// Pemeriksaan pembelian sebelum PIN (mis. nominal minimum, saldo). `detail` = `context` dari `detail(productID:)`
-    /// produk yang dibeli. Kembalikan semua data yang dibutuhkan service PIN dan ACK, termasuk bagian `detail` yang
-    /// masih diperlukan. Throw = sheet PIN tidak dibuka dan `presentError(_:)` dipanggil.
+    /// "Konfirmasi" langkah pembelian: pemeriksaan nominal lalu ringkasan pembelian. `detail` = `context` dari
+    /// `detail(productID:)` produk yang dibeli; `account` = `context` rekening terpilih dari `accounts(currencyCode:)`;
+    /// `terms` = `context` S&K yang disetujui dari `terms()`. Kembalikan teks konfirmasi dari ringkasan (nil bila
+    /// tidak ada) beserta semua data yang dibutuhkan langkah berikutnya, termasuk bagian `detail`, `account`, dan
+    /// `terms` yang masih diperlukan `validatePurchase` dan `submit` (mis. objek S&K untuk ACK).
+    /// Throw = `presentError(_:)`.
     func prepare(
         _ request: MutualFundPurchaseRequest,
-        detail: any MutualFundDetailContext
+        detail: any MutualFundDetailContext,
+        account: any MutualFundAccountContext,
+        terms: any MutualFundTermsContext
+    ) async throws -> MutualFundPreparationResponse
+
+    /// Validasi pembelian setelah nasabah menyetujui konfirmasi (langsung setelah `prepare` bila tanpa konfirmasi).
+    /// `preparation` = hasil `prepare` untuk `request` yang sama. Kembalikan data yang dibutuhkan service PIN dan ACK;
+    /// boleh `preparation` yang sama bila validasi tidak menambah data. Throw = sheet PIN tidak dibuka dan
+    /// `presentError(_:)` dipanggil.
+    func validatePurchase(
+        _ request: MutualFundPurchaseRequest,
+        preparation: any MutualFundPreparation
     ) async throws -> any MutualFundPreparation
 
     /// Host memverifikasi PIN memakai mekanisme existing, lalu mengirim ACK hanya setelah sukses. `preparation` = hasil
-    /// `prepare` terakhir untuk `request` yang sama. PIN diteruskan sekali dan tidak boleh disimpan atau dicatat.
-    /// Petakan kegagalan ke `MutualFundSubmissionError`.
+    /// `validatePurchase` terakhir untuk `request` yang sama. PIN diteruskan sekali dan tidak boleh disimpan atau
+    /// dicatat. Petakan kegagalan ke `MutualFundSubmissionError`.
     func submit(
         _ request: MutualFundPurchaseRequest,
         preparation: any MutualFundPreparation,
         pin: String
     ) async throws -> MutualFundReceipt
 
-    /// Host menampilkan error miliknya (bottom sheet/snackbar existing), mis. pemeriksaan sebelum PIN atau ACK gagal.
+    /// Host menampilkan error miliknya (bottom sheet/snackbar existing), mis. pemeriksaan, validasi, atau ACK gagal.
     func presentError(_ error: Error)
 
     /// Host mengunduh lalu menampilkan dokumen (mis. prospektus PDF) dengan flow existing.
