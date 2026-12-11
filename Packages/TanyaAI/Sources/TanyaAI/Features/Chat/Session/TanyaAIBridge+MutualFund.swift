@@ -28,7 +28,7 @@ extension TanyaAIBridge {
         let flow = MutualFundFlow(
             service: service,
             onEligibleToTransact: { [weak self] sender in
-                self?.isEligibleToTransact(sender, messageID: message.id) ?? false
+                self?.didEligibleToTransact(sender, messageID: message.id) ?? false
             },
             onChange: { [weak self] sender, state in
                 guard let self, self.mutualFunds[message.id] === sender else { return }
@@ -86,7 +86,7 @@ extension TanyaAIBridge {
 
 private extension TanyaAIBridge {
     /// Sesi masih siap dan kartu `flow` masih menunggu transaksi untuk pesan ini.
-    func isEligibleToTransact(_ flow: MutualFundFlow, messageID: String) -> Bool {
+    func didEligibleToTransact(_ flow: MutualFundFlow, messageID: String) -> Bool {
         isReady && pendingMutualFund(messageID: messageID) === flow
     }
 
