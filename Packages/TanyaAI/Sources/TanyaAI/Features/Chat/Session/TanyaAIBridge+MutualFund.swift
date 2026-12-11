@@ -40,11 +40,12 @@ extension TanyaAIBridge {
         Task { await flow.start() }
     }
 
-    /// Kartu yang pesannya sudah selesai (status bukan aktif atau punya `success-id`, dari stream maupun history) tidak
-    /// bisa transaksi lagi: data pembelian host-nya dilepas. Kartu yang masih menunggu PIN tidak tersentuh.
-    func releaseFinishedMutualFunds() {
-        messages
-            .filter { mutualFunds[$0.id] != nil && ($0.status != .active || $0.successID != nil) }
+    /// Kartu dari pesan yang baru digabung (`incoming`, dari stream maupun history) yang sudah selesai (status bukan
+    /// aktif atau punya `success-id`) tidak bisa transaksi lagi: data pembelian host-nya dilepas. Hanya pesan baru yang
+    /// diperiksa supaya pesan biasa tidak memindai seluruh riwayat; kartu yang masih menunggu PIN tidak tersentuh.
+    func releaseFinishedMutualFunds(among incoming: [ChatMessage]) {
+        incoming
+            .filter { mutualFunds[$0.id] != nil && pendingMutualFund(messageID: $0.id) == nil }
             .forEach { mutualFunds[$0.id]?.releasePurchaseData() }
     }
 

@@ -37,8 +37,9 @@ extension MutualFundFlow {
     }
 
     /// Pesan kartu selesai di luar ACK lokal (`success-id` dari stream/history): data pembelian host tidak dipakai
-    /// lagi, jadi dilepas.
+    /// lagi, jadi dilepas. Sudah bersih = tidak ada perubahan yang diumumkan ke tampilan.
     func releasePurchaseData() {
+        guard isHoldingPurchaseData else { return }
         preparedPurchase = nil
         clearPurchaseSession()
     }
@@ -138,6 +139,12 @@ extension MutualFundFlow {
 // MARK: - Helpers
 
 extension MutualFundFlow {
+    /// Masih ada data pembelian (hasil pemeriksaan, rekening, atau S&K) yang bisa dilepas.
+    var isHoldingPurchaseData: Bool {
+        preparedPurchase != nil || accountOptions != nil || terms != nil || !accountContexts.isEmpty
+            || termsContext != nil
+    }
+
     /// Pembelian dari isi langkah pembelian; nil bila rekening belum dipilih atau nominal belum diisi.
     var request: MutualFundPurchaseRequest? {
         guard let purchase = state.purchase, let account = purchase.account,

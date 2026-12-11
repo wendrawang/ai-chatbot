@@ -5,6 +5,7 @@
 //  Created by Wendra on 2/12/26.
 //
 
+import Combine
 import Foundation
 import Testing
 
@@ -144,6 +145,25 @@ struct TanyaAIBridgeMutualFundSubmitTests {
         #expect(!flow.accountContexts.isEmpty)
         #expect(flow.termsContext != nil)
         #expect(flow.preparedPurchase != nil)
+    }
+
+    /// Kartu yang datanya sudah dilepas tidak diumumkan berubah lagi setiap pesan biasa masuk.
+    @Test
+    func releasedCardStaysQuietOnLaterMessages() async throws {
+        let fixture = try await openPurchase()
+        let flow = try #require(fixture.bridge.mutualFunds["fresh"])
+        finish(fixture.bridge, isFromHistory: false)
+        var changeCount = 0
+        let observer = flow.objectWillChange.sink { changeCount += 1 }
+        defer { observer.cancel() }
+        for seq in 2...101 {
+            let text = "Pesan \(seq)"
+            fixture.bridge.apply(
+                .message(ChatMessage(id: text, seq: seq, author: .assistant, text: text, status: .active)))
+        }
+        fixture.bridge.replaceOrMerge([message().receipted(successID: "fund-1")], conversationID: "chat")
+
+        #expect(changeCount == 0)
     }
 
     @Test

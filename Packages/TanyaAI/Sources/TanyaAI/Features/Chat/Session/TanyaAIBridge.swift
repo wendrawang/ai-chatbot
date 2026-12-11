@@ -173,7 +173,7 @@ extension TanyaAIBridge {
             prepareReferenceLetter(for: message)
             prepareMutualFund(for: message)
             messages = messages.merging([message])
-            releaseFinishedMutualFunds()
+            releaseFinishedMutualFunds(among: [message])
             if message.intent == .liveAgent {
                 streamedHandoverSeqs.insert(message.seq)
             }
@@ -220,7 +220,7 @@ extension TanyaAIBridge {
         }
         self.conversationID = conversationID
         messages = messages.merging(history)
-        releaseFinishedMutualFunds()
+        releaseFinishedMutualFunds(among: history)
         // Setelah putus, event penutup bisa sudah terpangkas dari outbox; kartu dari history kembali berlaku.
         streamedHandoverSeqs = []
         isHistoryLoaded = true
