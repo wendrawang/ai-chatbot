@@ -47,24 +47,24 @@ final class MutualFundFlow: ObservableObject {
     private(set) var isDetached = false
     let service: any MutualFundService
     /// Dari bridge: sesi masih siap dan pesan kartu ini masih menunggu transaksi (aktif, belum punya `success-id`).
-    private let canTransact: (MutualFundFlow) -> Bool
+    private let onEligibleToTransact: (MutualFundFlow) -> Bool
     private let onChange: (MutualFundFlow, MutualFundState) -> Void
     private var isStarted = false
 
     init(
         service: any MutualFundService,
-        canTransact: @escaping (MutualFundFlow) -> Bool = { _ in true },
+        onEligibleToTransact: @escaping (MutualFundFlow) -> Bool = { _ in true },
         onChange: @escaping (MutualFundFlow, MutualFundState) -> Void = { _, _ in }
     ) {
         self.service = service
-        self.canTransact = canTransact
+        self.onEligibleToTransact = onEligibleToTransact
         self.onChange = onChange
     }
 
     /// Request transaksi (pemeriksaan, validasi) dan error-nya hanya untuk kartu yang belum dibuang dan masih
     /// menunggu transaksi; dicek sebelum memanggil host dan lagi saat jawabannya tiba.
     var isTransactable: Bool {
-        !isDetached && canTransact(self)
+        !isDetached && onEligibleToTransact(self)
     }
 
     /// Sekali per kartu. Validasi gagal = kartu disembunyikan tanpa request lain.
