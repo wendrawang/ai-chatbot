@@ -31,6 +31,7 @@ extension MutualFundFlow {
         accountsRequestID = nil
         termsRequestID = nil
         accountOptions = nil
+        accountContexts = [:]
         terms = nil
     }
 
@@ -39,15 +40,15 @@ extension MutualFundFlow {
         let requestID = UUID()
         accountsRequestID = requestID
         accountOptions = .loading
-        let result: IntentLoad<[MutualFundAccount]>
+        let responses: [MutualFundAccountResponse]?
         do {
-            result = .loaded(try await service.accounts(currencyCode: currencyCode))
+            responses = try await service.accounts(currencyCode: currencyCode)
         } catch {
-            result = .failed
+            responses = nil
         }
         // Sheet ditutup lalu dibuka lagi: hanya request terbaru yang boleh mengisi daftar.
         guard accountsRequestID == requestID else { return }
-        accountOptions = result
+        showAccounts(responses)
     }
 
     func selectAccount(_ accountID: String) {
@@ -137,5 +138,19 @@ extension MutualFundFlow {
             currency: purchase.product.currency,
             isFeeIncluded: purchase.isFeeIncluded
         )
+    }
+}
+
+// MARK: - Accounts
+
+private extension MutualFundFlow {
+    /// Daftar rekening untuk sheet; data host-nya disimpan per rekening. Nil = gagal, data host lama dibiarkan.
+    func showAccounts(_ responses: [MutualFundAccountResponse]?) {
+        guard let responses else {
+            accountOptions = .failed
+            return
+        }
+        accountContexts = Dictionary(responses.map { ($0.account.id, $0.context) }) { _, latest in latest }
+        accountOptions = .loaded(responses.map(\.account))
     }
 }

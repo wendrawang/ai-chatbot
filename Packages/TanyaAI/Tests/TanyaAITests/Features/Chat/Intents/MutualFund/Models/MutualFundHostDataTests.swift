@@ -9,8 +9,8 @@ import Testing
 
 @testable import TanyaAI
 
-/// Data milik host yang dibawa package antarlangkah: data detail produk yang dibeli ke `prepare`, dan hasil `prepare`
-/// terakhir yang masih berlaku ke PIN.
+/// Data milik host yang dibawa package antarlangkah: data detail produk yang dibeli dan rekening terpilih ke
+/// `prepare`, dan hasil `prepare` terakhir yang masih berlaku ke PIN.
 @MainActor
 struct MutualFundHostDataTests {
     /// Nasabah sempat melihat produk lain: `prepare` tetap menerima data detail produk yang dibeli.
@@ -36,6 +36,21 @@ struct MutualFundHostDataTests {
 
         #expect(fixture.service.calls.filter { $0 == "detail:alpha" }.count == 1)
         #expect(fixture.service.preparedDetails == ["alpha"])
+    }
+
+    /// Rekening yang dipilih (bukan yang pertama di daftar) membawa data host-nya ke `prepare`.
+    @Test
+    func prepareReceivesTheChosenAccount() async throws {
+        let fixture = await readyFlow()
+        try await MutualFundFlowFixture.openPurchase(on: fixture.flow)
+        await fixture.flow.loadAccounts()
+        fixture.flow.selectAccount(MutualFundFixture.accounts[1].id)
+        fixture.flow.amount = 100_000
+        fixture.flow.acceptTerms()
+        let isReady = await fixture.flow.prepare() == .pin
+        try #require(isReady)
+
+        #expect(fixture.service.preparedAccounts == ["current"])
     }
 
     /// Pemeriksaan diulang setelah form berubah: PIN membawa hasil pemeriksaan terakhir, bukan yang pertama.

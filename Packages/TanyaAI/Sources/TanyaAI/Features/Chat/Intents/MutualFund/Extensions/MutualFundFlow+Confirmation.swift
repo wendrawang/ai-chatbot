@@ -11,17 +11,19 @@ import Foundation
 /// sebelum PIN. Selama host memeriksa atau memvalidasi, isi kartu terlihat tapi terkunci dan Konfirmasi menjadi
 /// loading.
 extension MutualFundFlow {
-    /// Pemeriksaan host dengan data detail produk yang dibeli. Ada konfirmasi = `.confirmation` (validasi menunggu
-    /// persetujuan); tanpa konfirmasi = validasi langsung, `.pin` bila lolos. Nil = gagal (host menampilkan error
-    /// miliknya), isi form berubah, atau kartu sudah dibuang bridge.
+    /// Pemeriksaan host dengan data detail produk yang dibeli dan data rekening terpilih. Ada konfirmasi =
+    /// `.confirmation` (validasi menunggu persetujuan); tanpa konfirmasi = validasi langsung, `.pin` bila lolos. Nil =
+    /// gagal (host menampilkan error miliknya), isi form berubah, atau kartu sudah dibuang bridge.
     func prepare() async -> MutualFundSheetRequest? {
-        guard isPurchaseConfirmable, let request, let detail = details[request.productID]?.context else { return nil }
+        guard isPurchaseConfirmable, let request, let detail = details[request.productID]?.context,
+            let account = accountContexts[request.accountID]
+        else { return nil }
         preparedPurchase = nil
         state.purchase?.isPreparing = true
         defer { state.purchase?.isPreparing = false }
         let response: MutualFundPreparationResponse
         do {
-            response = try await service.prepare(request, detail: detail)
+            response = try await service.prepare(request, detail: detail, account: account)
         } catch {
             guard !isDetached else { return nil }
             service.presentError(error)

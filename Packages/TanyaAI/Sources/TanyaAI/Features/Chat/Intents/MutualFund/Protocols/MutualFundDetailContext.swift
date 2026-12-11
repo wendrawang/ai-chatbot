@@ -7,5 +7,5 @@
 
 /// Data milik host dari respons detail produk (langkah 2) yang dibutuhkan service pemeriksaan sebelum PIN. Host
 /// membuat struct/class sendiri yang conform ke protocol ini; package hanya menyimpannya per produk lalu meneruskannya
-/// ke `MutualFundService.prepare(_:detail:)` tanpa membaca isinya, jadi ukuran dan nama field BE bebas.
+/// ke `MutualFundService.prepare(_:detail:account:)` tanpa membaca isinya, jadi ukuran dan nama field BE bebas.
 public protocol MutualFundDetailContext {}

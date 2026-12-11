@@ -42,9 +42,11 @@ final class SandboxMutualFundService: MutualFundService {
         return MutualFundDetailResponse(detail: detail, context: context)
     }
 
-    func accounts(currencyCode: String) async throws -> [MutualFundAccount] {
+    func accounts(currencyCode: String) async throws -> [MutualFundAccountResponse] {
         try await wait()
-        return SandboxMutualFundData.accounts
+        return SandboxMutualFundData.accounts.map {
+            MutualFundAccountResponse(account: $0, context: SandboxMutualFundAccountContext(sourceAccount: $0))
+        }
     }
 
     func terms() async throws -> String {
@@ -54,14 +56,16 @@ final class SandboxMutualFundService: MutualFundService {
 
     func prepare(
         _ request: MutualFundPurchaseRequest,
-        detail: any MutualFundDetailContext
+        detail: any MutualFundDetailContext,
+        account: any MutualFundAccountContext
     ) async throws -> MutualFundPreparationResponse {
         try await wait()
-        guard let detail = detail as? SandboxMutualFundDetailContext, request.amount >= Decimal(detail.minimumPurchase)
+        guard let detail = detail as? SandboxMutualFundDetailContext, request.amount >= Decimal(detail.minimumPurchase),
+            let account = account as? SandboxMutualFundAccountContext
         else {
             throw URLError(.cannotParseResponse)
         }
-        let preparation = SandboxMutualFundPreparation(referenceID: UUID().uuidString)
+        let preparation = SandboxMutualFundPreparation(referenceID: UUID().uuidString, account: account)
         return MutualFundPreparationResponse(confirmation: SandboxMutualFundData.confirmation, preparation: preparation)
     }
 

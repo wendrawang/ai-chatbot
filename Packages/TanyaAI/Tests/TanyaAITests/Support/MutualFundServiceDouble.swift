@@ -39,6 +39,8 @@ final class MutualFundServiceDouble: MutualFundService {
     private(set) var submittedRequests: [MutualFundPurchaseRequest] = []
     /// Produk asal data detail yang diterima setiap `prepare`.
     private(set) var preparedDetails: [String] = []
+    /// Rekening asal data rekening yang diterima setiap `prepare`.
+    private(set) var preparedAccounts: [String] = []
     /// Nomor hasil pemeriksaan yang diterima setiap `validatePurchase`.
     private(set) var validatedPreparations: [Int] = []
     /// Nomor hasil pemeriksaan yang diterima setiap `submit`; hasil validasi = nomor pemeriksaan + 100.
@@ -69,12 +71,12 @@ final class MutualFundServiceDouble: MutualFundService {
         return MutualFundDetailResponse(detail: try reply.result.get(), context: context)
     }
 
-    func accounts(currencyCode: String) async throws -> [MutualFundAccount] {
+    func accounts(currencyCode: String) async throws -> [MutualFundAccountResponse] {
         calls.append("accounts:\(currencyCode)")
-        guard !accountsReplies.isEmpty else { return try accountsResult.get() }
+        guard !accountsReplies.isEmpty else { return try responses(accountsResult.get()) }
         let reply = accountsReplies.removeFirst()
         try? await Task.sleep(nanoseconds: reply.delay)
-        return try reply.result.get()
+        return try responses(reply.result.get())
     }
 
     func terms() async throws -> String {
@@ -87,10 +89,12 @@ final class MutualFundServiceDouble: MutualFundService {
 
     func prepare(
         _ request: MutualFundPurchaseRequest,
-        detail: any MutualFundDetailContext
+        detail: any MutualFundDetailContext,
+        account: any MutualFundAccountContext
     ) async throws -> MutualFundPreparationResponse {
         preparedRequests.append(request)
         preparedDetails.append((detail as? MutualFundDetailContextDouble)?.productID ?? String())
+        preparedAccounts.append((account as? MutualFundAccountContextDouble)?.accountID ?? String())
         let preparation = MutualFundPreparationDouble(number: preparedRequests.count)
         await beforePrepare?()
         if let prepareError { throw prepareError }
@@ -134,5 +138,16 @@ final class MutualFundServiceDouble: MutualFundService {
 
     func openTransactionReceipt(successID: String) {
         openedReceipts.append(successID)
+    }
+}
+
+// MARK: - Helpers
+
+private extension MutualFundServiceDouble {
+    /// Tiap rekening membawa data host bertanda id-nya sendiri.
+    func responses(_ accounts: [MutualFundAccount]) -> [MutualFundAccountResponse] {
+        accounts.map {
+            MutualFundAccountResponse(account: $0, context: MutualFundAccountContextDouble(accountID: $0.id))
+        }
     }
 }

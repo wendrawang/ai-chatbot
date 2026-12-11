@@ -22,20 +22,22 @@ public protocol MutualFundService: AnyObject {
     func detail(productID: String) async throws -> MutualFundDetailResponse
 
     /// Daftar rekening sumber dana untuk mata uang produk terpilih (`currencyCode`), diambil saat pilihan sumber dana
-    /// dibuka.
-    func accounts(currencyCode: String) async throws -> [MutualFundAccount]
+    /// dibuka. Tiap rekening membawa data host (`context`) yang diteruskan ke `prepare` bila rekening itu dipilih.
+    func accounts(currencyCode: String) async throws -> [MutualFundAccountResponse]
 
     /// Syarat & ketentuan pembelian reksa dana berbentuk HTML, diambil saat sheet syarat & ketentuan dibuka. Kode S&K
     /// milik host, jadi tidak bergantung pada produk.
     func terms() async throws -> String
 
     /// "Konfirmasi" langkah pembelian: pemeriksaan nominal lalu ringkasan pembelian. `detail` = `context` dari
-    /// `detail(productID:)` produk yang dibeli. Kembalikan teks konfirmasi dari ringkasan (nil bila tidak ada) beserta
-    /// semua data yang dibutuhkan langkah berikutnya, termasuk bagian `detail` yang masih diperlukan. Throw =
-    /// `presentError(_:)`.
+    /// `detail(productID:)` produk yang dibeli; `account` = `context` rekening terpilih dari `accounts(currencyCode:)`.
+    /// Kembalikan teks konfirmasi dari ringkasan (nil bila tidak ada) beserta semua data yang dibutuhkan langkah
+    /// berikutnya, termasuk bagian `detail` dan `account` yang masih diperlukan `validatePurchase` dan `submit`.
+    /// Throw = `presentError(_:)`.
     func prepare(
         _ request: MutualFundPurchaseRequest,
-        detail: any MutualFundDetailContext
+        detail: any MutualFundDetailContext,
+        account: any MutualFundAccountContext
     ) async throws -> MutualFundPreparationResponse
 
     /// Validasi pembelian setelah nasabah menyetujui konfirmasi (langsung setelah `prepare` bila tanpa konfirmasi).

@@ -114,18 +114,23 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
 - Tanpa rekening bawaan: sumber dana kosong saat langkah 3 dibuka; `accounts(currencyCode:)` saat sheet sumber dana
   dibuka.
   `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
-  dana dengan mata uang itu.
+  dana dengan mata uang itu. Tiap rekening dikembalikan sebagai `MutualFundAccountResponse`: `account` untuk sheet dan
+  `context`, yaitu tipe milik host yang conform ke `MutualFundAccountContext` berisi objek rekening BE utuh.
 - `terms()` mengembalikan HTML S&K apa adanya (kode S&K milik host, tidak bergantung produk); link di dalamnya masuk
   ke `openLink(_:)`.
 - `detail(productID:)` mengembalikan `MutualFundDetailResponse`: `detail` untuk ditampilkan dan `context`, yaitu tipe
   milik host yang conform ke `MutualFundDetailContext` berisi data respons detail yang dibutuhkan service berikutnya.
-- `prepare(_:detail:)` dipanggil saat Konfirmasi langkah 3 (kartu terkunci + spinner): jalankan service pemeriksaan
-  nominal lalu ringkasan pembelian. `detail` = `context` produk yang dibeli. Kembalikan
+- `prepare(_:detail:account:)` dipanggil saat Konfirmasi langkah 3 (kartu terkunci + spinner): jalankan service
+  pemeriksaan nominal lalu ringkasan pembelian. `detail` = `context` produk yang dibeli, `account` = `context`
+  rekening terpilih. Kembalikan
   `MutualFundPreparationResponse`: `confirmation` (teks konfirmasi dari ringkasan, nil bila tidak ada) dan tipe
   milik host yang conform ke `MutualFundPreparation` berisi data yang dibutuhkan langkah berikutnya (termasuk
-  bagian `detail` yang masih diperlukan). Throw = host menampilkan error lewat `presentError(_:)`.
+  bagian `detail` dan `account` yang masih diperlukan). Package meneruskan objek ini ke `validatePurchase`, dan hasil
+  validasi ke `submit`, jadi rekening dan produk tidak perlu diminta ulang. Throw = host menampilkan error lewat
+  `presentError(_:)`.
   `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala
-  sejak awal).
+  sejak awal). `productID` dan `accountID` berupa `id` string dari model TanyaAI, dipakai package untuk mencocokkan
+  data; bila BE butuh tipe lain (mis. product code integer), ambil dari `detail` atau `account`.
 - Ada `confirmation`: package menampilkan sheet konfirmasi berisi teks itu. Konfirmasi = sheet ditutup, kartu terkunci +
   spinner, lalu `validatePurchase(_:preparation:)`; Batalkan = kembali ke kartu, Konfirmasi berikutnya memanggil
   `prepare` lagi. Tanpa `confirmation` (nil/kosong/spasi): `validatePurchase` langsung dalam Konfirmasi yang sama.

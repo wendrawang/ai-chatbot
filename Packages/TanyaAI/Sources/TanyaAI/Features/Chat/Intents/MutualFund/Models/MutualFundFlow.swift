@@ -31,6 +31,8 @@ final class MutualFundFlow: ObservableObject {
     @Published var accountOptions: IntentLoad<[MutualFundAccount]>?
     /// Isi syarat & ketentuan (HTML) di bottom sheet; nil = belum pernah dibuka.
     @Published var terms: IntentLoad<String>?
+    /// Data host per rekening (`id`) dari daftar sumber dana terakhir; milik rekening terpilih diteruskan ke `prepare`.
+    var accountContexts: [String: any MutualFundAccountContext] = [:]
     /// Detail yang sudah diterima beserta data host-nya, supaya kembali ke produk yang sama tidak meminta ulang.
     var details: [String: MutualFundDetailResponse] = [:]
     /// Detail yang request-nya masih berjalan; produk yang sama tidak diminta dua kali.
