@@ -25,19 +25,22 @@ public protocol MutualFundService: AnyObject {
     /// dibuka. Tiap rekening membawa data host (`context`) yang diteruskan ke `prepare` bila rekening itu dipilih.
     func accounts(currencyCode: String) async throws -> [MutualFundAccountResponse]
 
-    /// Syarat & ketentuan pembelian reksa dana berbentuk HTML, diambil saat sheet syarat & ketentuan dibuka. Kode S&K
-    /// milik host, jadi tidak bergantung pada produk.
-    func terms() async throws -> String
+    /// Syarat & ketentuan pembelian reksa dana berbentuk HTML, diambil saat sheet syarat & ketentuan dibuka, beserta
+    /// data host (`context`) yang diteruskan ke `prepare` setelah nasabah menyetujuinya. Kode S&K milik host, jadi
+    /// tidak bergantung pada produk.
+    func terms() async throws -> MutualFundTermsResponse
 
     /// "Konfirmasi" langkah pembelian: pemeriksaan nominal lalu ringkasan pembelian. `detail` = `context` dari
-    /// `detail(productID:)` produk yang dibeli; `account` = `context` rekening terpilih dari `accounts(currencyCode:)`.
-    /// Kembalikan teks konfirmasi dari ringkasan (nil bila tidak ada) beserta semua data yang dibutuhkan langkah
-    /// berikutnya, termasuk bagian `detail` dan `account` yang masih diperlukan `validatePurchase` dan `submit`.
+    /// `detail(productID:)` produk yang dibeli; `account` = `context` rekening terpilih dari `accounts(currencyCode:)`;
+    /// `terms` = `context` S&K yang disetujui dari `terms()`. Kembalikan teks konfirmasi dari ringkasan (nil bila
+    /// tidak ada) beserta semua data yang dibutuhkan langkah berikutnya, termasuk bagian `detail`, `account`, dan
+    /// `terms` yang masih diperlukan `validatePurchase` dan `submit` (mis. objek S&K untuk ACK).
     /// Throw = `presentError(_:)`.
     func prepare(
         _ request: MutualFundPurchaseRequest,
         detail: any MutualFundDetailContext,
-        account: any MutualFundAccountContext
+        account: any MutualFundAccountContext,
+        terms: any MutualFundTermsContext
     ) async throws -> MutualFundPreparationResponse
 
     /// Validasi pembelian setelah nasabah menyetujui konfirmasi (langsung setelah `prepare` bila tanpa konfirmasi).

@@ -312,8 +312,9 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   dibuka (`currencyCode` = mata uang produk terpilih), `prepare` lalu `validatePurchase` sebelum PIN, `submit` dengan
   PIN. Produk yang
   request detailnya masih berjalan tidak diminta lagi. Data host dibawa antarlangkah sebagai nilai tertutup:
-  `MutualFundDetailContext` dari detail (cache per produk) dan `MutualFundAccountContext` rekening terpilih (dari
-  daftar rekening terakhir, dibuang saat keluar langkah pembelian) ke `prepare`, lalu `MutualFundPreparation` dari `prepare`
+  `MutualFundDetailContext` dari detail (cache per produk), `MutualFundAccountContext` rekening terpilih (dari
+  daftar rekening terakhir), dan `MutualFundTermsContext` S&K yang disetujui (keduanya dibuang saat keluar langkah
+  pembelian atau pembelian sukses) ke `prepare`, lalu `MutualFundPreparation` dari `prepare`
   ke `validatePurchase` dan hasilnya ke `submit` (disimpan bersama request yang diperiksa di
   `MutualFundPreparedPurchase`, dibuang bersama request itu). Dokumen, link S&K, dan bukti transaksi
   diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).

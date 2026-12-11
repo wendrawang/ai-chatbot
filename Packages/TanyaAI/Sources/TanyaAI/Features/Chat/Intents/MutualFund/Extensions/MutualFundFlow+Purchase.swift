@@ -33,6 +33,7 @@ extension MutualFundFlow {
         accountOptions = nil
         accountContexts = [:]
         terms = nil
+        termsContext = nil
     }
 
     func loadAccounts() async {
@@ -62,17 +63,19 @@ extension MutualFundFlow {
         let requestID = UUID()
         termsRequestID = requestID
         terms = .loading
-        let result: IntentLoad<String>
+        let response: MutualFundTermsResponse?
         do {
-            result = .loaded(try await service.terms())
+            response = try await service.terms()
         } catch {
-            result = .failed
+            response = nil
         }
         guard termsRequestID == requestID else { return }
-        terms = result
+        showTerms(response)
     }
 
+    /// Hanya S&K yang sudah dimuat (beserta data host-nya) yang bisa disetujui.
     func acceptTerms() {
+        guard termsContext != nil else { return }
         state.purchase?.isTermsAccepted = true
     }
 
@@ -143,7 +146,7 @@ extension MutualFundFlow {
     }
 }
 
-// MARK: - Accounts
+// MARK: - Host Data
 
 private extension MutualFundFlow {
     /// Daftar rekening untuk sheet; data host-nya disimpan per rekening. Nil = gagal, data host lama dibiarkan.
@@ -154,5 +157,15 @@ private extension MutualFundFlow {
         }
         accountContexts = Dictionary(responses.map { ($0.account.id, $0.context) }) { _, latest in latest }
         accountOptions = .loaded(responses.map(\.account))
+    }
+
+    /// Isi S&K untuk sheet; data host-nya disimpan untuk `prepare`. Nil = gagal, data host lama dibiarkan.
+    func showTerms(_ response: MutualFundTermsResponse?) {
+        guard let response else {
+            terms = .failed
+            return
+        }
+        termsContext = response.context
+        terms = .loaded(response.html)
     }
 }

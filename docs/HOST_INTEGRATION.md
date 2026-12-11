@@ -116,17 +116,19 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
   `currencyCode` adalah mata uang produk terpilih dari daftar produk (mis. "IDR"), untuk mengambil rekening sumber
   dana dengan mata uang itu. Tiap rekening dikembalikan sebagai `MutualFundAccountResponse`: `account` untuk sheet dan
   `context`, yaitu tipe milik host yang conform ke `MutualFundAccountContext` berisi objek rekening BE utuh.
-- `terms()` mengembalikan HTML S&K apa adanya (kode S&K milik host, tidak bergantung produk); link di dalamnya masuk
-  ke `openLink(_:)`.
+- `terms()` mengembalikan `MutualFundTermsResponse`: `html` S&K apa adanya (kode S&K milik host, tidak bergantung
+  produk; link di dalamnya masuk ke `openLink(_:)`) dan `context`, yaitu tipe milik host yang conform ke
+  `MutualFundTermsContext` berisi objek S&K BE yang wajib ikut ke ACK. S&K hanya bisa disetujui setelah berhasil
+  dimuat.
 - `detail(productID:)` mengembalikan `MutualFundDetailResponse`: `detail` untuk ditampilkan dan `context`, yaitu tipe
   milik host yang conform ke `MutualFundDetailContext` berisi data respons detail yang dibutuhkan service berikutnya.
-- `prepare(_:detail:account:)` dipanggil saat Konfirmasi langkah 3 (kartu terkunci + spinner): jalankan service
+- `prepare(_:detail:account:terms:)` dipanggil saat Konfirmasi langkah 3 (kartu terkunci + spinner): jalankan service
   pemeriksaan nominal lalu ringkasan pembelian. `detail` = `context` produk yang dibeli, `account` = `context`
-  rekening terpilih. Kembalikan
+  rekening terpilih, `terms` = `context` S&K yang disetujui. Kembalikan
   `MutualFundPreparationResponse`: `confirmation` (teks konfirmasi dari ringkasan, nil bila tidak ada) dan tipe
   milik host yang conform ke `MutualFundPreparation` berisi data yang dibutuhkan langkah berikutnya (termasuk
-  bagian `detail` dan `account` yang masih diperlukan). Package meneruskan objek ini ke `validatePurchase`, dan hasil
-  validasi ke `submit`, jadi rekening dan produk tidak perlu diminta ulang. Throw = host menampilkan error lewat
+  bagian `detail`, `account`, dan `terms` yang masih diperlukan). Package meneruskan objek ini ke `validatePurchase`,
+  dan hasil validasi ke `submit`, jadi rekening, produk, dan S&K tidak perlu diminta ulang. Throw = host menampilkan error lewat
   `presentError(_:)`.
   `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala
   sejak awal). `productID` dan `accountID` berupa `id` string dari model TanyaAI, dipakai package untuk mencocokkan

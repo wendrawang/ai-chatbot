@@ -41,6 +41,9 @@ final class MutualFundServiceDouble: MutualFundService {
     private(set) var preparedDetails: [String] = []
     /// Rekening asal data rekening yang diterima setiap `prepare`.
     private(set) var preparedAccounts: [String] = []
+    /// Nomor S&K (urutan panggilan `terms()`) yang diterima setiap `prepare`.
+    private(set) var preparedTerms: [Int] = []
+    private var termsCount = 0
     /// Nomor hasil pemeriksaan yang diterima setiap `validatePurchase`.
     private(set) var validatedPreparations: [Int] = []
     /// Nomor hasil pemeriksaan yang diterima setiap `submit`; hasil validasi = nomor pemeriksaan + 100.
@@ -79,22 +82,28 @@ final class MutualFundServiceDouble: MutualFundService {
         return try responses(reply.result.get())
     }
 
-    func terms() async throws -> String {
+    func terms() async throws -> MutualFundTermsResponse {
         calls.append("terms")
-        guard !termsReplies.isEmpty else { return try termsResult.get() }
+        termsCount += 1
+        let context = MutualFundTermsContextDouble(number: termsCount)
+        guard !termsReplies.isEmpty else {
+            return MutualFundTermsResponse(html: try termsResult.get(), context: context)
+        }
         let reply = termsReplies.removeFirst()
         try? await Task.sleep(nanoseconds: reply.delay)
-        return try reply.result.get()
+        return MutualFundTermsResponse(html: try reply.result.get(), context: context)
     }
 
     func prepare(
         _ request: MutualFundPurchaseRequest,
         detail: any MutualFundDetailContext,
-        account: any MutualFundAccountContext
+        account: any MutualFundAccountContext,
+        terms: any MutualFundTermsContext
     ) async throws -> MutualFundPreparationResponse {
         preparedRequests.append(request)
         preparedDetails.append((detail as? MutualFundDetailContextDouble)?.productID ?? String())
         preparedAccounts.append((account as? MutualFundAccountContextDouble)?.accountID ?? String())
+        preparedTerms.append((terms as? MutualFundTermsContextDouble)?.number ?? .zero)
         let preparation = MutualFundPreparationDouble(number: preparedRequests.count)
         await beforePrepare?()
         if let prepareError { throw prepareError }

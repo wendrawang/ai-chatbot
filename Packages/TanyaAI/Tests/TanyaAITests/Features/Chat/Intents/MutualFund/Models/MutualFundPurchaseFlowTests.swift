@@ -34,7 +34,7 @@ struct MutualFundPurchaseFlowTests {
         let flow = fixture.flow
         try await MutualFundFlowFixture.openPurchase(on: flow)
         flow.amount = 100_000
-        flow.acceptTerms()
+        await MutualFundFlowFixture.agreeTerms(on: flow)
         #expect(!flow.isPurchaseConfirmable, "sumber dana masih kosong")
 
         await flow.loadAccounts()
@@ -101,7 +101,7 @@ struct MutualFundPurchaseFlowTests {
         #expect(!flow.isPurchaseConfirmable, "sumber dana belum dipilih")
         await MutualFundFlowFixture.chooseAccount(on: flow)
         #expect(!flow.isPurchaseConfirmable, "S&K belum disetujui")
-        flow.acceptTerms()
+        await MutualFundFlowFixture.agreeTerms(on: flow)
         #expect(flow.isPurchaseConfirmable)
         flow.amount = .zero
         #expect(!flow.isPurchaseConfirmable)

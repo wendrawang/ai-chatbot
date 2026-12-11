@@ -40,6 +40,9 @@ enum SandboxMutualFundData {
     static let confirmation =
         "Nilai investasi dapat naik atau turun. Pastikan produk ini sesuai dengan tujuan investasimu."
 
+    /// Contoh penanda S&K dari respons BE yang ikut dikirim ke ACK.
+    static let termsID = "TNC-FIKTIF-01"
+
     static let terms = """
         <h3>Syarat &amp; Ketentuan Pembelian Reksa Dana</h3>
         <p>Dokumen contoh untuk sandbox. Isi asli berasal dari API syarat &amp; ketentuan.</p>

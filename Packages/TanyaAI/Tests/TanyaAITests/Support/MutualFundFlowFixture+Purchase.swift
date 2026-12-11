@@ -27,11 +27,17 @@ extension MutualFundFlowFixture {
         flow.selectAccount(MutualFundFixture.accounts[0].id)
     }
 
-    /// Langkah pembelian yang siap dikonfirmasi: rekening dipilih, nominal diisi, dan S&K disetujui.
+    /// Langkah pembelian yang siap dikonfirmasi: rekening dipilih, nominal diisi, dan S&K dimuat lalu disetujui.
     static func fillPurchase(on flow: MutualFundFlow) async throws {
         try await openPurchase(on: flow)
         await chooseAccount(on: flow)
         flow.amount = 100_000
+        await agreeTerms(on: flow)
+    }
+
+    /// Seperti nasabah: buka sheet S&K (isi dimuat) lalu setuju.
+    static func agreeTerms(on flow: MutualFundFlow) async {
+        await flow.loadTerms()
         flow.acceptTerms()
     }
 
