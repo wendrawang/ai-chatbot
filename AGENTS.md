@@ -147,7 +147,7 @@ tersedia pada history/main.
   Sebelum membuat komponen, cek yang sudah ada: tombol selebar wadah = `FilledButton` (`.outlined` untuk aksi kedua
   bergaris seperti Batalkan, `.link` untuk teks kecil bergaris bawah), permukaan berisi/bergaris = `cardStyle`
   (`fillColor` untuk latar lain), spinner = `LoadingIndicator`, teks status kecil di bawah pesan = `StatusCaption`,
-  titik menunggu jawaban = `TypingDots`, bar di bawah header = `ActionBanner`,
+  titik menunggu jawaban/agen mengetik = `TypingDots`, bar di bawah header = `ActionBanner`,
   error/warning singkat yang hilang sendiri = `Snackbar` + `SnackbarMessage` (teks + tone),
   garis pemisah = `SeparatorLine`, kartu alur bertahap = `StepCard` (memakai `StepIndicator`), label kapsul
   berwarna = `ToneBadge`, baris item dengan nilai dan badge = `ValueRow`, baris label-nilai = `KeyValueRow`, bar

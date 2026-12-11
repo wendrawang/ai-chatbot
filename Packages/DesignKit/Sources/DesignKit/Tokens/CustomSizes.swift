@@ -47,9 +47,15 @@ public enum CustomSizes {
         public static let outgoingLeadingInset: CGFloat = 48
     }
 
-    /// TODO: Cocokkan dengan Figma; belum ada desain titik menunggu jawaban.
+    /// Jarak pantul sebanding dengan referensi loader (10 / 16 dari ukuran titik).
+    /// TODO: Cocokkan dengan Figma; ukuran loader diperkecil dari referensi agar pas di daftar chat.
     public enum TypingDots {
         public static let dot: CGFloat = 8
+        /// Jarak turun titik saat memantul.
+        public static let bounce: CGFloat = 5
+        /// Gaya `.inline` di sebelah kiri teks status.
+        public static let inlineDot: CGFloat = 4
+        public static let inlineBounce: CGFloat = 2.5
     }
 
     public enum Composer {

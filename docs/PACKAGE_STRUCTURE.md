@@ -65,8 +65,9 @@ Contoh penempatan yang sudah diterapkan:
   kedua bergaris seukuran `.regular`, mis. Batalkan di form atau di kartu antre), dan `.link` (teks kecil bergaris
   bawah).
 - `Components/Feedback/LoadingIndicator.swift`: spinner untuk memuat data (history pertama, ikon kartu, daftar pilihan).
-- `Components/Feedback/TypingDots.swift`: titik berdenyut selama jawaban bot atau form intent disiapkan.
-- `Components/Feedback/StatusCaption.swift`: teks status kecil di bawah pesan terakhir (agen mengetik).
+- `Components/Feedback/TypingDots/`: titik memantul (`Views/TypingDots`); `Models/TypingDotsStyle` memilih `.loader`
+  (abu bergradasi, jawaban bot atau form intent disiapkan) atau `.inline` (kecil polos di kiri teks agen mengetik).
+- `Components/Feedback/StatusCaption.swift`: teks status kecil (agen mengetik, gagal memuat form intent).
 - `Components/Feedback/ConfirmationPrompt.swift`: isi bottom sheet konfirmasi (judul, keterangan, aksi utama dan
   tombol batal bertumpuk sebagai footer), mis. konfirmasi End Session.
 - `Components/Feedback/ActionBanner/Views/ActionBanner.swift` (+ `Models/ActionBannerTone.swift`): bar status
@@ -77,7 +78,8 @@ Contoh penempatan yang sudah diterapkan:
   error/warning tanpa tombol di atas `ActionBanner`; fade, dibacakan VoiceOver, hilang sendiri setelah
   `CustomMotion.snackbarVisible`. Pesan baru (id baru) mengulang hitungan. Pemakai memegang state `SnackbarMessage?`
   dan posisinya; penolakan lampiran memetakan alasannya lewat `SnackbarMessage(rejection:locale:)` di TanyaAI.
-- `Components/Feedback/TypingDots.swift`: tiga titik berdenyut selama bot menyiapkan jawaban; diam saat Reduce Motion.
+- `Components/Feedback/TypingDots/`: tiga titik memantul bergiliran; tinggi termasuk jarak pantul, diam saat Reduce
+  Motion.
 - `Components/Lists/SeparatorLine.swift`: garis pemisah 1 pt (daftar, tabel Markdown, di atas composer).
 - `Components/Screen/BottomSheet/Models/BottomSheetMaxHeight.swift`: batas tinggi, di bawah status bar atau bagian layar.
 - `Components/Screen/BottomSheet/Models/BottomSheetLayout.swift`: batas tinggi dan letak sheet dari safe area, layar
@@ -166,7 +168,7 @@ TanyaAI/Features/Chat/Intents/LiveAgent/
 ```
 
 Komponen visualnya generik di DesignKit: `NoticeCard` (slot aksi untuk tombol batal kartu antre), `SenderMessageCard`,
-`StatusCaption` (agen mengetik, langsung di `ChatListRow`), `ActionBanner` (bar sesi agen), `Snackbar` (lampiran
+`TypingDots` + `StatusCaption` (agen mengetik, langsung di `ChatListRow`), `ActionBanner` (bar sesi agen), `Snackbar` (lampiran
 ditolak), `ConfirmationPrompt`
 (konfirmasi End Session, sebagai `ChatSheet.leaveAgent` di `Sheets/ViewModifiers/ChatSheetModifier.swift`), dan
 `FilledButton` varian `.outlined`.
