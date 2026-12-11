@@ -121,6 +121,31 @@ struct TanyaAIBridgeMutualFundSubmitTests {
         #expect(fixture.service.presentedErrorCount == 0)
     }
 
+    /// Pesan kartu selesai lewat stream atau history (bukan ACK lokal): data pembelian host dilepas.
+    @Test(arguments: [false, true])
+    func finishedCardReleasesThePurchaseData(isFromHistory: Bool) async throws {
+        let fixture = try await openPurchase()
+        let flow = try #require(fixture.bridge.mutualFunds["fresh"])
+        finish(fixture.bridge, isFromHistory: isFromHistory)
+
+        #expect(flow.accountContexts.isEmpty)
+        #expect(flow.termsContext == nil)
+        #expect(flow.preparedPurchase == nil)
+    }
+
+    /// Pesan lain masuk saat kartu masih menunggu PIN: data pembelian tetap ada untuk PIN.
+    @Test
+    func pendingCardKeepsThePurchaseData() async throws {
+        let fixture = try await openPurchase()
+        let flow = try #require(fixture.bridge.mutualFunds["fresh"])
+        fixture.bridge.apply(
+            .message(ChatMessage(id: "other", seq: 2, author: .assistant, text: "Halo", status: .active)))
+
+        #expect(!flow.accountContexts.isEmpty)
+        #expect(flow.termsContext != nil)
+        #expect(flow.preparedPurchase != nil)
+    }
+
     @Test
     func missingCardIsNotSubmitted() async throws {
         let fixture = makeBridge()
@@ -157,6 +182,13 @@ private extension TanyaAIBridgeMutualFundSubmitTests {
         let flow = try #require(fixture.bridge.mutualFunds["fresh"])
         try await MutualFundFlowFixture.preparePurchase(on: flow)
         return fixture
+    }
+
+    /// `success-id` kartu datang dari stream atau dari history setelah reconnect.
+    func finish(_ bridge: TanyaAIBridge, isFromHistory: Bool) {
+        let receipted = message().receipted(successID: "fund-1")
+        guard !isFromHistory else { return bridge.replaceOrMerge([receipted], conversationID: "chat") }
+        bridge.apply(.message(receipted))
     }
 
     func message() -> ChatMessage {

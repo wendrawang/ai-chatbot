@@ -36,6 +36,13 @@ extension MutualFundFlow {
         termsContext = nil
     }
 
+    /// Pesan kartu selesai di luar ACK lokal (`success-id` dari stream/history): data pembelian host tidak dipakai
+    /// lagi, jadi dilepas.
+    func releasePurchaseData() {
+        preparedPurchase = nil
+        clearPurchaseSession()
+    }
+
     func loadAccounts() async {
         guard let currencyCode = state.purchase?.product.currency, accountOptions?.value == nil else { return }
         let requestID = UUID()
