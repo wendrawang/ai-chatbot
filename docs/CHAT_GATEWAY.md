@@ -204,8 +204,9 @@ upload dan parameter preview di stream/history belum pasti, jadi file pilihan na
 memberi tahu host untuk menahan swipe-back. Kartu preview (ikon, nama file, "Lihat Detail") ditunda. Bila endpoint sudah ada: upload lewat
 method baru `TanyaAIChatTransport` seperti `leaveAgent`.
 
-Event `typing` dari agen menampilkan titik kecil merah `TypingDots(style: .inline)` (animasi pantul sama dengan loading
-jawaban bot, tanpa gradasi, 4pt) di kiri teks "Agen sedang mengetik..." (Regular 12), di bawah pesan terakhir. Indikator hilang saat
+Event `typing` dari agen menampilkan titik 4pt `TypingDots(style: .inline)` tanpa gradasi di kiri teks "Agen sedang
+mengetik..." (Regular 12), di bawah pesan terakhir. Warnanya mengikuti `colorsIconColored` dari tema host (merah di
+Default, cokelat di Premier, biru tua di Private); animasi pantulnya sama dengan loading jawaban bot. Indikator hilang saat
 `typing:false`, pesan agen datang, state kembali ke bot, atau `ttl_s` habis tanpa kabar baru (dibaca per frame;
 cadangan 5 detik sesuai default `chat.typing_ttl`, contract v1.5.1). Kartu baru dan
 indikator mengetik ikut menggeser daftar ke bawah bila pembaca sedang di ujung daftar, sama seperti pesan masuk.

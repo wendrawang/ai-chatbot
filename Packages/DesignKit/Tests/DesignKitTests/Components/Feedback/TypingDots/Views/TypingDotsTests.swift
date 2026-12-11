@@ -18,7 +18,7 @@ struct TypingDotsTests {
     func loaderDotsReserveTheirBounceInARow() {
         let size = measured(.loader)
         let dot = CustomSizes.TypingDots.dot.scaledToArtwork
-        let gap = FigmaSize.spacingMedium.scaledToArtwork
+        let gap = FigmaSize.spacingSmall.scaledToArtwork
         #expect(abs(size.width - width(dot: dot, gap: gap)) < tolerance)
         #expect(abs(size.height - (dot + CustomSizes.TypingDots.bounce.scaledToArtwork)) < tolerance)
     }

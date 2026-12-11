@@ -23,7 +23,7 @@ public struct TypingDots: View {
     }
 
     public var body: some View {
-        HStack(alignment: .top, spacing: spacing) {
+        HStack(alignment: .top, spacing: FigmaSize.spacingSmall.scaledToArtwork) {
             ForEach(CustomMotion.typingDotDelays.indices, id: \.self) { index in
                 dot(delay: CustomMotion.typingDotDelays[index])
             }
@@ -81,15 +81,6 @@ private extension TypingDots {
         }
     }
 
-    var spacing: CGFloat {
-        switch style {
-        case .loader:
-            return FigmaSize.spacingMedium.scaledToArtwork
-        case .inline:
-            return FigmaSize.spacingSmall.scaledToArtwork
-        }
-    }
-
     /// Loader: gradasi dari atas (lebih gelap) ke bawah (lebih terang). Inline: satu warna tanpa gradasi.
     var fill: LinearGradient {
         LinearGradient(colors: fillColors, startPoint: .top, endPoint: .bottom)
@@ -99,7 +90,7 @@ private extension TypingDots {
     var strokeWidth: CGFloat {
         switch style {
         case .loader:
-            return CustomSizes.TypingDots.stroke.scaledToArtwork
+            return FigmaSize.weightOutline.scaledToArtwork
         case .inline:
             return .zero
         }
