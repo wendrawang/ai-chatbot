@@ -25,11 +25,11 @@ public enum DesignFontRole: CaseIterable {
     case body
     /// Isi yang ditekankan: judul kartu kecil, teks tombol. SemiBold 14.
     case bodyStrong
-    /// Keterangan kecil. Regular 12.
+    /// Keterangan kecil, mis. agen sedang mengetik. Regular 12.
     case caption
     /// Keterangan kecil yang ditekankan: nama pengirim, chip, tombol tautan. SemiBold 12.
     case captionStrong
-    /// Catatan kecil miring: gagal kirim, sedang mengetik. Italic 12.
+    /// Catatan kecil miring, mis. gagal kirim. Italic 12.
     case captionItalic
     /// Angka tombol keypad PIN (Figma `Base/bold_24`, weight 600). SemiBold 24.
     case keypadDigit

@@ -205,7 +205,7 @@ memberi tahu host untuk menahan swipe-back. Kartu preview (ikon, nama file, "Lih
 method baru `TanyaAIChatTransport` seperti `leaveAgent`.
 
 Event `typing` dari agen menampilkan titik kecil merah `TypingDots(style: .inline)` (animasi pantul sama dengan loading
-jawaban bot, tanpa gradasi) di kiri teks "Agen sedang mengetik..." miring, di bawah pesan terakhir. Indikator hilang saat
+jawaban bot, tanpa gradasi, 4pt) di kiri teks "Agen sedang mengetik..." (Regular 12), di bawah pesan terakhir. Indikator hilang saat
 `typing:false`, pesan agen datang, state kembali ke bot, atau `ttl_s` habis tanpa kabar baru (dibaca per frame;
 cadangan 5 detik sesuai default `chat.typing_ttl`, contract v1.5.1). Kartu baru dan
 indikator mengetik ikut menggeser daftar ke bawah bila pembaca sedang di ujung daftar, sama seperti pesan masuk.

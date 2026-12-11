@@ -53,9 +53,9 @@ public enum CustomSizes {
         /// Jarak turun titik saat memantul.
         public static let bounce: CGFloat = 10
         public static let stroke: CGFloat = 1
-        /// Gaya `.inline` di sebelah kiri teks status; pantul sebanding dengan gaya loader.
-        public static let inlineDot: CGFloat = 6
-        public static let inlineBounce: CGFloat = 4
+        /// Gaya `.inline` di sebelah kiri teks status; pantul sebanding dengan gaya loader (10 / 16 dari titik).
+        public static let inlineDot: CGFloat = 4
+        public static let inlineBounce: CGFloat = 2.5
     }
 
     public enum Composer {

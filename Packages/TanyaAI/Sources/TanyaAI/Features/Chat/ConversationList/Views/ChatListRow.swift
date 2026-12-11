@@ -70,11 +70,11 @@ private extension ChatListRow {
             .accessibilityIdentifier(ChatElementIdentifier.answerLoading)
     }
 
-    /// Titik kecil berwarna di kiri teks status selama agen mengetik; dibacakan sebagai satu elemen.
+    /// Titik kecil berwarna di kiri teks status (Regular 12) selama agen mengetik; dibacakan sebagai satu elemen.
     var agentTyping: some View {
         HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
             TypingDots(style: .inline)
-            StatusCaption(text: String(ChatCopy.liveAgentTyping, locale: locale), isItalic: true)
+            StatusCaption(text: String(ChatCopy.liveAgentTyping, locale: locale))
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(ChatElementIdentifier.agentTyping)

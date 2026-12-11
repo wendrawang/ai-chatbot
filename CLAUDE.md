@@ -35,7 +35,7 @@ usulan ditulis di body PR sebagai pertanyaan untuk owner. Bila berbeda, ikuti do
   (`TextChip`, `d MMM yyyy`, zona perangkat) di atas pertanyaan pertama tiap hari; bubble lokal memakai waktu kirim.
   Saran lanjutan = `SuggestionChip` di bawah jawaban terakhir, diketuk = terkirim seperti shortcut.
   Live agent: kartu status (frame 62/64) dari event `system`, kartu antre + tombol batal hanya selama antre, pesan
-  agen dengan avatar dan label statis (frame 68), agen mengetik = titik `.inline` di kiri teks miring. History
+  agen dengan avatar dan label statis (frame 68), agen mengetik = titik `.inline` 4pt di kiri teks Regular 12. History
   tanpa event `system`: kartu selesai diturunkan dari pesan agen; kartu batal/tidak tersedia hanya selama halaman
   terbuka. Kartu selesai di `seq` event `state` keluar dari agen (stream/replay), jadi pesan nasabah selama sesi tetap di atasnya.
   Jawaban bot = `MarkdownContent` (parser Apple: CommonMark + GFM, tanpa HTML; gambar lewat `RemoteImage`), link ke host lewat
