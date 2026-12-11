@@ -5,6 +5,7 @@
 //  Created by Wendra on 11/12/26.
 //
 
+import Foundation
 import Testing
 
 @testable import TanyaAI
@@ -67,6 +68,37 @@ struct TanyaAIBridgeSheetTests {
 
         #expect(fixture.bridge.openableSheet(sheetA, over: nil, isEnabled: true) == nil)
     }
+
+    /// Sesi habis atau pesan A mendapat `success-id` selama `prepare` tanpa konfirmasi: validasi tidak dijalankan.
+    @Test(arguments: [false, true])
+    func validationIsSkippedWhenTheCardStopsDuringPrepare(isSessionExpired: Bool) async throws {
+        let fixture = twoCards(confirmation: nil)
+        let release = try await holdConfirmation(of: fixture)
+        stop(fixture.bridge, isSessionExpired: isSessionExpired)
+
+        #expect(await release() == nil)
+        #expect(!fixture.service.calls.contains("validatePurchase"))
+        #expect(fixture.service.presentedErrorCount == 0)
+    }
+
+    /// Validasi gagal setelah sesi habis atau pesan A selesai: error yang datang belakangan tidak ditampilkan host.
+    @Test(arguments: [false, true])
+    func lateValidationErrorIsNotPresented(isSessionExpired: Bool) async throws {
+        let fixture = twoCards(confirmation: "Konfirmasi")
+        let flow = try #require(fixture.bridge.mutualFunds["a"])
+        let release = try await holdConfirmation(of: fixture)
+        try #require(await release() == .mutualFundConfirmation(messageID: "a"))
+        var held: [CheckedContinuation<Void, Never>] = []
+        fixture.service.validationPurchaseError = URLError(.timedOut)
+        fixture.service.beforeValidatePurchase = { await withCheckedContinuation { held.append($0) } }
+        let validation = Task { await flow.acceptConfirmation() }
+        await waitUntil { held.count == 1 }
+        stop(fixture.bridge, isSessionExpired: isSessionExpired)
+        held.forEach { $0.resume() }
+
+        #expect(await validation.value == false)
+        #expect(fixture.service.presentedErrorCount == 0)
+    }
 }
 
 // MARK: - Helpers
@@ -114,6 +146,12 @@ private extension TanyaAIBridgeSheetTests {
     func stopWaiting(_ bridge: TanyaAIBridge, isConversationChanged: Bool) {
         guard !isConversationChanged else { return bridge.replaceOrMerge([], conversationID: "next") }
         bridge.apply(.message(message(id: "a", seq: 1).receipted(successID: "fund-1")))
+    }
+
+    /// Kartu A berhenti menunggu transaksi karena sesi habis atau pesannya sudah punya `success-id`.
+    func stop(_ bridge: TanyaAIBridge, isSessionExpired: Bool) {
+        guard !isSessionExpired else { return bridge.expireSession() }
+        stopWaiting(bridge, isConversationChanged: false)
     }
 
     func message(id: String, seq: Int) -> ChatMessage {

@@ -92,6 +92,8 @@ extension MutualFundFlow {
         do {
             let receipt = try await service.submit(prepared.request, preparation: prepared.preparation, pin: pin)
             preparedPurchase = nil
+            // Transaksi selesai: data rekening host tidak disimpan lebih lama. PIN ditolak = tetap, bisa dicoba ulang.
+            clearPurchaseSession()
             // Disalin lalu diganti sekali, supaya table hanya mengukur ulang baris satu kali.
             var finished = state
             finished.outcome = .purchased(receipt)

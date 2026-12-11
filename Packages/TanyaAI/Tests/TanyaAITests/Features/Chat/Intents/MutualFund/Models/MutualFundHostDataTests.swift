@@ -66,6 +66,20 @@ struct MutualFundHostDataTests {
         #expect(fixture.service.submittedPreparations == [102], "hasil validasi dari pemeriksaan kedua")
     }
 
+    /// Pembelian selesai: data rekening host dilepas. PIN ditolak = data tetap supaya PIN bisa dicoba ulang.
+    @Test(arguments: [false, true])
+    func accountDataLivesOnlyUntilThePurchaseFinishes(isPINRejected: Bool) async throws {
+        let fixture = await readyFlow()
+        try await MutualFundFlowFixture.preparePurchase(on: fixture.flow)
+        if isPINRejected {
+            fixture.service.submitResult = .failure(MutualFundSubmissionError.pinVerification(message: nil))
+        }
+        _ = try await fixture.flow.submit(pin: "123456")
+
+        #expect(fixture.flow.accountContexts.isEmpty == !isPINRejected)
+        #expect((fixture.flow.accountOptions == nil) == !isPINRejected)
+    }
+
     /// Kembali ke informasi produk setelah pemeriksaan: hasil pemeriksaan lama tidak terkirim bersama PIN.
     @Test
     func leavingThePurchaseDropsThePreparation() async throws {

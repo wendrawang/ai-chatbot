@@ -15,7 +15,7 @@ extension MutualFundFlow {
     /// `.confirmation` (validasi menunggu persetujuan); tanpa konfirmasi = validasi langsung, `.pin` bila lolos. Nil =
     /// gagal (host menampilkan error miliknya), isi form berubah, atau kartu sudah dibuang bridge.
     func prepare() async -> MutualFundSheetRequest? {
-        guard isPurchaseConfirmable, let request, let detail = details[request.productID]?.context,
+        guard isPurchaseConfirmable, isTransactable, let request, let detail = details[request.productID]?.context,
             let account = accountContexts[request.accountID]
         else { return nil }
         preparedPurchase = nil
@@ -25,7 +25,7 @@ extension MutualFundFlow {
         do {
             response = try await service.prepare(request, detail: detail, account: account)
         } catch {
-            guard !isDetached else { return nil }
+            guard isTransactable else { return nil }
             service.presentError(error)
             return nil
         }
@@ -71,13 +71,14 @@ extension MutualFundFlow {
 private extension MutualFundFlow {
     /// Validasi host untuk hasil pemeriksaan yang tersimpan; lolos = hasil validasi yang dikirim bersama PIN.
     func validatePrepared() async -> Bool {
-        guard let prepared = preparedPurchase else { return false }
+        // Sesi habis atau pesan sudah selesai selama `prepare`: validasi tidak dijalankan.
+        guard let prepared = preparedPurchase, isTransactable else { return false }
         let preparation: any MutualFundPreparation
         do {
             preparation = try await service.validatePurchase(prepared.request, preparation: prepared.preparation)
         } catch {
-            guard !isDetached else { return false }
             preparedPurchase = nil
+            guard isTransactable else { return false }
             service.presentError(error)
             return false
         }
@@ -87,8 +88,9 @@ private extension MutualFundFlow {
         return true
     }
 
-    /// Kartu masih menunggu jawaban untuk `request` ini: belum dibuang, masih di langkah pembelian, dan isi form sama.
+    /// Kartu masih menunggu jawaban untuk `request` ini: masih boleh bertransaksi, masih di langkah pembelian, dan isi
+    /// form sama.
     func isWaiting(for request: MutualFundPurchaseRequest) -> Bool {
-        !isDetached && state.purchase != nil && state.outcome == nil && self.request == request
+        isTransactable && state.purchase != nil && state.outcome == nil && self.request == request
     }
 }

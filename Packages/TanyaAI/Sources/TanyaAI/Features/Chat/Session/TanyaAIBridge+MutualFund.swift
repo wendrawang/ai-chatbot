@@ -25,10 +25,14 @@ extension TanyaAIBridge {
             mutualFunds[message.id] == nil, !messages.contains(where: { $0.id == message.id }),
             let service = hostServices?.mutualFund
         else { return }
-        let flow = MutualFundFlow(service: service) { [weak self] sender, state in
-            guard let self, self.mutualFunds[message.id] === sender else { return }
-            self.mutualFundStates[.message(message.id)] = state
-        }
+        let flow = MutualFundFlow(
+            service: service,
+            canTransact: { [weak self] sender in self?.canTransact(sender, messageID: message.id) ?? false },
+            onChange: { [weak self] sender, state in
+                guard let self, self.mutualFunds[message.id] === sender else { return }
+                self.mutualFundStates[.message(message.id)] = state
+            }
+        )
         mutualFunds[message.id] = flow
         mutualFundStates[.message(message.id)] = flow.state
         Task { await flow.start() }
@@ -79,6 +83,11 @@ extension TanyaAIBridge {
 }
 
 private extension TanyaAIBridge {
+    /// Sesi masih siap dan kartu `flow` masih menunggu transaksi untuk pesan ini.
+    func canTransact(_ flow: MutualFundFlow, messageID: String) -> Bool {
+        isReady && pendingMutualFund(messageID: messageID) === flow
+    }
+
     /// Hanya melepas penanda milik flow ini; kartu baru dengan ID sama yang sedang kirim tetap terkunci.
     func finishMutualFundSubmit(_ flow: MutualFundFlow, messageID: String) {
         guard submittingMutualFunds[messageID] === flow else { return }
