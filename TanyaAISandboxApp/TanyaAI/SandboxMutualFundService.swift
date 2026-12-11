@@ -10,7 +10,7 @@ import TanyaAI
 
 /// Service reksa dana dummy untuk `--mutual-fund-demo`: data fiktif, jeda tiruan per request, PIN tiruan sama dengan
 /// Surat Referensi (`SandboxOptions.formPin`). Nominal di bawah minimum (dari data detail produk) ditolak pemeriksaan
-/// sebelum PIN; pemeriksaan yang lolos selalu membawa tips, validasi selalu lolos, dan nomor referensi hasil
+/// sebelum PIN; pemeriksaan yang lolos selalu membawa konfirmasi, validasi selalu lolos, dan nomor referensi hasil
 /// pemeriksaan menjadi `successID` setelah PIN. Sandbox tidak
 /// punya flow unduh PDF, tautan, atau bukti transaksi host, jadi aksi host itu tidak melakukan apa pun.
 @MainActor
@@ -62,7 +62,7 @@ final class SandboxMutualFundService: MutualFundService {
             throw URLError(.cannotParseResponse)
         }
         let preparation = SandboxMutualFundPreparation(referenceID: UUID().uuidString)
-        return MutualFundPreparationResponse(tips: SandboxMutualFundData.tips, preparation: preparation)
+        return MutualFundPreparationResponse(confirmation: SandboxMutualFundData.confirmation, preparation: preparation)
     }
 
     func validatePurchase(

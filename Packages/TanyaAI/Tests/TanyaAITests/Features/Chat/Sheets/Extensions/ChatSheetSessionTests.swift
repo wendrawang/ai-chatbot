@@ -39,12 +39,12 @@ struct ChatSheetSessionTests {
         #expect(leave.afterConversationChange() == leave)
     }
 
-    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet pilihan, S&K, tips, dan PIN ikut ditutup; sesi
-    /// agen tidak berpengaruh.
+    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet pilihan, S&K, konfirmasi, dan PIN ikut ditutup;
+    /// sesi agen tidak berpengaruh.
     @Test(arguments: [
         ChatSheet.mutualFundChoices(messageID: "fund", field: .currency),
         ChatSheet.mutualFundTerms(messageID: "fund"),
-        ChatSheet.mutualFundTips(messageID: "fund"),
+        ChatSheet.mutualFundConfirmation(messageID: "fund"),
         ChatSheet.mutualFundPIN(messageID: "fund")
     ])
     func mutualFundSheetFollowsTheConversationOnly(sheet: ChatSheet) {
@@ -54,7 +54,7 @@ struct ChatSheetSessionTests {
         #expect(sheet.afterIntentCompletion(in: []) == sheet)
     }
 
-    /// Gerbang sheet dari kartu, juga untuk PIN setelah tips: halaman nonaktif, sesi tidak siap (mis. 401 saat
+    /// Gerbang sheet dari kartu, juga untuk PIN setelah konfirmasi: halaman nonaktif, sesi tidak siap (mis. 401 saat
     /// validasi berjalan), atau pesan yang sudah selesai tidak membuka sheet.
     @Test
     func cardSheetOpensOnlyOnAReadyPageForAPendingMessage() {

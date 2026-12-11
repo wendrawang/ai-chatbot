@@ -25,7 +25,8 @@ public struct ChatScreen<Content: View>: View {
     @State private var latestJumpID: UUID?
     /// Bottom sheet yang sedang tampil; nil = tertutup.
     @State private var sheet: ChatSheet?
-    @State private var sheetRequest: ChatSheet?
+    /// Salinan `isEnabled` terbaru untuk hasil kartu yang tiba belakangan (Konfirmasi, validasi).
+    @State private var isPageEnabled: Bool
     @State private var snackbar: SnackbarMessage?
     private let isEnabled: Bool
     private let welcome: WelcomeContent?
@@ -40,6 +41,7 @@ public struct ChatScreen<Content: View>: View {
         onSheetChange: ((Bool) -> Void)? = nil, @ViewBuilder content: () -> Content
     ) {
         _bridge = ObservedObject(wrappedValue: bridge)
+        _isPageEnabled = State(initialValue: isEnabled)
         self.isEnabled = isEnabled
         self.welcome = welcome
         self.onBack = onBack
@@ -62,18 +64,18 @@ public struct ChatScreen<Content: View>: View {
         .modifier(
             ChatSheetModifier(
                 sheet: $sheet,
-                request: $sheetRequest,
                 bridge: bridge,
-                isEnabled: isEnabled,
                 attachmentSession: isAgentSession ? bridge.agentSessionKey : nil,
                 leaveSession: isBannerVisible ? bridge.agentSessionKey : nil,
                 onPick: attach,
                 onReject: { snackbar = SnackbarMessage(rejection: $0, locale: locale) },
-                onLeave: leave
+                onLeave: leave,
+                onOpen: open
             )
         )
         // Swipe-back milik navigasi host, jadi host yang menahannya selama sheet terbuka.
         .onChange(of: sheet != nil) { onSheetChange?($0) }
+        .onChange(of: isEnabled) { isPageEnabled = $0 }
         // Dibatalkan otomatis saat halaman hilang; tampil lagi = init ulang dan mengejar history.
         .task { await bridge.run() }
     }
@@ -124,7 +126,7 @@ public struct ChatScreen<Content: View>: View {
             content: content,
             actions: actions,
             intents: bridge.intentCards(for: item, isEnabled: isEnabled),
-            onSheet: { sheetRequest = $0 }
+            onSheet: open
         )
         .id(item.id)
         .designColors(colors)
@@ -170,19 +172,12 @@ private extension ChatScreen {
     }
 
     var tableState: ChatTableState {
-        ChatTableState(
-            items: bridge.listItems(
-                isEnabled: isEnabled,
-                isWelcomeAvailable: welcome != nil,
-                isContentInjected: Content.self != EmptyView.self
-            ),
-            sentQuestionID: bridge.latestSentQuestionID,
-            incomingMessageID: bridge.incomingContentID(latestNotice: bridge.visibleLiveAgentNotices.last),
-            latestJumpID: latestJumpID,
-            historyPhase: bridge.historyPhase,
+        bridge.tableState(
             rowInputs: ChatRowInputs(welcome: welcome, locale: locale, colors: colors, isEnabled: isEnabled),
-            referenceLetterLayouts: bridge.referenceLetterLayouts,
-            mutualFundStates: bridge.mutualFundStates
+            latestJumpID: latestJumpID,
+            isEnabled: isEnabled,
+            isWelcomeAvailable: welcome != nil,
+            isContentInjected: Content.self != EmptyView.self
         )
     }
 }
@@ -241,6 +236,11 @@ private extension ChatScreen {
     /// gateway; saat itu file dibuang oleh pemilik upload setelah selesai (atau bila agen sudah tidak melayani).
     func attach(_ file: URL) {
         FileManager.default.discardChatAttachment(at: file)
+    }
+
+    /// Gerbang sheet kartu, juga untuk hasil yang tiba belakangan; aturannya di `TanyaAIBridge.openableSheet`.
+    func open(_ candidate: ChatSheet) {
+        sheet = bridge.openableSheet(candidate, over: sheet, isEnabled: isPageEnabled) ?? sheet
     }
 
     /// Shortcut dikirim sebagai chat; bubble pertanyaan langsung tampil.

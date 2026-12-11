@@ -9,7 +9,7 @@
 enum MutualFundSheetRequest: Equatable {
     case choices(MutualFundChoiceField)
     case terms
-    /// Konfirmasi tips dari ringkasan pembelian sebelum validasi.
-    case tips
+    /// Konfirmasi dari ringkasan pembelian sebelum validasi.
+    case confirmation
     case pin
 }

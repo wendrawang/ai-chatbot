@@ -117,4 +117,4 @@
 "mutualFund.purchased.history" = "您已申购基金。";
 "intent.receipt" = "查看交易凭证";
 "mutualFund.cancelled" = "您已取消基金申购。";
-"mutual.fund.tips.title" = "申购确认";
+"mutual.fund.confirmation.title" = "申购确认";

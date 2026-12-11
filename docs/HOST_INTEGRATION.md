@@ -121,13 +121,14 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
   milik host yang conform ke `MutualFundDetailContext` berisi data respons detail yang dibutuhkan service berikutnya.
 - `prepare(_:detail:)` dipanggil saat Konfirmasi langkah 3 (kartu terkunci + spinner): jalankan service pemeriksaan
   nominal lalu ringkasan pembelian. `detail` = `context` produk yang dibeli. Kembalikan
-  `MutualFundPreparationResponse`: `tips` dari ringkasan (nil bila tidak ada) dan tipe milik host yang conform ke
-  `MutualFundPreparation` berisi data yang dibutuhkan langkah berikutnya (termasuk bagian `detail` yang masih
-  diperlukan). Throw = host menampilkan error lewat `presentError(_:)`. `MutualFundPurchaseRequest.isFeeIncluded` =
-  pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala sejak awal).
-- Ada `tips`: package menampilkan sheet konfirmasi berisi teks tips. Konfirmasi = sheet ditutup, kartu terkunci +
+  `MutualFundPreparationResponse`: `confirmation` (teks konfirmasi dari ringkasan, nil bila tidak ada) dan tipe
+  milik host yang conform ke `MutualFundPreparation` berisi data yang dibutuhkan langkah berikutnya (termasuk
+  bagian `detail` yang masih diperlukan). Throw = host menampilkan error lewat `presentError(_:)`.
+  `MutualFundPurchaseRequest.isFeeIncluded` = pilihan nasabah di toggle "Sudah termasuk biaya transaksi" (nyala
+  sejak awal).
+- Ada `confirmation`: package menampilkan sheet konfirmasi berisi teks itu. Konfirmasi = sheet ditutup, kartu terkunci +
   spinner, lalu `validatePurchase(_:preparation:)`; Batalkan = kembali ke kartu, Konfirmasi berikutnya memanggil
-  `prepare` lagi. Tanpa `tips` (nil/kosong): `validatePurchase` langsung dalam Konfirmasi yang sama.
+  `prepare` lagi. Tanpa `confirmation` (nil/kosong/spasi): `validatePurchase` langsung dalam Konfirmasi yang sama.
 - `validatePurchase(_:preparation:)` menjalankan service validasi pembelian dan mengembalikan data untuk PIN dan ACK
   (boleh `preparation` yang sama bila validasi tidak menambah data). Throw = `presentError(_:)`, PIN tidak dibuka.
 - `submit(_:preparation:pin:)` menjalankan service PIN lalu ACK dengan `preparation` hasil `validatePurchase`

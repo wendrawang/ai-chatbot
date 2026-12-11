@@ -30,16 +30,17 @@ public protocol MutualFundService: AnyObject {
     func terms() async throws -> String
 
     /// "Konfirmasi" langkah pembelian: pemeriksaan nominal lalu ringkasan pembelian. `detail` = `context` dari
-    /// `detail(productID:)` produk yang dibeli. Kembalikan tips dari ringkasan (nil bila tidak ada) beserta semua data
-    /// yang dibutuhkan langkah berikutnya, termasuk bagian `detail` yang masih diperlukan. Throw = `presentError(_:)`.
+    /// `detail(productID:)` produk yang dibeli. Kembalikan teks konfirmasi dari ringkasan (nil bila tidak ada) beserta
+    /// semua data yang dibutuhkan langkah berikutnya, termasuk bagian `detail` yang masih diperlukan. Throw =
+    /// `presentError(_:)`.
     func prepare(
         _ request: MutualFundPurchaseRequest,
         detail: any MutualFundDetailContext
     ) async throws -> MutualFundPreparationResponse
 
-    /// Validasi pembelian setelah nasabah menyetujui tips (langsung setelah `prepare` bila tanpa tips). `preparation` =
-    /// hasil `prepare` untuk `request` yang sama. Kembalikan data yang dibutuhkan service PIN dan ACK; boleh
-    /// `preparation` yang sama bila validasi tidak menambah data. Throw = sheet PIN tidak dibuka dan
+    /// Validasi pembelian setelah nasabah menyetujui konfirmasi (langsung setelah `prepare` bila tanpa konfirmasi).
+    /// `preparation` = hasil `prepare` untuk `request` yang sama. Kembalikan data yang dibutuhkan service PIN dan ACK;
+    /// boleh `preparation` yang sama bila validasi tidak menambah data. Throw = sheet PIN tidak dibuka dan
     /// `presentError(_:)` dipanggil.
     func validatePurchase(
         _ request: MutualFundPurchaseRequest,

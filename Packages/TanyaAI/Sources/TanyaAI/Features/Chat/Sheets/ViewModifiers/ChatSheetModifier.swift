@@ -18,9 +18,6 @@ import SwiftUI
 struct ChatSheetModifier: ViewModifier {
     @Environment(\.locale) private var locale
     @Binding private var sheet: ChatSheet?
-    /// Sheet yang diminta kartu, termasuk hasil Konfirmasi yang tiba belakangan; dibuka lewat `open(_:)` lalu
-    /// dikosongkan. Nil = tidak ada permintaan.
-    @Binding private var request: ChatSheet?
     @ObservedObject private var bridge: TanyaAIBridge
     /// Picker sistem yang sedang terbuka; nil = tertutup.
     @State private var source: ChatAttachmentSource?
@@ -29,11 +26,6 @@ struct ChatSheetModifier: ViewModifier {
     /// modifier dari saat picker dibuka; state selalu dibaca dari nilai terbaru, jadi hasil picker lama (mis. foto
     /// yang masih dimuat) tidak lolos setelah picker sesi lain dibuka.
     @State private var pickerSession: AgentSessionKey?
-    /// Salinan `isEnabled` terbaru untuk permintaan sheet yang tiba belakangan (Konfirmasi, validasi tips), dengan
-    /// alasan yang sama seperti `pickerSession`.
-    @State private var isPageEnabled: Bool
-    /// Halaman chat aktif dari host; false = sheet kartu tidak dibuka.
-    private let isEnabled: Bool
     /// Sesi agen yang sedang melayani, tempat lampiran boleh dipilih; nil = lampiran tidak tersedia.
     private let attachmentSession: AgentSessionKey?
     /// Antrean atau sesi agen yang barnya tampil; nil = bar tidak tampil.
@@ -42,28 +34,27 @@ struct ChatSheetModifier: ViewModifier {
     /// Lampiran ditolak (format atau ukuran) dari picker sesi yang masih berlaku.
     private let onReject: (ChatAttachmentRejection) -> Void
     private let onLeave: (AgentSessionKey) -> Void
+    /// Gerbang sheet kartu milik halaman, untuk PIN setelah konfirmasi disetujui.
+    private let onOpen: (ChatSheet) -> Void
 
     init(
         sheet: Binding<ChatSheet?>,
-        request: Binding<ChatSheet?>,
         bridge: TanyaAIBridge,
-        isEnabled: Bool,
         attachmentSession: AgentSessionKey?,
         leaveSession: AgentSessionKey?,
         onPick: @escaping (URL) -> Void,
         onReject: @escaping (ChatAttachmentRejection) -> Void,
-        onLeave: @escaping (AgentSessionKey) -> Void
+        onLeave: @escaping (AgentSessionKey) -> Void,
+        onOpen: @escaping (ChatSheet) -> Void
     ) {
         _sheet = sheet
-        _request = request
         _bridge = ObservedObject(wrappedValue: bridge)
-        _isPageEnabled = State(initialValue: isEnabled)
-        self.isEnabled = isEnabled
         self.attachmentSession = attachmentSession
         self.leaveSession = leaveSession
         self.onPick = onPick
         self.onReject = onReject
         self.onLeave = onLeave
+        self.onOpen = onOpen
     }
 
     func body(content: Content) -> some View {
@@ -76,8 +67,6 @@ struct ChatSheetModifier: ViewModifier {
             .sheet(item: $source) { picker($0) }
             .onChange(of: attachmentSession) { closeStale(attachmentSession: $0, leaveSession: leaveSession) }
             .onChange(of: leaveSession) { closeStale(attachmentSession: attachmentSession, leaveSession: $0) }
-            .onChange(of: isEnabled) { isPageEnabled = $0 }
-            .onChange(of: request) { _ in openRequested() }
             .onChange(of: bridge.conversationID) { _ in closeIntentSheet() }
             .onChange(of: isIntentCompleted) { isCompleted in
                 if isCompleted { closeIntentSheet() }
@@ -109,7 +98,8 @@ struct ChatSheetModifier: ViewModifier {
                     onSubmit: { try await bridge.submitReferenceLetter(pin: $0, messageID: id) }
                 )
             }
-        case .mutualFundChoices(let id, _), .mutualFundTerms(let id), .mutualFundTips(let id), .mutualFundPIN(let id):
+        case .mutualFundChoices(let id, _), .mutualFundTerms(let id), .mutualFundConfirmation(let id),
+            .mutualFundPIN(let id):
             if let flow = bridge.mutualFunds[id] {
                 MutualFundSheetContent(
                     flow: flow,
@@ -117,7 +107,7 @@ struct ChatSheetModifier: ViewModifier {
                     item: sheet,
                     isSubmitting: bridge.isSubmittingMutualFund(messageID: id),
                     onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) },
-                    onValidated: { open(.mutualFundPIN(messageID: id)) }
+                    onValidated: { onOpen(.mutualFundPIN(messageID: id)) }
                 )
             }
         }
@@ -125,14 +115,8 @@ struct ChatSheetModifier: ViewModifier {
 
     /// Sheet PIN terkunci selama host memeriksa PIN.
     private var isDismissable: Bool {
-        switch sheet {
-        case .referenceLetterPIN(let id):
-            return !bridge.isSubmittingReferenceLetter(messageID: id)
-        case .mutualFundPIN(let id):
-            return !bridge.isSubmittingMutualFund(messageID: id)
-        default:
-            return true
-        }
+        guard let sheet else { return true }
+        return !bridge.isLocked(sheet)
     }
 
     private var isIntentCompleted: Bool {
@@ -188,19 +172,6 @@ private extension ChatSheetModifier {
 
     func close() {
         sheet = nil
-    }
-
-    func openRequested() {
-        guard let request else { return }
-        self.request = nil
-        open(request)
-    }
-
-    /// Satu gerbang untuk semua sheet dari kartu, termasuk tips atau PIN dari Konfirmasi dan PIN setelah tips. Nilai
-    /// dibaca saat hasil tiba, bukan saat request dimulai: sheet kartu lain yang sedang tampil tidak tertimpa, dan
-    /// hasil untuk halaman nonaktif, sesi yang tidak siap, atau kartu yang tidak lagi menunggu transaksi diabaikan.
-    func open(_ candidate: ChatSheet) {
-        sheet = bridge.openableSheet(candidate, over: sheet, isEnabled: isPageEnabled) ?? sheet
     }
 
     /// Penolakan diteruskan ke snackbar halaman chat; sheet sumber tidak dibuka lagi (keputusan user). Diabaikan bila

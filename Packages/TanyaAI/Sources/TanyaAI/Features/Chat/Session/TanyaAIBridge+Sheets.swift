@@ -6,11 +6,24 @@
 //
 
 extension TanyaAIBridge {
-    /// Sheet dari kartu yang boleh menggantikan `current`: belum ada sheet lain yang tampil, kartu reksa dana asal
-    /// masih menunggu transaksi, lalu `ChatSheet.opened` dengan kesiapan dan pesan bridge saat ini. Nil = tidak dibuka.
+    /// Sheet dari kartu yang boleh menggantikan `current` (sheet lama ditutup dulu oleh `bottomSheet`, lalu yang baru
+    /// dibuka): sheet lama tidak sedang dikunci, kartu reksa dana asal masih menunggu transaksi, lalu
+    /// `ChatSheet.opened` dengan kesiapan dan pesan bridge saat ini. Nil = tidak dibuka, sheet lama tetap.
     func openableSheet(_ candidate: ChatSheet, over current: ChatSheet?, isEnabled: Bool) -> ChatSheet? {
-        guard current == nil, isAwaitingTransaction(candidate) else { return nil }
+        guard !(current.map(isLocked) ?? false), isAwaitingTransaction(candidate) else { return nil }
         return candidate.opened(isEnabled: isEnabled, isReady: isReady, messages: messages)
+    }
+
+    /// Sheet PIN terkunci selama host memeriksa PIN: tidak bisa ditutup dan tidak digantikan sheet lain.
+    func isLocked(_ sheet: ChatSheet) -> Bool {
+        switch sheet {
+        case .referenceLetterPIN(let messageID):
+            return isSubmittingReferenceLetter(messageID: messageID)
+        case .mutualFundPIN(let messageID):
+            return isSubmittingMutualFund(messageID: messageID)
+        default:
+            return false
+        }
     }
 }
 

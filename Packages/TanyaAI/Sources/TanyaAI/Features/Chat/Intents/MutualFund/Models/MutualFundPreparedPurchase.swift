@@ -10,8 +10,8 @@
 struct MutualFundPreparedPurchase {
     let request: MutualFundPurchaseRequest
     var preparation: any MutualFundPreparation
-    /// Tips yang menunggu persetujuan nasabah; nil = tanpa tips.
-    let tips: String?
+    /// Teks konfirmasi yang menunggu persetujuan nasabah; nil = tanpa konfirmasi.
+    let confirmation: String?
     /// True setelah `validatePurchase` lolos: PIN boleh dibuka.
     var isValidated = false
 }

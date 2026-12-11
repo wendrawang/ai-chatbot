@@ -7,12 +7,13 @@
 
 import Foundation
 
-/// "Konfirmasi" langkah pembelian: pemeriksaan host, tips yang disetujui nasabah (bila ada), lalu validasi sebelum PIN.
-/// Selama host memeriksa atau memvalidasi, isi kartu terlihat tapi terkunci dan Konfirmasi menjadi loading.
+/// "Konfirmasi" langkah pembelian: pemeriksaan host, konfirmasi yang disetujui nasabah (bila ada), lalu validasi
+/// sebelum PIN. Selama host memeriksa atau memvalidasi, isi kartu terlihat tapi terkunci dan Konfirmasi menjadi
+/// loading.
 extension MutualFundFlow {
-    /// Pemeriksaan host dengan data detail produk yang dibeli. Ada tips = `.tips` (validasi menunggu persetujuan);
-    /// tanpa tips = validasi langsung, `.pin` bila lolos. Nil = gagal (host menampilkan error miliknya), isi form
-    /// berubah, atau kartu sudah dibuang bridge.
+    /// Pemeriksaan host dengan data detail produk yang dibeli. Ada konfirmasi = `.confirmation` (validasi menunggu
+    /// persetujuan); tanpa konfirmasi = validasi langsung, `.pin` bila lolos. Nil = gagal (host menampilkan error
+    /// miliknya), isi form berubah, atau kartu sudah dibuang bridge.
     func prepare() async -> MutualFundSheetRequest? {
         guard isPurchaseConfirmable, let request, let detail = details[request.productID]?.context else { return nil }
         preparedPurchase = nil
@@ -27,15 +28,21 @@ extension MutualFundFlow {
             return nil
         }
         guard isWaiting(for: request) else { return nil }
-        // Tips berisi spasi/baris baru saja = tanpa tips, supaya sheet konfirmasi tidak tampil kosong.
-        let tips = response.tips.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
-        preparedPurchase = MutualFundPreparedPurchase(request: request, preparation: response.preparation, tips: tips)
-        if tips != nil { return .tips }
+        // Konfirmasi berisi spasi/baris baru saja = tanpa konfirmasi, supaya sheet konfirmasi tidak tampil kosong.
+        let confirmation = response.confirmation.flatMap {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0
+        }
+        preparedPurchase = MutualFundPreparedPurchase(
+            request: request,
+            preparation: response.preparation,
+            confirmation: confirmation
+        )
+        if confirmation != nil { return .confirmation }
         return await validatePrepared() ? .pin : nil
     }
 
-    /// Tips disetujui: validasi host lalu PIN. True = sheet PIN boleh dibuka.
-    func confirmTips() async -> Bool {
+    /// Konfirmasi disetujui: validasi host lalu PIN. True = sheet PIN boleh dibuka.
+    func acceptConfirmation() async -> Bool {
         guard let purchase = state.purchase, !purchase.isPreparing, preparedPurchase?.isValidated == false else {
             return false
         }
@@ -44,16 +51,16 @@ extension MutualFundFlow {
         return await validatePrepared()
     }
 
-    /// Tips dibatalkan: Konfirmasi berikutnya memeriksa ulang dari awal.
-    func cancelTips() {
+    /// Konfirmasi dibatalkan: Konfirmasi berikutnya memeriksa ulang dari awal.
+    func cancelConfirmation() {
         guard preparedPurchase?.isValidated == false else { return }
         preparedPurchase = nil
     }
 
-    /// Isi sheet tips untuk pembelian yang menunggu persetujuan.
-    var pendingTips: String? {
+    /// Isi sheet konfirmasi untuk pembelian yang menunggu persetujuan.
+    var pendingConfirmation: String? {
         guard let prepared = preparedPurchase, !prepared.isValidated else { return nil }
-        return prepared.tips
+        return prepared.confirmation
     }
 }
 

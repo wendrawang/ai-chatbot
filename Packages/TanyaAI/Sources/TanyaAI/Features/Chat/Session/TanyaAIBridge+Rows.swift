@@ -5,7 +5,33 @@
 //  Created by Wendra on 22/11/26.
 //
 
+import Foundation
+
 extension TanyaAIBridge {
+    /// Isi table halaman chat dari state bridge; `rowInputs` dan `latestJumpID` milik halaman.
+    func tableState(
+        rowInputs: ChatRowInputs,
+        latestJumpID: UUID?,
+        isEnabled: Bool,
+        isWelcomeAvailable: Bool,
+        isContentInjected: Bool
+    ) -> ChatTableState {
+        ChatTableState(
+            items: listItems(
+                isEnabled: isEnabled,
+                isWelcomeAvailable: isWelcomeAvailable,
+                isContentInjected: isContentInjected
+            ),
+            sentQuestionID: latestSentQuestionID,
+            incomingMessageID: incomingContentID(latestNotice: visibleLiveAgentNotices.last),
+            latestJumpID: latestJumpID,
+            historyPhase: historyPhase,
+            rowInputs: rowInputs,
+            referenceLetterLayouts: referenceLetterLayouts,
+            mutualFundStates: mutualFundStates
+        )
+    }
+
     func listItems(
         isEnabled: Bool,
         isWelcomeAvailable: Bool,

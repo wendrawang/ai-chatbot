@@ -24,8 +24,8 @@ final class MutualFundServiceDouble: MutualFundService {
     /// Jawaban S&K berurutan; habis = `termsResult`.
     var termsReplies: [MutualFundReply<String>] = []
     var prepareError: Error?
-    /// Tips yang dikembalikan `prepare`; nil = tanpa tips, validasi langsung berjalan.
-    var prepareTips: String?
+    /// Teks konfirmasi yang dikembalikan `prepare`; nil = tanpa konfirmasi, validasi langsung berjalan.
+    var prepareConfirmation: String?
     var validationPurchaseError: Error?
     /// Dipanggil saat `validatePurchase` menunggu host, untuk memeriksa kartu selama validasi.
     var beforeValidatePurchase: (() async -> Void)?
@@ -94,7 +94,7 @@ final class MutualFundServiceDouble: MutualFundService {
         let preparation = MutualFundPreparationDouble(number: preparedRequests.count)
         await beforePrepare?()
         if let prepareError { throw prepareError }
-        return MutualFundPreparationResponse(tips: prepareTips, preparation: preparation)
+        return MutualFundPreparationResponse(confirmation: prepareConfirmation, preparation: preparation)
     }
 
     func validatePurchase(

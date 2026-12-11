@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-/// Isi bottom sheet milik kartu reksa dana: pilihan, syarat & ketentuan, tips, dan PIN. Tips yang disetujui menutup
-/// sheet dan kartu terkunci selama validasi host; validasi lolos = `onValidated` (pemakai yang membuka PIN).
+/// Isi bottom sheet milik kartu reksa dana: pilihan, syarat & ketentuan, konfirmasi, dan PIN. Konfirmasi yang disetujui
+/// menutup sheet dan kartu terkunci selama validasi host; validasi lolos = `onValidated` (pemakai yang membuka PIN).
 @MainActor
 struct MutualFundSheetContent: View {
     @ObservedObject var flow: MutualFundFlow
@@ -26,8 +26,8 @@ struct MutualFundSheetContent: View {
             MutualFundChoiceSheet(flow: flow, field: field, onClose: close)
         case .mutualFundTerms:
             MutualFundTermsSheet(flow: flow, onClose: close)
-        case .mutualFundTips:
-            MutualFundTipsSheet(flow: flow, onConfirm: confirmTips, onCancel: cancelTips)
+        case .mutualFundConfirmation:
+            MutualFundConfirmationSheet(flow: flow, onConfirm: acceptConfirmation, onCancel: cancelConfirmation)
         case .mutualFundPIN:
             MutualFundPINSheet(
                 flow: flow,
@@ -47,16 +47,16 @@ private extension MutualFundSheetContent {
         activeSheet = nil
     }
 
-    func confirmTips() {
+    func acceptConfirmation() {
         activeSheet = nil
         Task {
-            guard await flow.confirmTips() else { return }
+            guard await flow.acceptConfirmation() else { return }
             onValidated()
         }
     }
 
-    func cancelTips() {
+    func cancelConfirmation() {
         activeSheet = nil
-        flow.cancelTips()
+        flow.cancelConfirmation()
     }
 }

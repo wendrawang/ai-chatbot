@@ -134,5 +134,5 @@ enum ChatCopy: String, CaseIterable {
     case mutualFundPurchasedHistory = "mutualFund.purchased.history"
     case intentReceipt = "intent.receipt"
     case mutualFundCancelled = "mutualFund.cancelled"
-    case mutualFundTipsTitle = "mutual.fund.tips.title"
+    case mutualFundConfirmationTitle = "mutual.fund.confirmation.title"
 }

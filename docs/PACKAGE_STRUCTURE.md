@@ -333,8 +333,8 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   `UITextField` yang memformat setiap ketikan, pemisah ribuan/desimal sesuai bahasa, pecahan maksimal dua digit),
   S&K (sheet tinggi maksimum berisi `HTMLContent` + tombol Setuju di bawah), biaya sudah termasuk (selalu aktif).
   Konfirmasi = `prepare` (isi kartu tetap terlihat tapi terkunci, Konfirmasi jadi spinner); gagal = error host. Ada
-  tips = sheet konfirmasi tips (`ConfirmationPrompt`); Konfirmasi tips = `validatePurchase` dengan kartu terkunci,
-  Batalkan = kembali ke kartu. Tanpa tips = `validatePurchase` langsung. Validasi lolos = sheet PIN
+  `confirmation` = sheet konfirmasi (`ConfirmationPrompt`); Konfirmasi di sheet = `validatePurchase` dengan kartu terkunci,
+  Batalkan = kembali ke kartu. Tanpa konfirmasi = `validatePurchase` langsung. Validasi lolos = sheet PIN
   (`TransactionPIN`, bersama Surat Referensi). PIN ditolak = pesan di bawah titik; ACK gagal = sheet ditutup lalu
   error host. Sukses = kartu hasil dengan "Lihat Bukti Transaksi" (deeplink host) dan `success-id` ke gateway.
 - Grafik tidak ada di desain terbaru; `LineChart` dan `ChoiceChip` sudah dihapus.
@@ -357,7 +357,7 @@ Features/Chat/Intents/
     │                  MutualFundState, MutualFundFlow)
     ├── Protocols/MutualFundService.swift
     └── Views/        (MutualFundCard, CatalogSection, ReviewSection, PurchaseSection, StepActions, ProductHeader,
-                       DocumentList, StatusCard, ChoiceSheet, TermsSheet, TipsSheet, PINSheet, Failure)
+                       DocumentList, StatusCard, ChoiceSheet, TermsSheet, ConfirmationSheet, PINSheet, Failure)
 ```
 
 Sandbox: `--mutual-fund-demo` (data fiktif), `--mutual-fund-invalid`. Bersama
