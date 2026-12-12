@@ -21,12 +21,14 @@ extension TanyaAIBridge {
     /// Lampiran pilihan nasabah selama dilayani agen. Kartu langsung tampil sebagai "sedang dikirim", lalu terkirim
     /// setelah ack tanpa menunggu salinan stream; gagal = kartu gagal yang bisa dikirim ulang. Tidak memakai turn
     /// lock karena selama dilayani agen tidak ada `turn_end`.
-    /// Nil = ditolak (belum tersambung, atau `session` asal picker bukan sesi agen yang sekarang, mis. percakapan
-    /// berganti selama file disalin) dan salinan file langsung dibuang. Task selesai setelah respons diproses.
+    /// Nil = ditolak dan salinan file langsung dibuang: `session` asal picker bukan sesi tempat lampiran boleh dipilih
+    /// saat ini (`attachmentSession`), mis. belum tersambung, percakapan berganti selama file disalin, sesi agen sudah
+    /// ditutup event penutup walau event `state` belum datang, atau host menonaktifkan halaman. Task selesai setelah
+    /// respons diproses.
     /// Salinannya dipindah ke `attachmentFolder`, jadi ikut terhapus saat halaman ditutup.
     @discardableResult
     func sendAttachment(_ picked: ChatAttachmentFile, from session: AgentSessionKey) -> Task<Void, Never>? {
-        guard isReady, let conversationID, session == agentSessionKey else {
+        guard let conversationID, session == attachmentSession(isEnabled: isHostEnabled) else {
             FileManager.default.discardChatAttachment(at: picked.url)
             return nil
         }

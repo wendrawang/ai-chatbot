@@ -1139,3 +1139,6 @@ setelahnya (`isContinuingAgentSession`), jadi "Coba lagi" tidak hilang karena re
 `retryStaysAfterReconnectingToTheSameAgentSession` gagal tanpa perbaikan; sesi baru setelah serah terima bot tetap
 menghapus "Coba lagi"). `TanyaAIBridgeQueueCardTests` tetap lulus: antrean yang habis selama putus tetap dihitung
 antrean baru.
+Hasil picker kini dicocokkan dengan `attachmentSession(isEnabled: isHostEnabled)`, bukan hanya `agentSessionKey`:
+picker yang tiba setelah `agent_ended` (event `state` belum datang) atau setelah halaman dinonaktifkan langsung dibuang
+tanpa kartu. Tes `pickAfterAttachmentsStopIsDiscarded` (dua kasus) gagal tanpa perbaikan.

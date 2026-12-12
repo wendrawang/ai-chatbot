@@ -56,6 +56,25 @@ struct TanyaAIBridgeAttachmentClosingTests {
         await bridge.retryAttachment(card.id)?.value
         #expect(transport.attachmentClientMessageIDs == [card.id])
     }
+
+    /// Hasil picker yang tiba setelah sesi ditutup event penutup (event `state` belum datang) atau setelah host
+    /// menonaktifkan halaman langsung dibuang: tidak ada kartu "Gagal terkirim".
+    @Test(arguments: [true, false])
+    func pickAfterAttachmentsStopIsDiscarded(isClosedByEvent: Bool) async throws {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        let session = bridge.agentSessionKey
+        if isClosedByEvent {
+            transport.emit(WireFixture.systemFrame(seq: 5, type: "agent_ended"))
+            await waitUntil { !bridge.liveAgentNotices.isEmpty }
+        }
+        bridge.isHostEnabled = isClosedByEvent
+        #expect(bridge.agentSessionKey == session)
+        let picked = try pickedFile(named: "Slip.pdf")
+        #expect(bridge.sendAttachment(picked, from: session) == nil)
+        #expect(bridge.localQuestions.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: picked.url.path))
+    }
 }
 
 // MARK: - Helpers
