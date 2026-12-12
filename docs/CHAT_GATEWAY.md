@@ -23,6 +23,7 @@ di-decode TanyaAI karena khusus Tanya AI dan sama di semua host.
 | `initialize()` | `POST /v1/chat/init`, body `{}` |
 | `history(conversationID:before:limit:)` | `GET /v1/chat/conversations/{id}/messages?limit=&before=` |
 | `sendMessage(conversationID:clientMessageID:text:)` | `POST /v1/chat/messages`, body `{conversation_id, client_msg_id, type:"text", payload}` → 202 |
+| `sendAttachment(conversationID:clientMessageID:attachment:)` | Belum ada di contract (TODO BE): satu lampiran base64 (`TanyaAIAttachment`: nama, MIME, isi) → ack seperti kirim teks. Host sementara memakai service dummy |
 | `cancelTurn(conversationID:)` | `POST /v1/chat/conversations/{id}/cancel`, tanpa body → 200 `{canceled}` |
 | `leaveAgent(conversationID:)` | `POST /v1/chat/conversations/{id}/leave-agent`, tanpa body → 200 `{left}`, 409 bila agen sudah bergabung |
 | `attachSuccessID(messageID:successID:)` | `POST /v1/chat/messages/{message_id}/success-id`, body `{"success_id"}` → 200 `{deduplicated}`, 409 bila nilai lain sudah tercatat |
@@ -198,11 +199,49 @@ disalin. Keduanya tampil sebagai `Snackbar` DesignKit oranye tepat di bawah head
 (`SnackbarMessage(rejection:locale:)`, `ActionBanner` tanpa tombol, setinggi bar bertombol) yang menutupi bar sesi
 agen bila ada, muncul dan hilang dengan fade opacity (`CustomMotion.bannerFade`) setelah
 `CustomMotion.snackbarVisible` (3 detik), dan sheet Galeri/File tidak dibuka lagi (keputusan user 26 November
-2026; copy, durasi, dan warna sementara sampai ada Figma). Contract v1.5.3 belum punya endpoint
-upload dan parameter preview di stream/history belum pasti, jadi file pilihan nasabah berhenti di
-`ChatScreen.attach(_:)` (TODO) dan salinannya langsung dibuang. Selama sheet terbuka, `TanyaAIHost(onSheetChange:)`
-memberi tahu host untuk menahan swipe-back. Kartu preview (ikon, nama file, "Lihat Detail") ditunda. Bila endpoint sudah ada: upload lewat
-method baru `TanyaAIChatTransport` seperti `leaveAgent`.
+2026; copy, durasi, dan warna sementara sampai ada Figma). Selama sheet terbuka, `TanyaAIHost(onSheetChange:)`
+memberi tahu host untuk menahan swipe-back.
+
+File yang lolos langsung tampil sebagai kartu lampiran rata kanan (`FileCard` DesignKit lewat
+`AttachmentMessageRow`; susunan Figma "Lihat Detail" sejak 12 Desember 2026, status mengirim dan gagal mengikuti
+sketsa yang disetujui user karena belum ada di Figma). Kirimannya
+`LocalQuestion` dengan isi `.attachment`, jadi posisi, chip tanggal, dan parkir di atas memakai jalur yang sama dengan
+pertanyaan teks, tanpa turn lock karena hanya selama `AGENT_ACTIVE`. Status: "Mengirim…" (ikon abu-abu, spinner,
+tanpa tombol) selama `TanyaAIBridge.sendAttachment` meng-encode base64 di luar main thread dan menunggu
+`TanyaAIChatTransport.sendAttachment`; terkirim tepat saat ack datang (tombol "Lihat Detail"), tanpa menunggu
+salinan stream; gagal = garis merah, "Gagal terkirim", dan tombol "Coba lagi" yang mengirim ulang file dan `client_msg_id` yang sama, hanya
+selama sesi agen asalnya (`AgentSessionKey` saat dikirim) masih `AGENT_ACTIVE`. Setelah sesi berakhir atau berganti,
+kartu gagal tanpa tombol, supaya lampiran tidak terkirim ke bot atau ke sesi lain. Kartu gagal tetap di posisi
+kirimnya: kartu live agent yang datang sesudahnya (mis. sesi berakhir) tampil di bawahnya, karena posisi kirim
+(`LocalQuestion.afterSeq`) memakai `seq` terakhir dari pesan, event stream apa pun (termasuk event `state` penutup),
+dan ack sebelumnya (`TanyaAIBridge.latestKnownSeq`). Kiriman terkirim yang ack-nya tanpa `seq` juga memakai posisi ini.
+Event penutup yang datang sebelum event `state` (mis. `agent_ended`) langsung menghentikan tombol +, "Coba lagi", dan
+upload, sama seperti bar sesi agen (`isCurrentAgentSessionClosed`). `isEnabled` host terbaru juga dicek tepat
+sebelum request (`TanyaAIBridge.isHostEnabled`, diisi `ChatScreen`): halaman dinonaktifkan selama encode = tidak ada
+upload dan kartu gagal, yang bisa dikirim ulang setelah halaman aktif lagi. File dari picker membawa sesi asal
+picker-nya; bridge membuang file bila sesi itu bukan `attachmentSession(isEnabled: isHostEnabled)` saat itu (sesi
+berganti, ditutup event penutup sebelum event `state`, atau halaman nonaktif), jadi tidak ada kartu gagal. Reconnect ke percakapan dan sesi agen yang
+sama (tanpa jawaban bot atau event penutup setelah acuan antrean) mempertahankan acuan sesi, jadi "Coba lagi" tetap ada
+(`isContinuingAgentSession`). Upload
+base64 tidak memberi progress, jadi tidak ada persen. Upload berjalan satu per satu (`enqueueUpload`): file
+berikutnya, juga "Coba lagi", baru di-encode setelah upload sebelumnya selesai, jadi memori base64 tidak menumpuk;
+kartunya tetap "Mengirim…" selama menunggu. Upload terikat ke halaman chat saat diantrekan (`activeRunID`): halaman
+ditutup = upload yang sudah berjalan selesai, yang masih mengantre gagal tanpa request. Hasil picker yang tiba setelah halaman chat ditutup dibuang (izin picker
+dicabut di `onDisappear`, dan bridge hanya menerima selama `run()` berjalan). "Lihat Detail" membuka salinan lokal di QuickLook
+(`quickLookPreview` di `ChatScreen`), jadi tidak perlu mengunduh dari server. Salinan dipindah ke
+`TanyaAIBridge.attachmentFolder` dan dihapus saat kartu keluar dari daftar (percakapan berganti) atau bridge dilepas
+(halaman ditutup). Penghapusan saat kartu keluar dan saat bridge dilepas berjalan di background; daftarnya ditentukan di main actor. Salinan
+yang gagal dipindah ke folder itu langsung dibuang dan tidak dikirim, supaya tidak tertinggal di folder sementara.
+
+Bentuk pesan lampiran di stream/history belum ada di contract v1.5.3. Salinan stream yang tidak punya tampilan
+(payload objek) tidak menggantikan kartu lokal (`LocalQuestion.copy(in:)` hanya menerima salinan yang terlihat),
+jadi kartu tetap tampil selama halaman hidup; setelah halaman dibuka ulang lampiran belum tampil dari history.
+TODO setelah contract ada: renderer pesan lampiran dari history (unduh dari URL saat "Lihat Detail", cache per id)
+dan pemetaan salinan lokal ke pesan stream supaya kiriman dari halaman ini tetap dibuka tanpa unduh.
+Sandbox: upload dummy menjawab ack setelah `SandboxOptions.attachmentUploadDelay` (2 detik) dengan seq sendiri
+(`attachmentAck`), supaya pesan berikutnya tidak memakai seq yang sama dan dianggap salinan lampiran;
+`--reject-attachment` menolak upload (400) untuk melihat kartu gagal. Ack 2xx yang body-nya tidak terbaca tetap
+dianggap terkirim, sama seperti kirim teks: server sudah menerimanya, jadi kirim ulang akan menggandakan file.
 
 Event `typing` dari agen menampilkan "Agen sedang mengetik..." miring di bawah pesan terakhir. Indikator hilang saat
 `typing:false`, pesan agen datang, state kembali ke bot, atau `ttl_s` habis tanpa kabar baru (dibaca per frame;

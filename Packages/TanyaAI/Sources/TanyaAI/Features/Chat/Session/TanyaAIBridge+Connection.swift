@@ -13,6 +13,11 @@ extension TanyaAIBridge {
     /// ditutup), percakapan ditutup, sesi habis, atau error yang tidak bisa di-retry. Tiga yang terakhir final:
     /// `.task` yang jalan ulang saat halaman tampil lagi tidak menyambung, karena host sudah diberi tahu sekali.
     func run() async {
+        let runID = UUID()
+        activeRunID = runID
+        defer {
+            if activeRunID == runID { activeRunID = nil }
+        }
         // Task terpisah agar sesi habis (mis. 401 saat kirim) bisa menutup stream yang sedang terbuka.
         let task = Task { await connectUntilStopped() }
         connectionTask = task
@@ -50,6 +55,16 @@ private extension TanyaAIBridge {
         }
     }
 
+    /// Init ulang ke percakapan yang sama selagi antre atau dilayani agen, tanpa jawaban bot (serah terima baru) dan
+    /// tanpa event penutup setelah acuan antrean lama: sesi agen yang sama masih berjalan, jadi acuannya dipertahankan
+    /// (mis. "Coba lagi" pada kartu lampiran gagal tetap ada). Acuan nil = sesi dimulai sebelum pesan pertama.
+    func isContinuingAgentSession(_ previous: LiveAgentScope) -> Bool {
+        guard previous.conversationID == conversationID, previous.state.isLiveAgent, conversationState.isLiveAgent
+        else { return false }
+        let start = previous.queueStartSeq ?? .min
+        return lastAssistantSeq <= start && !isLiveAgentClosed(after: start)
+    }
+
     /// Sesi habis (401) atau ditutup (gagal permanen, percakapan `CLOSED`): tidak berubah selama bridge hidup.
     var isConnectionFinal: Bool { connection == .expired || connection == .closed }
 
@@ -57,6 +72,7 @@ private extension TanyaAIBridge {
     /// True = stream berakhir normal dan perlu disambung ulang.
     func connectOnce(onLive: () -> Void) async throws -> Bool {
         let session = try JSONDecoder.wire.decode(WireEnvelope<WireInit>.self, from: await transport.initialize()).data
+        let previousScope = liveAgentScope
         let isSameConversation = conversationID == nil || conversationID == session.conversationId
         let history = try await catchUpHistory(
             conversationID: session.conversationId, latestSeq: isSameConversation ? messages.latestSeq : nil
@@ -64,6 +80,9 @@ private extension TanyaAIBridge {
         replaceOrMerge(history, conversationID: session.conversationId)
         conversationState = session.state
         markQueueStart()
+        if isContinuingAgentSession(previousScope) {
+            queueStartSeq = previousScope.queueStartSeq
+        }
         guard session.state != .closed else { return false }
         // Replay mulai setelah pesan/event terakhir yang diterima: event di antara history dan stream tidak
         // hilang, duplikat pesan digabung lewat `message_id`, `turn_end` yang sudah diproses tidak diulang.
@@ -129,5 +148,52 @@ private extension TanyaAIBridge {
     func stopConnecting(after error: Error, statusCode: Int) {
         guard !ChatBackoff.isUnauthorized(statusCode: statusCode) else { return expireSession() }
         failConnection(error)
+    }
+}
+
+// MARK: - Connection failures
+
+extension TanyaAIBridge {
+    /// 401 = sesi habis; 404/410 = percakapan hilang, sama dengan gagal permanen saat menyambung.
+    /// Gagal kirim lain cukup menjadi bubble gagal. TODO: Gagal stop lain (tanpa koneksi, 429) belum punya
+    /// tampilan; sementara stop bisa ditekan lagi.
+    /// `requestConversationID` = percakapan milik request; 404/410 dari percakapan yang sudah diganti init tidak
+    /// menutup percakapan yang baru.
+    func didFailRequest(_ error: Error, conversationID requestConversationID: String) {
+        guard case let .response(statusCode, _)? = error as? TanyaAITransportError else { return }
+        if ChatBackoff.isUnauthorized(statusCode: statusCode) {
+            return expireSession()
+        }
+        guard ChatBackoff.isConversationGone(statusCode: statusCode), requestConversationID == conversationID
+        else { return }
+        failConnection(error)
+    }
+
+    /// Gagal permanen dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu host
+    /// sekali walau stream juga gagal dengan error yang sama.
+    func failConnection(_ error: Error) {
+        guard connection != .closed, connection != .expired else { return }
+        connection = .closed
+        connectionTask?.cancel()
+        resetUserTyping()
+        onConnectionFailed?(error)
+    }
+
+    /// Sesi OMNI habis (401) dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu
+    /// host sekali. Status ini final selama bridge hidup.
+    func expireSession() {
+        guard connection != .expired else { return }
+        connection = .expired
+        connectionTask?.cancel()
+        resetUserTyping()
+        onSessionExpired?()
+    }
+
+    /// Untuk request yang gagalnya tidak memengaruhi percakapan (`typing`, `success-id`): hanya 401 yang berarti.
+    func expireSessionIfUnauthorized(_ error: Error) {
+        guard case let .response(statusCode, _)? = error as? TanyaAITransportError,
+            ChatBackoff.isUnauthorized(statusCode: statusCode)
+        else { return }
+        expireSession()
     }
 }

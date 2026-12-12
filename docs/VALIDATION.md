@@ -1071,3 +1071,90 @@ Tes: `PinPadKeyTests` (batas panjang, hapus, susunan keypad), `PinEntryTests` (l
 mengikuti panjang tanpa angka, nonaktif abu-abu), `DesignFontRoleTests` untuk `keypadDigit`, `AssetTests` untuk
 `lock` dan `arrowLeft`; UI test `PinEntryUITests` (titik dan hapus, PIN salah dengan sheet terkunci, PIN diterima).
 Pemeriksaan desain: `PinPadKey` masuk daftar metadata karena susunan angka keypad bukan nilai desain.
+
+## Kartu lampiran dan upload dummy (27 November 2026)
+
+File yang lolos format dan ukuran langsung tampil sebagai `FileCard` rata kanan dan dikirim lewat
+`TanyaAIChatTransport.sendAttachment` (base64, endpoint belum ada di contract; Sandbox memakai service dummy dengan
+jeda 2 detik). Status mengirim, terkirim setelah ack, dan gagal dengan "Coba lagi" diperiksa di simulator iPhone 17e
+(iOS 26.4) dengan `--live-agent` (dan `--reject-attachment` untuk gagal): foto galeri tampil "Mengirim…", menjadi
+"JPEG · Lihat Detail" setelah ack, dan "Lihat Detail" membuka foto lokal di QuickLook lalu kembali ke chat saat
+ditutup. Kartu mengirim memakai `.allowsHitTesting` alih-alih `.disabled`, karena gaya plain memudarkan tombol
+nonaktif.
+
+Tes: `FileCardTests` (ukuran sama di setiap status, nama panjang tetap satu baris), `AssetTests` untuk `document`,
+`TanyaAIBridgeAttachmentTests` (kartu tampil sebelum ack lalu terkirim, base64 dan MIME ke transport, coba lagi
+dengan id sama, salinan stream tanpa tampilan tidak menghapus kartu, pilihan sebelum tersambung dibuang, salinan
+ikut terhapus saat percakapan berganti dan saat bridge dilepas), `ChatAttachmentFileTests` (format dan MIME),
+`FileManagerChatAttachmentTests.adoptedCopyMovesIntoTheOwnerFolder`. UI test `ChatScrollUITests`,
+`LiveAgentUITests`, dan `StartingPointUITests` tetap lulus setelah tombol panah dipindah ke `LatestMessageButton`.
+Picker sistem tidak diotomasi di UI test, jadi alur pilih file diperiksa manual.
+
+Tindak lanjut review PR #84 (30 November 2026): "Coba lagi" diikat ke sesi agen asal
+(`TanyaAIBridgeAttachmentTests.failedCardIsNotRetriedAfterTheAgentSessionEnds`, gagal tanpa perbaikan), dan ack
+lampiran di Sandbox memakai seq sendiri (`TanyaAIUseCaseChatTests.attachmentAndTheNextQuestionGetDifferentSeqs`).
+Ack 2xx yang tidak terbaca tetap dianggap terkirim, sama seperti kirim teks.
+
+Review lanjutan: syarat kirim lampiran dicek ulang tepat sebelum upload (setelah encode), untuk kiriman pertama dan
+coba lagi. Syaratnya: bridge siap (bukan koneksi ditutup atau sesi login habis), sesi agen asal masih melayani, dan
+untuk "Coba lagi" serta tombol + juga host mengaktifkan halaman (`isEnabled`). Host nonaktif = tombol + tidak tampil,
+picker yang terbuka ditutup, dan hasilnya yang terlambat dibuang; "Lihat Detail" tetap bisa dibuka. Tes yang gagal
+tanpa perbaikan: `retryIsNotUploadedWhenTheSessionEndsBeforeTheRequest`,
+`firstSendIsNotUploadedWhenTheSessionEndsBeforeTheRequest`, `uploadDoesNotStartAfterTheSessionExpires`,
+`retryDoesNotStartAfterTheConnectionCloses`, dan `failedCardHasNoRetryWhileTheHostDisablesThePage`; ditambah
+`attachmentSessionNeedsAnEnabledReadyAgentSession`. Sandbox belum punya opsi host nonaktif, jadi tombol + saat host
+nonaktif tidak diperiksa di simulator.
+
+Hasil picker lama setelah akses lampiran dibuka lagi: callback picker kini membawa izin
+(`AttachmentPickerGrant`: sesi agen dan identitas akses) yang dicek `AttachmentPickerGate`. Setiap akses lampiran
+dicabut, identitas akses diganti, jadi file yang masih disalin dari picker lama ditolak walau picker baru dibuka di
+sesi agen yang sama. Tes: `AttachmentPickerGateTests` (izin picker yang terbuka diterima, picker lama ditolak setelah
+akses kembali di sesi yang sama, pergantian sesi mencabut izin). Alur picker sistem tetap tidak diotomasi.
+
+Susunan Figma kartu lampiran (12 Desember 2026): `FileCard` menjadi baris file (kotak ikon merah dokumen atau gambar,
+nama file) di dalam kartu luar, lalu baris bawah setinggi tombol pill. Mengirim = ikon abu-abu, spinner, dan
+"Mengirim…"; siap = tombol "Lihat Detail" (label format dihapus mengikuti Figma); gagal = garis luar merah,
+"Gagal terkirim", lalu tombol "Coba lagi" selama sesi agen asal masih melayani. Hanya tombol yang bisa diketuk.
+Ukuran masih estimasi dari foto Figma (`CustomSizes.FileCard`), ikon `image` masih PDF dummy. Kartu gagal kini tetap
+di atas kartu sesi berakhir: sebelumnya kiriman tanpa `seq` selalu dianggap paling baru sehingga kartu sesi berakhir
+disisipkan di atasnya. Tes: `FileCardTests` (ukuran sama di setiap status dan jenis file, nama panjang satu baris),
+`AssetTests` untuk `image`, `ChatAttachmentFileTests` (jenis ikon dan MIME), dan
+`TanyaAIBridgeAttachmentOrderTests` (keduanya gagal tanpa perbaikan urutan). `ActionBannerTests` dan
+`BottomSheetKeyboardTests` gagal juga di base branch pada simulator iPhone 17e, jadi tidak terkait perubahan ini.
+
+Review lanjutan susunan Figma: event penutup yang datang sebelum event `state` kini juga menghentikan tombol +,
+"Coba lagi", dan upload (`isCurrentAgentSessionClosed`, dipakai bersama bar sesi agen); posisi kirim memakai
+`eventCursor` sehingga event `state` penutup ikut dihitung; kiriman terkirim tanpa `seq` di ack memakai posisi
+kirimnya. Tes yang gagal tanpa perbaikan: `TanyaAIBridgeAttachmentClosingTests`,
+`closingStateEventCountsAsTheSendPosition`, dan `failedQuestionKeepsItsPlaceAmongNotices` (kartu terkirim tanpa `seq`).
+`isEnabled` host terbaru kini juga dicek tepat sebelum request (`TanyaAIBridge.isHostEnabled`, diisi `ChatScreen`
+lewat `.task(id: isEnabled)`), untuk kiriman pertama dan "Coba lagi". Tes
+`hostDisablingThePageStopsTheUpload` gagal tanpa perbaikan.
+
+Review berikutnya: file picker kini membawa sesi asal picker (`AttachmentPickerGrant.session`) ke
+`sendAttachment(_:from:)`, dan bridge membuang file bila sesi itu bukan sesi agen yang sekarang. Init ulang ke
+percakapan dan sesi agen yang sama memulihkan `queueStartSeq` lama bila tidak ada jawaban bot atau event penutup
+setelahnya (`isContinuingAgentSession`), jadi "Coba lagi" tidak hilang karena reconnect. Tes
+`TanyaAIBridgeAttachmentSessionTests` (`pickFromAnotherSessionIsDiscarded` dan
+`retryStaysAfterReconnectingToTheSameAgentSession` gagal tanpa perbaikan; sesi baru setelah serah terima bot tetap
+menghapus "Coba lagi"). `TanyaAIBridgeQueueCardTests` tetap lulus: antrean yang habis selama putus tetap dihitung
+antrean baru.
+Hasil picker kini dicocokkan dengan `attachmentSession(isEnabled: isHostEnabled)`, bukan hanya `agentSessionKey`:
+picker yang tiba setelah `agent_ended` (event `state` belum datang) atau setelah halaman dinonaktifkan langsung dibuang
+tanpa kartu. Tes `pickAfterAttachmentsStopIsDiscarded` (dua kasus) gagal tanpa perbaikan.
+
+Stress test review (memori, lifecycle, main thread): upload lampiran kini satu per satu lewat rantai `Task`
+(`attachmentUpload`), dan encode baru dimulai saat giliran tiba, jadi base64 beberapa file 10 MB tidak menumpuk. Izin
+picker dicabut di `onDisappear` halaman chat, dan bridge hanya menerima hasil picker selama `run()` berjalan
+(`activeRunID`). Penghapusan salinan yang keluar dari daftar pindah ke `Task.detached`. `adoptChatAttachment` yang gagal
+mengembalikan nil dan membuang salinannya. Tes yang gagal tanpa perbaikan: `uploadsRunOneAtATime`,
+`pickAfterThePageClosesIsDiscarded`, dan `failedAdoptionDiscardsTheCopy`. `cleanupKeepsCopiesStillInTheList` menjaga
+salinan yang masih tampil. Diperiksa di simulator: picker File tetap terbuka normal (tidak tertutup oleh `onDisappear`)
+dan kartu "Mengirim…" tampil setelah file dipilih. Catatan:
+`FileManagerChatAttachmentTests.filesAboveTheLimitAreRejectedBeforeCopying` membandingkan seluruh folder sementara,
+jadi bisa gagal bila suite lain menulis ke folder itu bersamaan; lulus saat dijalankan sendiri maupun pada run penuh.
+
+Review lanjutan stress test: upload yang diantrekan membawa `activeRunID` saat diantrekan dan dicek lagi saat giliran
+tiba serta sebelum request, jadi menutup halaman chat menghentikan upload yang belum mulai (yang sedang berjalan tetap
+selesai). Tes `queuedUploadsStopWhenThePageCloses` gagal tanpa perbaikan (tiga request menjadi satu). Folder salinan di
+`deinit` bridge kini dihapus lewat `Task.detached(priority: .utility)` yang hanya membawa URL folder.

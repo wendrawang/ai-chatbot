@@ -15,6 +15,8 @@ public enum CustomTextLines {
     /// Field satu baris: placeholder field teks, dan nilai `SelectField` yang dibatasi satu baris (mis. jenis reksa
     /// dana).
     public static let fieldInput = 1
+    /// Nama file dan baris status `FileCard`; nama panjang dipotong di tengah.
+    public static let fileCard = 1
     /// Teks `ToneBadge`.
     public static let chip = 1
     /// Judul `ValueRow`, mis. nama produk reksa dana; lebih panjang dipotong "…".

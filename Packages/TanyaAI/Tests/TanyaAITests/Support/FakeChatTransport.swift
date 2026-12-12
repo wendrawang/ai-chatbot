@@ -17,6 +17,12 @@ final class FakeChatTransport: TanyaAIChatTransport {
     /// Baris yang dikirim lalu stream ditutup dengan error koneksi; kosong = stream dibiarkan terbuka.
     var scriptedStreams: [[String]] = []
     var sendResult: Result<Data, Error> = .success(WireFixture.ack())
+    var attachmentResult: Result<Data, Error> = .success(WireFixture.ack())
+    /// True = upload lampiran berikutnya ditahan sampai `releaseAttachment()`.
+    var isHoldingAttachment = false
+    /// Lampiran terakhir yang dikirim beserta `client_msg_id`-nya.
+    private(set) var lastAttachment: TanyaAIAttachment?
+    private(set) var attachmentClientMessageIDs: [String] = []
     var cancelResult: Result<Data, Error> = .success(WireFixture.cancel(isCanceled: true))
     var leaveResult: Result<Data, Error> = .success(WireFixture.leave(isLeft: true))
     var successIDResult: Result<Data, Error> = .success(WireFixture.successID(isDeduplicated: false))
@@ -40,9 +46,11 @@ final class FakeChatTransport: TanyaAIChatTransport {
     private(set) var closedStreams = 0
     private var continuation: AsyncThrowingStream<String, Error>.Continuation?
     private var heldAck: CheckedContinuation<Void, Never>?
+    private var heldAttachment: CheckedContinuation<Void, Never>?
     private var heldLeaves: [CheckedContinuation<Void, Never>] = []
 
     var isAckHeld: Bool { heldAck != nil }
+    var isAttachmentHeld: Bool { heldAttachment != nil }
     var heldLeaveCount: Int { heldLeaves.count }
     var typingCalls: [String] { calls.filter { $0.hasPrefix("typing:") } }
 
@@ -66,6 +74,27 @@ final class FakeChatTransport: TanyaAIChatTransport {
             await withCheckedContinuation { heldAck = $0 }
         }
         return try result.get()
+    }
+
+    func sendAttachment(
+        conversationID: String,
+        clientMessageID: String,
+        attachment: TanyaAIAttachment
+    ) async throws -> Data {
+        calls.append("attachment:\(attachment.fileName)")
+        lastAttachment = attachment
+        attachmentClientMessageIDs.append(clientMessageID)
+        let result = attachmentResult
+        if isHoldingAttachment {
+            isHoldingAttachment = false
+            await withCheckedContinuation { heldAttachment = $0 }
+        }
+        return try result.get()
+    }
+
+    func releaseAttachment() {
+        heldAttachment?.resume()
+        heldAttachment = nil
     }
 
     func cancelTurn(conversationID: String) async throws -> Data {
