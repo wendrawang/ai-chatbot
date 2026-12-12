@@ -116,7 +116,7 @@ private extension OptionList {
     /// Baris pilihan awal memakai penanda fokus sheet; baris lain tetap memakai id-nya sendiri.
     func rowID(of item: OptionItem) -> AnyHashable {
         guard item.id == focusedID else { return AnyHashable(item.id) }
-        return AnyHashable(BottomSheetFocus.id)
+        return AnyHashable(BottomSheetFocus.target)
     }
 }
 

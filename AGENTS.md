@@ -3,7 +3,8 @@
 Scope branch ini adalah migrasi bertahap: fondasi DesignKit, font package,
 screen kosong dengan composer, dan shared header dengan boundary/blur scroll.
 Konten dummy untuk mengecek scroll hanya berada pada sandbox. iOS 15. Gunakan SwiftUI; UIKit hanya untuk editor
-multiline terukur, table daftar pesan (`ChatTable`) dan bridge presentasi terisolasi. Flow chat lengkap tetap
+multiline terukur, field nominal (`AmountField`, karena tulis-balik format di `TextField` SwiftUI menghilangkan
+ketikan beruntun), table daftar pesan (`ChatTable`) dan bridge presentasi terisolasi. Flow chat lengkap tetap
 tersedia pada history/main.
 
 ## Sumber keputusan
@@ -136,7 +137,8 @@ tersedia pada history/main.
 
 ## Komponen dan ownership
 
-- DesignKit `Components/<Fungsi>`: `Actions`, `Feedback`, `Images`, `Inputs`, `Lists`, `Markdown`, `Messages`, `Screen`.
+- DesignKit `Components/<Fungsi>`: `Actions`, `Feedback`, `Images`, `Inputs`, `Lists`, `Markdown`, `Messages`,
+  `Screen`, `Web`.
   Utamakan reuse: pakai komponen yang ada atau perluas lewat varian/parameter. Buat komponen baru hanya bila
   tampilan/perilakunya memang beda jauh, dan tulis alasannya di PR.
   Tampilan yang dipakai di lebih dari satu tempat wajib jadi komponen DesignKit. View yang hanya dipakai sekali di
@@ -148,7 +150,11 @@ tersedia pada history/main.
   titik menunggu jawaban = `TypingDots`, bar di bawah header = `ActionBanner`,
   error/warning singkat yang hilang sendiri = `Snackbar` + `SnackbarMessage` (teks + tone),
   kartu satu file (lampiran) = `FileCard` + `FileCardStatus`,
-  garis pemisah = `SeparatorLine`.
+  garis pemisah = `SeparatorLine`, kartu alur bertahap = `StepCard` (memakai `StepIndicator`), label kapsul
+  berwarna = `ToneBadge`, baris item dengan nilai dan badge = `ValueRow`, baris label-nilai = `KeyValueRow`, bar
+  komposisi + legenda = `ProportionBar`, kondisi kosong = `EmptyState`, tombol bergaris dengan ikon = `IconTextButton`,
+  HTML dari API (hanya S&K) = `HTMLContent`, nominal uang (kode mata uang, pemisah sesuai bahasa, pecahan) =
+  `AmountField`.
   Nonaktif selalu lewat `.disabled(...)` dari pemakai; komponen membaca `@Environment(\.isEnabled)` untuk warnanya.
   Jangan menambah parameter `isEnabled` pada komponen: dua jalur untuk hal yang sama harus digabung lagi di setiap
   komponen. Pengecualian: `MessageComposer(isEnabled:)`, yang hanya mengunci tombol sementara draft tetap bisa diketik.
@@ -189,7 +195,7 @@ tersedia pada history/main.
   UIKit kecil `ScrollBounceDisabler`, hanya untuk scroll view sheet), dan geser untuk menutup lalu hanya dari grabber.
   Isi selalu di `ScrollView` yang sama dan scroll hanya dinyalakan/dimatikan; jangan menukar wadah dengan `if`,
   karena isi akan dibangun ulang dan state-nya (mis. centang sementara) hilang saat isi bertambah panjang.
-  Bagian isi yang harus terlihat saat dibuka diberi `.id(BottomSheetFocus.id)`; sheet menggulirnya ke tengah begitu
+  Bagian isi yang harus terlihat saat dibuka diberi `.id(BottomSheetFocus.target)`; sheet menggulirnya ke tengah begitu
   isi mulai di-scroll. `OptionList` memakainya untuk pilihan pertama dari `selectedIDs` pemakai.
   Judul dan padding milik isi. Ini
   overlay di dalam halaman, bukan presentasi modal, jadi jalan di iOS 15 dan tidak menyentuh navigasi host. Jangan

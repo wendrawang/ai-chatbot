@@ -145,7 +145,9 @@ private extension ChatTableController {
     /// Baris yang sama dengan isi berubah di-reconfigure di tempat, supaya sel dan posisi scroll tetap.
     func applyItems(replacing previous: ChatTableState) {
         let isInputChanged = state.rowInputs != previous.rowInputs
-        let isAnyLayoutChanged = state.referenceLetterLayouts != previous.referenceLetterLayouts
+        let isAnyLayoutChanged =
+            state.referenceLetterLayouts != previous.referenceLetterLayouts
+            || state.mutualFundStates != previous.mutualFundStates
         guard isInputChanged || state.items != previous.items || isAnyLayoutChanged else { return }
         let previousByID = Dictionary(previous.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var snapshot = NSDiffableDataSourceSnapshot<Int, ChatListItemID>()
@@ -154,7 +156,9 @@ private extension ChatTableController {
         let changedIDs = state.items.compactMap { item -> ChatListItemID? in
             let id = item.id
             guard let oldItem = previousByID[id] else { return nil }
-            let isLayoutChanged = state.referenceLetterLayouts[id] != previous.referenceLetterLayouts[id]
+            let isLayoutChanged =
+                state.referenceLetterLayouts[id] != previous.referenceLetterLayouts[id]
+                || state.mutualFundStates[id] != previous.mutualFundStates[id]
             if isLayoutChanged { measuredHeights.removeValue(forKey: id) }
             return isInputChanged || oldItem != item || isLayoutChanged ? id : nil
         }

@@ -39,15 +39,14 @@ extension TanyaAIBridge {
 
     func isSubmittingReferenceLetter(messageID: String) -> Bool {
         guard let form = referenceLetters[messageID] else { return false }
-        return submittingReferenceLetters.contains(ObjectIdentifier(form))
+        return submittingReferenceLetters[messageID] === form
     }
 
     func submitReferenceLetter(pin: String, messageID: String) async throws -> Bool {
         guard isReady, let form = pendingReferenceLetter(messageID: messageID) else { return false }
-        let formIdentity = ObjectIdentifier(form)
-        guard !submittingReferenceLetters.contains(formIdentity) else { return false }
-        submittingReferenceLetters.insert(formIdentity)
-        defer { submittingReferenceLetters.remove(formIdentity) }
+        guard submittingReferenceLetters[messageID] !== form else { return false }
+        submittingReferenceLetters[messageID] = form
+        defer { finishReferenceLetterSubmit(form, messageID: messageID) }
 
         let receipt: ReferenceLetterReceipt?
         do {
@@ -69,6 +68,12 @@ extension TanyaAIBridge {
 }
 
 private extension TanyaAIBridge {
+    /// Hanya melepas penanda milik form ini; form baru dengan ID sama yang sedang kirim tetap terkunci.
+    func finishReferenceLetterSubmit(_ form: ReferenceLetterForm, messageID: String) {
+        guard submittingReferenceLetters[messageID] === form else { return }
+        submittingReferenceLetters[messageID] = nil
+    }
+
     func pendingReferenceLetter(messageID: String) -> ReferenceLetterForm? {
         guard let form = referenceLetters[messageID],
             messages.contains(where: { $0.id == messageID && $0.status == .active && $0.successID == nil })

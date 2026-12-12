@@ -81,7 +81,15 @@ public final class TanyaAIBridge: ObservableObject {
     let hostServices: TanyaAIHostServices?
     var referenceLetters: [String: ReferenceLetterForm] = [:]
     @Published var referenceLetterLayouts: [ChatListItemID: ReferenceLetterLayout] = [:]
-    @Published var submittingReferenceLetters: Set<ObjectIdentifier> = []
+    /// Form Surat Referensi yang PIN-nya sedang dikirim ke host, per `message_id`. Form disimpan (bukan hanya ID)
+    /// supaya form baru dengan ID sama setelah percakapan berganti tidak ikut terkunci.
+    @Published var submittingReferenceLetters: [String: ReferenceLetterForm] = [:]
+    /// Kartu reksa dana per `message_id` dan state-nya untuk pengukuran ulang baris.
+    var mutualFunds: [String: MutualFundFlow] = [:]
+    @Published var mutualFundStates: [ChatListItemID: MutualFundState] = [:]
+    /// Kartu reksa dana yang PIN-nya sedang dikirim ke host, per `message_id`. Flow disimpan (bukan hanya ID) supaya
+    /// kartu baru dengan ID sama setelah percakapan berganti tidak ikut terkunci.
+    @Published var submittingMutualFunds: [String: MutualFundFlow] = [:]
     let onSessionExpired: (() -> Void)?
     let onConnectionFailed: ((Error) -> Void)?
     let sleep: (TimeInterval) async throws -> Void
@@ -130,55 +138,14 @@ public final class TanyaAIBridge: ObservableObject {
 // MARK: - Actions
 
 extension TanyaAIBridge {
-    /// 401 = sesi habis; 404/410 = percakapan hilang, sama dengan gagal permanen saat menyambung.
-    /// Gagal kirim lain cukup menjadi bubble gagal. TODO: Gagal stop lain (tanpa koneksi, 429) belum punya
-    /// tampilan; sementara stop bisa ditekan lagi.
-    /// `requestConversationID` = percakapan milik request; 404/410 dari percakapan yang sudah diganti init tidak
-    /// menutup percakapan yang baru.
-    func didFailRequest(_ error: Error, conversationID requestConversationID: String) {
-        guard case let .response(statusCode, _)? = error as? TanyaAITransportError else { return }
-        if ChatBackoff.isUnauthorized(statusCode: statusCode) {
-            return expireSession()
-        }
-        guard ChatBackoff.isConversationGone(statusCode: statusCode), requestConversationID == conversationID
-        else { return }
-        failConnection(error)
-    }
-
-    /// Gagal permanen dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu host
-    /// sekali walau stream juga gagal dengan error yang sama.
-    func failConnection(_ error: Error) {
-        guard connection != .closed, connection != .expired else { return }
-        connection = .closed
-        connectionTask?.cancel()
-        resetUserTyping()
-        onConnectionFailed?(error)
-    }
-
-    /// Sesi OMNI habis (401) dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu
-    /// host sekali. Status ini final selama bridge hidup.
-    func expireSession() {
-        guard connection != .expired else { return }
-        connection = .expired
-        connectionTask?.cancel()
-        resetUserTyping()
-        onSessionExpired?()
-    }
-
-    /// Untuk request yang gagalnya tidak memengaruhi percakapan (`typing`, `success-id`): hanya 401 yang berarti.
-    func expireSessionIfUnauthorized(_ error: Error) {
-        guard case let .response(statusCode, _)? = error as? TanyaAITransportError,
-            ChatBackoff.isUnauthorized(statusCode: statusCode)
-        else { return }
-        expireSession()
-    }
-
     /// Event `message` digabung ke daftar; `turn_end` milik pertanyaan yang ditunggu membuka kunci kirim.
     func apply(_ event: ChatEvent) {
         switch event {
         case .message(let message):
             prepareReferenceLetter(for: message)
+            prepareMutualFund(for: message)
             messages = messages.merging([message])
+            releaseFinishedMutualFunds(among: [message])
             if message.intent == .liveAgent {
                 streamedHandoverSeqs.insert(message.seq)
             }
@@ -209,6 +176,7 @@ extension TanyaAIBridge {
             messages = history.merging([])
             localQuestions = []
             resetReferenceLetters()
+            resetMutualFunds()
             sentMessageIDs = []
             liveAgentNotices = []
             streamedHandoverSeqs = []
@@ -224,6 +192,7 @@ extension TanyaAIBridge {
         }
         self.conversationID = conversationID
         messages = messages.merging(history)
+        releaseFinishedMutualFunds(among: history)
         // Setelah putus, event penutup bisa sudah terpangkas dari outbox; kartu dari history kembali berlaku.
         streamedHandoverSeqs = []
         isHistoryLoaded = true
