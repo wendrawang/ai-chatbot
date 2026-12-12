@@ -31,6 +31,8 @@ final class FakeChatTransport: TanyaAIChatTransport {
     private(set) var lastClientMessageID: String?
     /// Dijalankan sebelum ack dikembalikan, mis. stream lebih cepat dari respons HTTP.
     var beforeAck: (() -> Void)?
+    /// Dijalankan sebelum `success-id` dijawab, mis. untuk mengganti percakapan selama request berjalan.
+    var beforeSuccessID: (() async -> Void)?
     /// True = respons kirim berikutnya ditahan sampai `releaseAck()` (respons yang datang terlambat).
     var isHoldingAck = false
     /// True = respons `typing`/`leave-agent`/`cancel` berikutnya ditahan sampai `releaseAck()`.
@@ -120,6 +122,7 @@ final class FakeChatTransport: TanyaAIChatTransport {
 
     func attachSuccessID(messageID: String, successID: String) async throws -> Data {
         calls.append("success:\(messageID):\(successID)")
+        await beforeSuccessID?()
         return try successIDResult.get()
     }
 

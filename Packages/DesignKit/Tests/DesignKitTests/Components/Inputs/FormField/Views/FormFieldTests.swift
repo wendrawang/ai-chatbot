@@ -51,6 +51,18 @@ struct FormFieldTests {
         #expect(bare.height < labelled.height)
     }
 
+    /// Dengan `lineLimit` 1, nilai panjang dipotong "…" dan tinggi field sama dengan nilai pendek.
+    @Test
+    func aLineLimitKeepsALongValueOnOneLine() throws {
+        try FontFace.registerFonts()
+        let long = String(repeating: "Reksa Dana Pendapatan Tetap ", count: 6)
+        let short = size(of: SelectField(value: "Saham", placeholder: "Pilih", lineLimit: 1) {})
+        let limited = size(of: SelectField(value: long, placeholder: "Pilih", lineLimit: 1) {})
+        let wrapped = size(of: SelectField(value: long, placeholder: "Pilih") {})
+        #expect(abs(limited.height - short.height) <= 0.5)
+        #expect(wrapped.height > limited.height)
+    }
+
     @Test
     func disablingGreysTheField() throws {
         try FontFace.registerFonts()

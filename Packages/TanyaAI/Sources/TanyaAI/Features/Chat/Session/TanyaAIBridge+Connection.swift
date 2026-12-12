@@ -150,3 +150,50 @@ private extension TanyaAIBridge {
         failConnection(error)
     }
 }
+
+// MARK: - Connection failures
+
+extension TanyaAIBridge {
+    /// 401 = sesi habis; 404/410 = percakapan hilang, sama dengan gagal permanen saat menyambung.
+    /// Gagal kirim lain cukup menjadi bubble gagal. TODO: Gagal stop lain (tanpa koneksi, 429) belum punya
+    /// tampilan; sementara stop bisa ditekan lagi.
+    /// `requestConversationID` = percakapan milik request; 404/410 dari percakapan yang sudah diganti init tidak
+    /// menutup percakapan yang baru.
+    func didFailRequest(_ error: Error, conversationID requestConversationID: String) {
+        guard case let .response(statusCode, _)? = error as? TanyaAITransportError else { return }
+        if ChatBackoff.isUnauthorized(statusCode: statusCode) {
+            return expireSession()
+        }
+        guard ChatBackoff.isConversationGone(statusCode: statusCode), requestConversationID == conversationID
+        else { return }
+        failConnection(error)
+    }
+
+    /// Gagal permanen dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu host
+    /// sekali walau stream juga gagal dengan error yang sama.
+    func failConnection(_ error: Error) {
+        guard connection != .closed, connection != .expired else { return }
+        connection = .closed
+        connectionTask?.cancel()
+        resetUserTyping()
+        onConnectionFailed?(error)
+    }
+
+    /// Sesi OMNI habis (401) dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu
+    /// host sekali. Status ini final selama bridge hidup.
+    func expireSession() {
+        guard connection != .expired else { return }
+        connection = .expired
+        connectionTask?.cancel()
+        resetUserTyping()
+        onSessionExpired?()
+    }
+
+    /// Untuk request yang gagalnya tidak memengaruhi percakapan (`typing`, `success-id`): hanya 401 yang berarti.
+    func expireSessionIfUnauthorized(_ error: Error) {
+        guard case let .response(statusCode, _)? = error as? TanyaAITransportError,
+            ChatBackoff.isUnauthorized(statusCode: statusCode)
+        else { return }
+        expireSession()
+    }
+}

@@ -45,6 +45,8 @@ struct SandboxGatewayFrames {
     static let agentReply = "Baik, saya cek dulu ya."
     static let referenceLetterIntent = "request-bank-reference-letter"
     static let referenceLetterReply = "Silakan lengkapi data pengajuan Surat Referensi."
+    static let mutualFundIntent = "buy-mutual-funds"
+    static let mutualFundReply = "Berikut produk reksa dana yang bisa kamu beli."
     static let referenceLetterACKMessage = "**Surat referensi akan diproses dalam 3 hari kerja.**"
     static let canceledStatus = "canceled"
     static let completedStatus = "completed"
@@ -123,6 +125,12 @@ struct SandboxGatewayFrames {
     mutating func referenceLetterMessage() -> [String] {
         var reply = newMessage(direction: SandboxWireMessage.assistant, text: Self.referenceLetterReply)
         reply.intent = Self.referenceLetterIntent
+        return frame(reply)
+    }
+
+    mutating func mutualFundMessage() -> [String] {
+        var reply = newMessage(direction: SandboxWireMessage.assistant, text: Self.mutualFundReply)
+        reply.intent = Self.mutualFundIntent
         return frame(reply)
     }
 

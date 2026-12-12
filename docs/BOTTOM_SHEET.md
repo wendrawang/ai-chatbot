@@ -64,7 +64,7 @@ Aturan pemasangan:
 ## Aturan untuk isi sheet
 
 - Isi tidak punya scroll vertikal sendiri. Isi yang lebih panjang dari batas digulir wadah.
-- Bagian yang harus terlihat saat dibuka diberi `.id(BottomSheetFocus.id)`; wadah menggulirnya ke tengah.
+- Bagian yang harus terlihat saat dibuka diberi `.id(BottomSheetFocus.target)`; wadah menggulirnya ke tengah.
   `OptionList` sudah melakukannya untuk pilihan pertama dari `selectedIDs`.
 - State sementara boleh `@State` di dalam isi: wadah tidak membangun ulang isi saat isi bertambah panjang.
 - Tombol yang menempel di bawah lewat `.bottomSheetFooter { ... }` pada isi, lengkap dengan padding-nya. Footer hanya

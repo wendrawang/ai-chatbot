@@ -21,6 +21,8 @@ struct BottomSheet<Content: View>: View {
     @GestureState private var dragDistance = CGFloat.zero
     /// Tinggi alami isi, untuk tahu kapan isi melewati `maxHeight` dan perlu di-scroll; nil sebelum terbaca.
     @State private var contentHeight: CGFloat?
+    /// Tepi atas isi di ruang `ScrollView`: nol di posisi awal, negatif setelah digulir ke bawah.
+    @State private var contentTop = CGFloat.zero
     private let closeLabel: String
     private let bottomInset: CGFloat
     private let maxHeight: CGFloat
@@ -117,9 +119,10 @@ struct BottomSheet<Content: View>: View {
                     .background(ScrollBounceDisabler(isScrollEnabled: isScrolling))
             }
             .fixedSize(horizontal: false, vertical: !isScrolling)
+            .coordinateSpace(name: BottomSheetScrollSpace.content)
             .onChange(of: isScrolling) { isScrolling in
                 guard isScrolling, isRevealingFocus else { return }
-                proxy.scrollTo(BottomSheetFocus.id, anchor: .center)
+                proxy.scrollTo(BottomSheetFocus.target, anchor: .center)
             }
         }
         .overlayPreferenceValue(BottomSheetFooterKey.self) { pinnedFooter($0) }
@@ -142,12 +145,14 @@ struct BottomSheet<Content: View>: View {
     private var measuredContent: some View {
         VStack(spacing: .zero) { content }
             .environment(\.bottomSheetFooterPlacement, .pinned)
+            .environment(\.isBottomSheetScrolledToEnd, isScrolledToEnd)
             .fixedSize(horizontal: false, vertical: true)
             .background(
                 GeometryReader { proxy in
                     Color.clear
                         .onAppear { contentHeight = proxy.size.height }
                         .onChange(of: proxy.size.height) { contentHeight = $0 }
+                        .onChange(of: proxy.frame(in: .named(BottomSheetScrollSpace.content)).minY) { contentTop = $0 }
                 }
             )
     }
@@ -176,6 +181,13 @@ private extension BottomSheet {
 
     /// Isi lebih panjang dari ruang isi: sheet berhenti di `maxHeight` dan isinya di-scroll.
     var isScrolling: Bool { (contentHeight ?? .zero) > maxContentHeight }
+
+    /// Tepi bawah isi sudah masuk area isi (toleransi satu garis untuk pembulatan piksel). Salinan footer yang memesan
+    /// tempat ada di ujung isi, jadi saat ini tercapai seluruh isi di atas footer sudah terlihat.
+    var isScrolledToEnd: Bool {
+        guard isScrolling, let contentHeight else { return true }
+        return contentHeight + contentTop <= maxContentHeight + FigmaSize.weightOutline.scaledToArtwork
+    }
 
     /// Sheet kembali ke tempatnya bila geseran dilepas sebelum jarak tutup.
     var releaseAnimation: Animation? {

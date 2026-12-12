@@ -21,4 +21,6 @@ struct ChatTableState: Equatable {
     var rowInputs = ChatRowInputs()
     /// Hanya fase, field yang tampak, dan error inline yang memengaruhi pengukuran baris.
     var referenceLetterLayouts: [ChatListItemID: ReferenceLetterLayout] = [:]
+    /// Isi kartu reksa dana; setiap perubahan bisa mengubah tinggi kartu.
+    var mutualFundStates: [ChatListItemID: MutualFundState] = [:]
 }

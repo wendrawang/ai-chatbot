@@ -10,4 +10,6 @@
 public protocol TanyaAIHostServices: AnyObject {
     /// Nil jika Surat Referensi tidak tersedia. Inquiry dimulai melalui service setelah form disiapkan.
     var referenceLetter: ReferenceLetterService? { get }
+    /// Nil jika pembelian reksa dana tidak tersedia. Validasi dimulai melalui service setelah intent diterima.
+    var mutualFund: MutualFundService? { get }
 }

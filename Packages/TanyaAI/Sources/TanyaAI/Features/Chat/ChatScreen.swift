@@ -25,6 +25,8 @@ public struct ChatScreen<Content: View>: View {
     @State private var latestJumpID: UUID?
     /// Bottom sheet yang sedang tampil; nil = tertutup.
     @State private var sheet: ChatSheet?
+    /// Salinan `isEnabled` terbaru untuk hasil kartu yang tiba belakangan (Konfirmasi, validasi).
+    @State private var isPageEnabled: Bool
     @State private var snackbar: SnackbarMessage?
     /// Salinan lokal lampiran yang dibuka "Lihat Detail" di QuickLook; nil = tertutup.
     @State private var previewedFile: URL?
@@ -41,6 +43,7 @@ public struct ChatScreen<Content: View>: View {
         onSheetChange: ((Bool) -> Void)? = nil, @ViewBuilder content: () -> Content
     ) {
         _bridge = ObservedObject(wrappedValue: bridge)
+        _isPageEnabled = State(initialValue: isEnabled)
         self.isEnabled = isEnabled
         self.welcome = welcome
         self.onBack = onBack
@@ -69,12 +72,14 @@ public struct ChatScreen<Content: View>: View {
                 leaveSession: isBannerVisible ? bridge.agentSessionKey : nil,
                 onPick: attach,
                 onReject: { snackbar = SnackbarMessage(rejection: $0, locale: locale) },
-                onLeave: leave
+                onLeave: leave,
+                onOpen: open
             )
         )
         // Swipe-back milik navigasi host, jadi host yang menahannya selama sheet terbuka.
         .onChange(of: sheet != nil) { onSheetChange?($0) }
         .task(id: isEnabled) { bridge.isHostEnabled = isEnabled }
+        .onChange(of: isEnabled) { isPageEnabled = $0 }
         // Dibatalkan otomatis saat halaman hilang; tampil lagi = init ulang dan mengejar history.
         .task { await bridge.run() }
     }
@@ -114,12 +119,8 @@ public struct ChatScreen<Content: View>: View {
             welcome: welcome,
             content: content,
             actions: actions,
-            referenceLetter: bridge.referenceLetter(for: item),
-            isReferenceLetterEnabled: bridge.isReferenceLetterEnabled(for: item),
-            onSheet: { candidate in
-                guard isEnabled, bridge.isReady else { return }
-                sheet = candidate.afterReferenceLetterCompletion(in: bridge.messages)
-            }
+            intents: bridge.intentCards(for: item, isEnabled: isEnabled),
+            onSheet: open
         )
         .id(item.id)
         .designColors(colors)
@@ -173,18 +174,12 @@ private extension ChatScreen {
     }
 
     var tableState: ChatTableState {
-        ChatTableState(
-            items: bridge.listItems(
-                isEnabled: isEnabled,
-                isWelcomeAvailable: welcome != nil,
-                isContentInjected: Content.self != EmptyView.self
-            ),
-            sentQuestionID: bridge.latestSentQuestionID,
-            incomingMessageID: bridge.incomingContentID(latestNotice: bridge.visibleLiveAgentNotices.last),
+        bridge.tableState(
+            rowInputs: ChatRowInputs(welcome: welcome, locale: locale, colors: colors, isEnabled: isEnabled),
             latestJumpID: latestJumpID,
-            historyPhase: bridge.historyPhase,
-            rowInputs: ChatRowInputs(welcome: welcome, locale: locale, colors: colors),
-            referenceLetterLayouts: bridge.referenceLetterLayouts
+            isEnabled: isEnabled,
+            isWelcomeAvailable: welcome != nil,
+            isContentInjected: Content.self != EmptyView.self
         )
     }
 }
@@ -241,6 +236,11 @@ private extension ChatScreen {
     /// File pilihan nasabah langsung tampil sebagai kartu lampiran lalu dikirim; salinannya dibuang bridge.
     func attach(_ file: URL, from session: AgentSessionKey) {
         bridge.sendAttachment(ChatAttachmentFile(url: file), from: session)
+    }
+
+    /// Gerbang sheet kartu, juga untuk hasil yang tiba belakangan; aturannya di `TanyaAIBridge.openableSheet`.
+    func open(_ candidate: ChatSheet) {
+        sheet = bridge.openableSheet(candidate, over: sheet, isEnabled: isPageEnabled) ?? sheet
     }
 
     /// Shortcut dikirim sebagai chat; bubble pertanyaan langsung tampil.

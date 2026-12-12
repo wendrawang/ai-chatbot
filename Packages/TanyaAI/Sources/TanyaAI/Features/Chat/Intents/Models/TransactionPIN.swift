@@ -1,12 +1,12 @@
 //
-//  ReferenceLetterPIN.swift
+//  TransactionPIN.swift
 //  TanyaAI
 //
 //  Created by Wendra on 22/11/26.
 //
 
-/// Panjang PIN transaksi untuk Surat Referensi.
-enum ReferenceLetterPIN {
+/// Panjang dan format PIN transaksi host, dipakai semua intent yang meminta PIN (Surat Referensi, Reksa Dana).
+enum TransactionPIN {
     static let length = 6
 
     static func isValid(_ pin: String) -> Bool {

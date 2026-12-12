@@ -19,7 +19,10 @@ METADATA = {
     'Foundations/Accessibility/ComponentIdentifier.swift', 'Foundations/Iconography/Keys/DesignColorIcon.swift',
     'Features/Chat/Keys/ChatElementIdentifier.swift', 'Features/Chat/Keys/ChatCopy.swift',
     'Features/Chat/Keys/TanyaAILink.swift', 'Features/Chat/Intents/Models/ChatIntent.swift',
-    'Features/Chat/Intents/ReferenceLetter/Models/ReferenceLetterPIN.swift',
+    'Features/Chat/Intents/Models/TransactionPIN.swift',
+    'Features/Chat/Intents/MutualFund/Models/MutualFundStep.swift',
+    'Features/Chat/Intents/MutualFund/Models/MutualFundRules.swift',
+    'Features/Chat/Intents/MutualFund/Formatting/MutualFundFormat.swift',
     'Features/Chat/Gateway/ChatWire.swift', 'Features/Chat/Session/ChatBackoff.swift',
     'Features/Chat/Gateway/Models/ConversationState.swift', 'Features/Chat/Gateway/Models/WireError.swift',
     'Features/Chat/Gateway/Models/WireCancel.swift', 'Features/Chat/Gateway/Models/WireLeaveAgent.swift',
@@ -27,10 +30,10 @@ METADATA = {
     'Features/Chat/Intents/LiveAgent/Models/LiveAgentNoticeKind.swift',
     'Features/Chat/ConversationList/Formatting/ChatDateFormat.swift',
     'Features/Chat/ConversationList/Models/ChatDayIdentifier.swift',
-    'Components/Markdown/Parsing/MarkdownSyntax.swift', 'Components/Inputs/PinEntry/Models/PinPadKey.swift',
+    'Components/Markdown/Parsing/MarkdownSyntax.swift', 'Components/Web/HTMLContent/Models/HTMLTemplate.swift', 'Components/Inputs/AmountField/Models/AmountFormat.swift', 'Components/Inputs/PinEntry/Models/PinPadKey.swift',
     'TanyaAISandboxApp/SandboxOptions.swift', 'TanyaAISandboxApp/SandboxCopy.swift',
     'TanyaAISandboxApp/SandboxFixtureFile.swift', 'TanyaAISandboxApp/TanyaAI/SandboxGatewayFrames.swift',
-    'TanyaAISandboxApp/TanyaAI/SandboxWireMessage.swift'
+    'TanyaAISandboxApp/TanyaAI/SandboxWireMessage.swift', 'TanyaAISandboxApp/TanyaAI/SandboxMutualFundData.swift'
 }
 paths = list((ROOT / 'Packages').glob('*/Sources/**/*.swift'))
 paths += list((ROOT / 'TanyaAISandboxApp').glob('**/*.swift'))

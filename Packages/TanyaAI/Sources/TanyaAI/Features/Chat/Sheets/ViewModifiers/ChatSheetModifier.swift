@@ -34,6 +34,8 @@ struct ChatSheetModifier: ViewModifier {
     /// Lampiran ditolak (format atau ukuran) dari picker sesi yang masih berlaku.
     private let onReject: (ChatAttachmentRejection) -> Void
     private let onLeave: (AgentSessionKey) -> Void
+    /// Gerbang sheet kartu milik halaman, untuk PIN setelah konfirmasi disetujui.
+    private let onOpen: (ChatSheet) -> Void
 
     init(
         sheet: Binding<ChatSheet?>,
@@ -42,7 +44,8 @@ struct ChatSheetModifier: ViewModifier {
         leaveSession: AgentSessionKey?,
         onPick: @escaping (URL, AgentSessionKey) -> Void,
         onReject: @escaping (ChatAttachmentRejection) -> Void,
-        onLeave: @escaping (AgentSessionKey) -> Void
+        onLeave: @escaping (AgentSessionKey) -> Void,
+        onOpen: @escaping (ChatSheet) -> Void
     ) {
         _sheet = sheet
         _bridge = ObservedObject(wrappedValue: bridge)
@@ -51,6 +54,7 @@ struct ChatSheetModifier: ViewModifier {
         self.onPick = onPick
         self.onReject = onReject
         self.onLeave = onLeave
+        self.onOpen = onOpen
     }
 
     func body(content: Content) -> some View {
@@ -63,9 +67,9 @@ struct ChatSheetModifier: ViewModifier {
             .sheet(item: $source) { picker($0) }
             .onChange(of: attachmentSession) { closeStale(attachmentSession: $0, leaveSession: leaveSession) }
             .onChange(of: leaveSession) { closeStale(attachmentSession: attachmentSession, leaveSession: $0) }
-            .onChange(of: bridge.conversationID) { _ in closeReferenceLetter() }
-            .onChange(of: isReferenceLetterCompleted) { isCompleted in
-                if isCompleted { closeReferenceLetter() }
+            .onChange(of: bridge.conversationID) { _ in closeIntentSheet() }
+            .onChange(of: isIntentCompleted) { isCompleted in
+                if isCompleted { closeIntentSheet() }
             }
             .onDisappear(perform: closePage)
     }
@@ -94,17 +98,30 @@ struct ChatSheetModifier: ViewModifier {
                     onSubmit: { try await bridge.submitReferenceLetter(pin: $0, messageID: id) }
                 )
             }
+        case .mutualFundChoices(let id, _), .mutualFundTerms(let id), .mutualFundConfirmation(let id),
+            .mutualFundPIN(let id):
+            if let flow = bridge.mutualFunds[id] {
+                MutualFundSheetContent(
+                    flow: flow,
+                    activeSheet: $sheet,
+                    item: sheet,
+                    isSubmitting: bridge.isSubmittingMutualFund(messageID: id),
+                    onSubmit: { try await bridge.submitMutualFund(pin: $0, messageID: id) },
+                    onValidated: { onOpen(.mutualFundPIN(messageID: id)) }
+                )
+            }
         }
     }
 
+    /// Sheet PIN terkunci selama host memeriksa PIN.
     private var isDismissable: Bool {
-        guard case .referenceLetterPIN(let id) = sheet else { return true }
-        return !bridge.isSubmittingReferenceLetter(messageID: id)
+        guard let sheet else { return true }
+        return !bridge.isLocked(sheet)
     }
 
-    private var isReferenceLetterCompleted: Bool {
+    private var isIntentCompleted: Bool {
         guard let sheet else { return false }
-        return sheet.afterReferenceLetterCompletion(in: bridge.messages) == nil
+        return sheet.afterIntentCompletion(in: bridge.messages) == nil
     }
 
     /// Izin picker ditangkap saat callback dibuat, bukan dibaca saat hasilnya tiba.
@@ -165,7 +182,7 @@ private extension ChatSheetModifier {
         onReject(rejection)
     }
 
-    func closeReferenceLetter() {
+    func closeIntentSheet() {
         sheet = sheet?.afterConversationChange()
     }
 
@@ -176,7 +193,7 @@ private extension ChatSheetModifier {
     /// Halaman chat ditutup: izin picker dicabut dan picker ditutup, jadi file yang masih disalin tidak diteruskan
     /// (dibuang di `deliver`).
     func closePage() {
-        closeReferenceLetter()
+        closeIntentSheet()
         if pickerGate.revoke(unlessFor: nil) {
             source = nil
         }
