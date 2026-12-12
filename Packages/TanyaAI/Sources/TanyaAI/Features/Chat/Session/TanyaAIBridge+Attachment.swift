@@ -93,14 +93,18 @@ private extension TanyaAIBridge {
             && question.agentSession == agentSessionKey
     }
 
-    /// Kartu yang sudah dilepas (percakapan berganti) juga tidak dikirim.
+    /// Kartu yang sudah dilepas (percakapan berganti) juga tidak dikirim, begitu pula saat host baru saja
+    /// menonaktifkan halaman (`isHostEnabled`).
     func isDeliveryAllowed(_ clientMessageID: String) -> Bool {
-        guard let question = localQuestions.first(where: { $0.id == clientMessageID }) else { return false }
+        guard isHostEnabled, let question = localQuestions.first(where: { $0.id == clientMessageID }) else {
+            return false
+        }
         return isDeliverable(question)
     }
 
-    /// Dicek ulang setelah encode, tepat sebelum request: sesi agen bisa berakhir atau berganti, atau koneksi
-    /// ditutup, selama file dibaca, dan lampiran tidak boleh sampai ke bot atau ke sesi lain. Tidak ada request =
+    /// Dicek ulang setelah encode, tepat sebelum request: sesi agen bisa berakhir atau berganti, koneksi ditutup, atau
+    /// host menonaktifkan halaman selama file dibaca, dan lampiran tidak boleh sampai ke bot atau ke sesi lain. Tidak
+    /// ada request =
     /// kartu gagal tanpa "Coba lagi" dan tanpa snackbar gagal kirim.
     func deliverAttachment(_ file: ChatAttachmentFile, clientMessageID: String, conversationID: String) async {
         do {

@@ -1127,3 +1127,6 @@ Review lanjutan susunan Figma: event penutup yang datang sebelum event `state` k
 `eventCursor` sehingga event `state` penutup ikut dihitung; kiriman terkirim tanpa `seq` di ack memakai posisi
 kirimnya. Tes yang gagal tanpa perbaikan: `TanyaAIBridgeAttachmentClosingTests`,
 `closingStateEventCountsAsTheSendPosition`, dan `failedQuestionKeepsItsPlaceAmongNotices` (kartu terkirim tanpa `seq`).
+`isEnabled` host terbaru kini juga dicek tepat sebelum request (`TanyaAIBridge.isHostEnabled`, diisi `ChatScreen`
+lewat `.task(id: isEnabled)`), untuk kiriman pertama dan "Coba lagi". Tes
+`hostDisablingThePageStopsTheUpload` gagal tanpa perbaikan.

@@ -10,8 +10,8 @@ import Testing
 
 @testable import TanyaAI
 
-/// Event penutup (mis. `agent_ended`) bisa datang sebelum event `state`. Saat itu bar sesi agen sudah hilang, jadi
-/// tombol lampiran, "Coba lagi", dan upload juga berhenti walau `conversationState` masih `AGENT_ACTIVE`.
+/// Lampiran berhenti begitu syaratnya hilang walau belum tercermin di state lain: event penutup (mis. `agent_ended`)
+/// yang datang sebelum event `state`, atau host yang menonaktifkan halaman selama file di-encode.
 @MainActor
 @Suite(.serialized)
 struct TanyaAIBridgeAttachmentClosingTests {
@@ -32,6 +32,27 @@ struct TanyaAIBridgeAttachmentClosingTests {
         #expect(bridge.attachmentSession(isEnabled: true) == nil)
         #expect(bridge.withRetryState(card, isEnabled: true).isRetryable == false)
         #expect(bridge.retryAttachment(card.id) == nil)
+        #expect(transport.attachmentClientMessageIDs == [card.id])
+    }
+
+    /// Host menonaktifkan halaman setelah file dipilih atau "Coba lagi" diketuk tetapi sebelum request: tidak ada
+    /// upload dan kartu gagal. Setelah halaman aktif lagi, kartu bisa dikirim ulang.
+    @Test
+    func hostDisablingThePageStopsTheUpload() async throws {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        let delivery = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf")))
+        bridge.isHostEnabled = false
+        await delivery.value
+        let card = try #require(bridge.localQuestions.first)
+        #expect(card.isFailed)
+        #expect(transport.attachmentClientMessageIDs.isEmpty)
+
+        let retry = try #require(bridge.retryAttachment(card.id))
+        await retry.value
+        #expect(transport.attachmentClientMessageIDs.isEmpty, "masih nonaktif")
+        bridge.isHostEnabled = true
+        await bridge.retryAttachment(card.id)?.value
         #expect(transport.attachmentClientMessageIDs == [card.id])
     }
 }

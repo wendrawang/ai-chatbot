@@ -70,6 +70,9 @@ public final class TanyaAIBridge: ObservableObject {
     var eventCursor: Int?
     /// Loop sambungan yang sedang berjalan; dibatalkan saat sesi habis agar stream yang terbuka ikut ditutup.
     var connectionTask: Task<Void, Never>?
+    /// `isEnabled` host terbaru, diisi `ChatScreen` saat tampil dan setiap nilainya berganti. Upload lampiran dicek
+    /// ulang terhadap nilai ini tepat sebelum request, karena host bisa menonaktifkan halaman selama file di-encode.
+    var isHostEnabled = true
     /// Folder salinan lampiran yang dikirim dari halaman ini; dihapus bersama bridge.
     let attachmentFolder = FileManager.default.temporaryDirectory.appendingPathComponent(
         UUID().uuidString, isDirectory: true

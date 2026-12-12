@@ -10,11 +10,10 @@ import QuickLook
 import SwiftUI
 
 /// Halaman chat: fitur ini memiliki header-nya sendiri, draft hidup di `ComposerSection`, dan `content` disisipkan
-/// pemakai.
-/// `welcome` (dari BE) hanya tampil bila history kosong; sebelum history pertama selesai, loading di tengah.
-/// Shortcut yang diketuk dikirim lewat `bridge` seperti chat.
-/// Selama halaman tampil, `bridge` tersambung ke gateway. Setelah kirim, bubble pertanyaan langsung tampil dan
-/// tombol menjadi stop sampai jawaban selesai; shortcut nonaktif selama menunggu.
+/// pemakai. `welcome` (dari BE) hanya tampil bila history kosong; sebelum history pertama selesai, loading di tengah.
+/// Shortcut yang diketuk dikirim lewat `bridge` seperti chat. Selama halaman tampil, `bridge` tersambung ke gateway.
+/// Setelah kirim, bubble pertanyaan langsung tampil dan tombol menjadi stop sampai jawaban selesai; shortcut nonaktif
+/// selama menunggu.
 @MainActor
 public struct ChatScreen<Content: View>: View {
     @Environment(\.locale) private var locale
@@ -75,6 +74,7 @@ public struct ChatScreen<Content: View>: View {
         )
         // Swipe-back milik navigasi host, jadi host yang menahannya selama sheet terbuka.
         .onChange(of: sheet != nil) { onSheetChange?($0) }
+        .task(id: isEnabled) { bridge.isHostEnabled = isEnabled }
         // Dibatalkan otomatis saat halaman hilang; tampil lagi = init ulang dan mengejar history.
         .task { await bridge.run() }
     }
