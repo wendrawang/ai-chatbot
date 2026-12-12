@@ -58,6 +58,34 @@ struct TanyaAIBridgeAttachmentResourceTests {
         #expect(bridge.localQuestions.dropFirst().allSatisfy { $0.isFailed })
     }
 
+    /// Halaman ditutup saat reconnect masih menunggu `initialize` dari host: `activeRunID` belum dikosongkan karena
+    /// callback host tidak menghiraukan cancellation, tetapi upload yang mengantre tetap tidak memulai request.
+    @Test
+    func queuedUploadsStopWhenThePageClosesDuringReconnect() async throws {
+        let (transport, bridge) = await connectedBridge()
+        transport.isHoldingAttachment = true
+        let session = bridge.agentSessionKey
+        let first = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: session))
+        let second = try #require(bridge.sendAttachment(try pickedFile(named: "KTP.jpg"), from: session))
+        let third = try #require(bridge.sendAttachment(try pickedFile(named: "NPWP.pdf"), from: session))
+        await waitUntil { transport.isAttachmentHeld }
+        transport.isHoldingInit = true
+        transport.drop()
+        await waitUntil { transport.isInitHeld }
+        bridge.connectionTask?.cancel()
+        #expect(bridge.activeRunID != nil)
+
+        transport.releaseAttachment()
+        await first.value
+        await second.value
+        await third.value
+        #expect(transport.attachmentClientMessageIDs.count == 1)
+        #expect(bridge.localQuestions.first?.isSent == true)
+        #expect(bridge.localQuestions.dropFirst().allSatisfy { $0.isFailed })
+        transport.releaseInit()
+        await waitUntil { bridge.activeRunID == nil }
+    }
+
     /// Callback picker yang tiba setelah halaman ditutup (`run()` dibatalkan) tidak mengirim apa pun dan salinannya
     /// dibuang.
     @Test

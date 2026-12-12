@@ -1158,3 +1158,8 @@ Review lanjutan stress test: upload yang diantrekan membawa `activeRunID` saat d
 tiba serta sebelum request, jadi menutup halaman chat menghentikan upload yang belum mulai (yang sedang berjalan tetap
 selesai). Tes `queuedUploadsStopWhenThePageCloses` gagal tanpa perbaikan (tiga request menjadi satu). Folder salinan di
 `deinit` bridge kini dihapus lewat `Task.detached(priority: .utility)` yang hanya membawa URL folder.
+
+Review lanjutan reconnect: `activeRunID` baru kosong setelah callback host yang ditunggu reconnect selesai, jadi
+`isDeliveryAllowed` juga menolak bila `connectionTask` sudah dibatalkan. Tes
+`queuedUploadsStopWhenThePageClosesDuringReconnect` menahan `initialize` (`FakeChatTransport.isHoldingInit`) lalu
+menutup halaman; tanpa perbaikan tiga request terkirim, dengan perbaikan hanya satu.

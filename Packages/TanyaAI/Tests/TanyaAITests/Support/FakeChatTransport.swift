@@ -13,6 +13,9 @@ import Foundation
 /// membuka stream baru yang diisi test lewat `emit`/`drop`, atau langsung dari `scriptedStreams`.
 final class FakeChatTransport: TanyaAIChatTransport {
     var initResults: [Result<Data, Error>] = [.success(WireFixture.initialize())]
+    /// True = respons `initialize` berikutnya ditahan sampai `releaseInit()`, tanpa menghiraukan cancellation seperti
+    /// callback host.
+    var isHoldingInit = false
     var historyPages: [Data] = [WireFixture.history([])]
     /// Baris yang dikirim lalu stream ditutup dengan error koneksi; kosong = stream dibiarkan terbuka.
     var scriptedStreams: [[String]] = []
@@ -47,16 +50,28 @@ final class FakeChatTransport: TanyaAIChatTransport {
     private var continuation: AsyncThrowingStream<String, Error>.Continuation?
     private var heldAck: CheckedContinuation<Void, Never>?
     private var heldAttachment: CheckedContinuation<Void, Never>?
+    private var heldInit: CheckedContinuation<Void, Never>?
     private var heldLeaves: [CheckedContinuation<Void, Never>] = []
 
     var isAckHeld: Bool { heldAck != nil }
     var isAttachmentHeld: Bool { heldAttachment != nil }
+    var isInitHeld: Bool { heldInit != nil }
     var heldLeaveCount: Int { heldLeaves.count }
     var typingCalls: [String] { calls.filter { $0.hasPrefix("typing:") } }
 
     func initialize() async throws -> Data {
         calls.append("init")
-        return try next(&initResults).get()
+        let result = next(&initResults)
+        if isHoldingInit {
+            isHoldingInit = false
+            await withCheckedContinuation { heldInit = $0 }
+        }
+        return try result.get()
+    }
+
+    func releaseInit() {
+        heldInit?.resume()
+        heldInit = nil
     }
 
     func history(conversationID: String, before: String?, limit: Int) async throws -> Data {

@@ -101,9 +101,11 @@ private extension TanyaAIBridge {
 
     /// Kartu yang sudah dilepas (percakapan berganti) juga tidak dikirim, begitu pula saat host baru saja
     /// menonaktifkan halaman (`isHostEnabled`) atau halaman chat tempat upload diantrekan sudah ditutup (`runID` bukan
-    /// `activeRunID` lagi): tanpa stream, perubahan sesi agen tidak lagi diterima.
+    /// `activeRunID` lagi): tanpa stream, perubahan sesi agen tidak lagi diterima. `connectionTask` yang sudah
+    /// dibatalkan juga berarti halaman ditutup, karena `activeRunID` baru dikosongkan setelah callback host yang sedang
+    /// ditunggu saat reconnect (`initialize`/`history`) selesai.
     func isDeliveryAllowed(_ clientMessageID: String, runID: UUID?) -> Bool {
-        guard isHostEnabled, runID != nil, runID == activeRunID,
+        guard isHostEnabled, runID != nil, runID == activeRunID, connectionTask?.isCancelled == false,
             let question = localQuestions.first(where: { $0.id == clientMessageID })
         else { return false }
         return isDeliverable(question)
