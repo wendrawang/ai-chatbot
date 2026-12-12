@@ -116,14 +116,16 @@ private extension TanyaAIBridge {
 
     /// Halaman terbaru dulu, lalu halaman lebih lama sampai bertemu `latestSeq` yang sudah ada di daftar.
     /// Daftar kosong (pertama dibuka) cukup satu halaman; halaman lebih lama dimuat saat paging (TODO).
+    /// Cancellation dicek sebelum tiap request: halaman ditutup selama menunggu atau decode halaman sebelumnya tidak
+    /// memicu request halaman berikutnya. State tetap dijaga oleh pengecekan di `connectOnce`.
     func catchUpHistory(conversationID: String, latestSeq: Int?) async throws -> [ChatMessage] {
         var collected: [ChatMessage] = []
         var before: String?
         repeat {
+            try Task.checkCancellation()
             let data = try await transport.history(
                 conversationID: conversationID, before: before, limit: ChatWire.historyPageSize
             )
-            try Task.checkCancellation()
             let page = try await ChatHistoryPage.decoded(from: data)
             collected += page.messages
             before = page.nextBefore

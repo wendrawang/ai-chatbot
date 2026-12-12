@@ -1168,3 +1168,8 @@ Review lanjutan respons reconnect lama: `connectOnce` memanggil `Task.checkCance
 tiap halaman `history`, dan sebelum menulis state. Tes `staleReconnectDoesNotReopenAttachments` (init atau history
 ditahan, halaman ditutup lalu dibuka lagi ke `ASSISTANT_ACTIVE`) gagal tanpa perbaikan: state kembali `AGENT_ACTIVE`
 dan lampiran aktif lagi.
+
+Review lanjutan pagination (P3): decode halaman history bersifat async, jadi pengecekan cancellation dipindah ke awal
+tiap iterasi, sebelum `transport.history()`. Tes `closingThePageStopsHistoryPagination` menahan halaman pertama yang
+punya `next_before`, menutup halaman, lalu melepasnya; tanpa perbaikan `history:7` tetap diminta. Tes ini tidak
+menahan proses decode itu sendiri, tetapi pengecekan di awal iterasi menutup celah decode maupun celah respons.
