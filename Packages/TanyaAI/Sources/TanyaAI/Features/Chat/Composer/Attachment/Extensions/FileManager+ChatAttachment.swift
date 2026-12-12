@@ -60,15 +60,17 @@ extension FileManager {
     }
 
     /// Memindahkan folder salinan `file` ke dalam `folder` milik pemakai, supaya salinan ikut terhapus bersama folder
-    /// itu. Gagal = salinan tetap di tempat semula (folder sementara tetap dibersihkan sistem).
-    func adoptChatAttachment(_ file: URL, into folder: URL) -> URL {
+    /// itu. Gagal = nil dan folder salinan dibuang, karena salinan di luar `folder` tidak ikut terhapus bersamanya
+    /// padahal bisa berisi dokumen pribadi nasabah.
+    func adoptChatAttachment(_ file: URL, into folder: URL) -> URL? {
         let source = file.deletingLastPathComponent()
         let destination = folder.appendingPathComponent(source.lastPathComponent, isDirectory: true)
         do {
             try createDirectory(at: folder, withIntermediateDirectories: true)
             try moveItem(at: source, to: destination)
         } catch {
-            return file
+            try? removeItem(at: source)
+            return nil
         }
         return destination.appendingPathComponent(file.lastPathComponent)
     }

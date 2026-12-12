@@ -73,6 +73,11 @@ public final class TanyaAIBridge: ObservableObject {
     /// `isEnabled` host terbaru, diisi `ChatScreen` saat tampil dan setiap nilainya berganti. Upload lampiran dicek
     /// ulang terhadap nilai ini tepat sebelum request, karena host bisa menonaktifkan halaman selama file di-encode.
     var isHostEnabled = true
+    /// Penanda `run()` yang sedang berjalan; nil = halaman chat tidak tampil. `run()` lama yang selesai setelah yang
+    /// baru dimulai (halaman tampil lagi) tidak menghapus penanda yang baru.
+    var activeRunID: UUID?
+    /// Upload lampiran terakhir di antrean; upload berikutnya menunggu yang ini selesai (lihat `enqueueUpload`).
+    var attachmentUpload: Task<Void, Never>?
     /// Folder salinan lampiran yang dikirim dari halaman ini; dihapus bersama bridge.
     let attachmentFolder = FileManager.default.temporaryDirectory.appendingPathComponent(
         UUID().uuidString, isDirectory: true

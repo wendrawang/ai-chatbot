@@ -189,6 +189,7 @@ struct TanyaAIBridgeAttachmentTests {
         let copy = try #require(bridge.localQuestions.first?.attachment?.url)
         #expect(copy.path.hasPrefix(bridge.attachmentFolder.path))
         bridge.replaceOrMerge([], conversationID: "percakapan-lain")
+        await waitUntil { !FileManager.default.fileExists(atPath: copy.path) }
         #expect(!FileManager.default.fileExists(atPath: copy.path))
         bridge.connectionTask?.cancel()
 

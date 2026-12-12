@@ -67,7 +67,7 @@ struct ChatSheetModifier: ViewModifier {
             .onChange(of: isReferenceLetterCompleted) { isCompleted in
                 if isCompleted { closeReferenceLetter() }
             }
-            .onDisappear(perform: closeReferenceLetter)
+            .onDisappear(perform: closePage)
     }
 
     @ViewBuilder
@@ -171,6 +171,15 @@ private extension ChatSheetModifier {
 
     func closePicker() {
         source = nil
+    }
+
+    /// Halaman chat ditutup: izin picker dicabut dan picker ditutup, jadi file yang masih disalin tidak diteruskan
+    /// (dibuang di `deliver`).
+    func closePage() {
+        closeReferenceLetter()
+        if pickerGate.revoke(unlessFor: nil) {
+            source = nil
+        }
     }
 
     /// Akses lampiran dicabut (sesi agen berakhir atau berganti, koneksi ditutup, atau host menonaktifkan halaman):

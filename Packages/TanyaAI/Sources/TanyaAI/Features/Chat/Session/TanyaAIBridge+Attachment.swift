@@ -9,12 +9,13 @@ import Foundation
 
 extension TanyaAIBridge {
     /// Sesi agen tempat lampiran boleh dipilih: dilayani agen (`AGENT_ACTIVE`; bar sesi agen sudah tampil sejak
-    /// sapaan otomatis selama antre) dan belum ditutup event penutup yang mendahului event `state`, bridge masih bisa
-    /// mengirim, dan host mengaktifkan halaman (`isEnabled`). Nil =
+    /// sapaan otomatis selama antre) dan belum ditutup event penutup yang mendahului event `state`, halaman chat masih
+    /// tampil (`run()` berjalan), bridge masih bisa mengirim, dan host mengaktifkan halaman (`isEnabled`). Nil =
     /// tombol + tidak tampil; picker yang sedang terbuka ditutup dan hasilnya yang datang terlambat dibuang
     /// (`ChatSheetModifier`).
     func attachmentSession(isEnabled: Bool) -> AgentSessionKey? {
-        guard isEnabled, isReady, conversationState == .agentActive, !isCurrentAgentSessionClosed else { return nil }
+        guard isEnabled, activeRunID != nil, isReady, conversationState == .agentActive, !isCurrentAgentSessionClosed
+        else { return nil }
         return agentSessionKey
     }
 
@@ -23,16 +24,18 @@ extension TanyaAIBridge {
     /// lock karena selama dilayani agen tidak ada `turn_end`.
     /// Nil = ditolak dan salinan file langsung dibuang: `session` asal picker bukan sesi tempat lampiran boleh dipilih
     /// saat ini (`attachmentSession`), mis. belum tersambung, percakapan berganti selama file disalin, sesi agen sudah
-    /// ditutup event penutup walau event `state` belum datang, atau host menonaktifkan halaman. Task selesai setelah
-    /// respons diproses.
-    /// Salinannya dipindah ke `attachmentFolder`, jadi ikut terhapus saat halaman ditutup.
+    /// ditutup event penutup walau event `state` belum datang, halaman chat sudah ditutup, atau host menonaktifkan
+    /// halaman. Task selesai setelah respons diproses; upload menunggu giliran (lihat `enqueueUpload`).
+    /// Salinannya dipindah ke `attachmentFolder`, jadi ikut terhapus bersama bridge; gagal dipindah = dibuang.
     @discardableResult
     func sendAttachment(_ picked: ChatAttachmentFile, from session: AgentSessionKey) -> Task<Void, Never>? {
-        guard let conversationID, session == attachmentSession(isEnabled: isHostEnabled) else {
+        guard let conversationID, session == attachmentSession(isEnabled: isHostEnabled),
+            let adopted = FileManager.default.adoptChatAttachment(picked.url, into: attachmentFolder)
+        else {
             FileManager.default.discardChatAttachment(at: picked.url)
             return nil
         }
-        let file = ChatAttachmentFile(url: FileManager.default.adoptChatAttachment(picked.url, into: attachmentFolder))
+        let file = ChatAttachmentFile(url: adopted)
         let clientMessageID = UUID().uuidString
         let question = LocalQuestion(
             id: clientMessageID,
@@ -42,9 +45,7 @@ extension TanyaAIBridge {
         )
         localQuestions.append(question)
         latestSentQuestionID = clientMessageID
-        return Task {
-            await deliverAttachment(file, clientMessageID: clientMessageID, conversationID: conversationID)
-        }
+        return enqueueUpload(file, clientMessageID: clientMessageID, conversationID: conversationID)
     }
 
     /// "Coba lagi" pada kartu gagal: file dan `client_msg_id` yang sama, jadi posisi kartu tetap dan gateway bisa
@@ -58,9 +59,7 @@ extension TanyaAIBridge {
             isDeliverable(question), let file = question.attachment
         else { return nil }
         updateQuestion(clientMessageID) { $0.isFailed = false }
-        return Task {
-            await deliverAttachment(file, clientMessageID: clientMessageID, conversationID: conversationID)
-        }
+        return enqueueUpload(file, clientMessageID: clientMessageID, conversationID: conversationID)
     }
 
     /// Salinan kiriman untuk daftar: "Coba lagi" hanya pada lampiran gagal yang masih bisa dikirim (lihat
@@ -72,14 +71,18 @@ extension TanyaAIBridge {
         return question
     }
 
-    /// Salinan lampiran yang tidak tampil lagi (mis. percakapan berganti) dibuang dari folder sementara.
+    /// Salinan lampiran yang tidak tampil lagi (mis. percakapan berganti) dibuang dari folder sementara. Daftarnya
+    /// ditentukan di main actor, lalu file dihapus di background supaya ratusan file tidak menahan frame. Aman karena
+    /// setiap salinan punya folder unik dan kartu yang sudah keluar dari daftar tidak kembali memakai URL-nya.
     /// TODO: Saat pesan lampiran dari stream sudah punya tampilan, salinan perlu dipetakan ke pesan itu supaya
     /// "Lihat Detail" tetap membuka file lokal tanpa mengunduh.
     func discardRemovedAttachments(previous: [LocalQuestion]) {
         let kept = Set(localQuestions.compactMap(\.attachment?.url))
-        previous.compactMap(\.attachment?.url)
-            .filter { !kept.contains($0) }
-            .forEach(FileManager.default.discardChatAttachment(at:))
+        let removed = previous.compactMap(\.attachment?.url).filter { !kept.contains($0) }
+        guard !removed.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            removed.forEach(FileManager.default.discardChatAttachment(at:))
+        }
     }
 }
 
@@ -105,11 +108,31 @@ private extension TanyaAIBridge {
         return isDeliverable(question)
     }
 
-    /// Dicek ulang setelah encode, tepat sebelum request: sesi agen bisa berakhir atau berganti, koneksi ditutup, atau
-    /// host menonaktifkan halaman selama file dibaca, dan lampiran tidak boleh sampai ke bot atau ke sesi lain. Tidak
-    /// ada request =
-    /// kartu gagal tanpa "Coba lagi" dan tanpa snackbar gagal kirim.
+    /// Satu upload pada satu waktu: kiriman berikutnya (juga "Coba lagi") menunggu yang sebelumnya selesai sebelum file
+    /// di-encode, supaya base64 beberapa file besar tidak menumpuk di memori saat jaringan lambat. Kartunya tetap
+    /// "Mengirim…" selama menunggu.
+    func enqueueUpload(
+        _ file: ChatAttachmentFile,
+        clientMessageID: String,
+        conversationID: String
+    ) -> Task<Void, Never> {
+        let previous = attachmentUpload
+        let upload = Task {
+            await previous?.value
+            await deliverAttachment(file, clientMessageID: clientMessageID, conversationID: conversationID)
+        }
+        attachmentUpload = upload
+        return upload
+    }
+
+    /// Dicek saat giliran tiba dan lagi setelah encode, tepat sebelum request: sesi agen bisa berakhir atau berganti,
+    /// koneksi ditutup, atau host menonaktifkan halaman selama menunggu atau selama file dibaca, dan lampiran tidak
+    /// boleh sampai ke bot atau ke sesi lain. Tidak ada request = kartu gagal tanpa "Coba lagi" dan tanpa snackbar
+    /// gagal kirim.
     func deliverAttachment(_ file: ChatAttachmentFile, clientMessageID: String, conversationID: String) async {
+        guard isDeliveryAllowed(clientMessageID) else {
+            return updateQuestion(clientMessageID) { $0.isFailed = true }
+        }
         do {
             let attachment = try await file.encodedForUpload()
             guard isDeliveryAllowed(clientMessageID) else {

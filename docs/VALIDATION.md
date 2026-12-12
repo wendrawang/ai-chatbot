@@ -1142,3 +1142,14 @@ antrean baru.
 Hasil picker kini dicocokkan dengan `attachmentSession(isEnabled: isHostEnabled)`, bukan hanya `agentSessionKey`:
 picker yang tiba setelah `agent_ended` (event `state` belum datang) atau setelah halaman dinonaktifkan langsung dibuang
 tanpa kartu. Tes `pickAfterAttachmentsStopIsDiscarded` (dua kasus) gagal tanpa perbaikan.
+
+Stress test review (memori, lifecycle, main thread): upload lampiran kini satu per satu lewat rantai `Task`
+(`attachmentUpload`), dan encode baru dimulai saat giliran tiba, jadi base64 beberapa file 10 MB tidak menumpuk. Izin
+picker dicabut di `onDisappear` halaman chat, dan bridge hanya menerima hasil picker selama `run()` berjalan
+(`activeRunID`). Penghapusan salinan yang keluar dari daftar pindah ke `Task.detached`. `adoptChatAttachment` yang gagal
+mengembalikan nil dan membuang salinannya. Tes yang gagal tanpa perbaikan: `uploadsRunOneAtATime`,
+`pickAfterThePageClosesIsDiscarded`, dan `failedAdoptionDiscardsTheCopy`. `cleanupKeepsCopiesStillInTheList` menjaga
+salinan yang masih tampil. Diperiksa di simulator: picker File tetap terbuka normal (tidak tertutup oleh `onDisappear`)
+dan kartu "Mengirim…" tampil setelah file dipilih. Catatan:
+`FileManagerChatAttachmentTests.filesAboveTheLimitAreRejectedBeforeCopying` membandingkan seluruh folder sementara,
+jadi bisa gagal bila suite lain menulis ke folder itu bersamaan; lulus saat dijalankan sendiri maupun pada run penuh.

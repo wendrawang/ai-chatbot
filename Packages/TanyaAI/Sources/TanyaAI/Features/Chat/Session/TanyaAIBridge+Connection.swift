@@ -13,6 +13,11 @@ extension TanyaAIBridge {
     /// ditutup), percakapan ditutup, sesi habis, atau error yang tidak bisa di-retry. Tiga yang terakhir final:
     /// `.task` yang jalan ulang saat halaman tampil lagi tidak menyambung, karena host sudah diberi tahu sekali.
     func run() async {
+        let runID = UUID()
+        activeRunID = runID
+        defer {
+            if activeRunID == runID { activeRunID = nil }
+        }
         // Task terpisah agar sesi habis (mis. 401 saat kirim) bisa menutup stream yang sedang terbuka.
         let task = Task { await connectUntilStopped() }
         connectionTask = task

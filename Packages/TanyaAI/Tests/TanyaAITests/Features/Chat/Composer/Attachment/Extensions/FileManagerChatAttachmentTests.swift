@@ -108,10 +108,26 @@ struct FileManagerChatAttachmentTests {
         let copy = try manager.copyChatAttachment(from: source)
         let owner = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? manager.removeItem(at: owner) }
-        let adopted = manager.adoptChatAttachment(copy, into: owner)
+        let adopted = try #require(manager.adoptChatAttachment(copy, into: owner))
         #expect(adopted.path.hasPrefix(owner.path))
         #expect(adopted.lastPathComponent == "Slip.pdf")
         #expect(try Data(contentsOf: adopted) == Data("isi".utf8))
+        #expect(!manager.fileExists(atPath: copy.deletingLastPathComponent().path))
+    }
+
+    /// Gagal dipindah (di sini folder pemakai berupa file biasa) = nil dan salinannya dibuang, karena salinan di luar
+    /// folder pemakai tidak ikut terhapus bersama bridge.
+    @Test
+    func failedAdoptionDiscardsTheCopy() throws {
+        let manager = FileManager.default
+        let source = manager.temporaryDirectory.appendingPathComponent("KTP.jpg")
+        try Data("isi".utf8).write(to: source)
+        defer { try? manager.removeItem(at: source) }
+        let copy = try manager.copyChatAttachment(from: source)
+        let owner = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try Data().write(to: owner)
+        defer { try? manager.removeItem(at: owner) }
+        #expect(manager.adoptChatAttachment(copy, into: owner) == nil)
         #expect(!manager.fileExists(atPath: copy.deletingLastPathComponent().path))
     }
 }
