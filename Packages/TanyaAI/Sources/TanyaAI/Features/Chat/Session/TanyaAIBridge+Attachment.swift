@@ -9,11 +9,12 @@ import Foundation
 
 extension TanyaAIBridge {
     /// Sesi agen tempat lampiran boleh dipilih: dilayani agen (`AGENT_ACTIVE`; bar sesi agen sudah tampil sejak
-    /// sapaan otomatis selama antre), bridge masih bisa mengirim, dan host mengaktifkan halaman (`isEnabled`). Nil =
+    /// sapaan otomatis selama antre) dan belum ditutup event penutup yang mendahului event `state`, bridge masih bisa
+    /// mengirim, dan host mengaktifkan halaman (`isEnabled`). Nil =
     /// tombol + tidak tampil; picker yang sedang terbuka ditutup dan hasilnya yang datang terlambat dibuang
     /// (`ChatSheetModifier`).
     func attachmentSession(isEnabled: Bool) -> AgentSessionKey? {
-        guard isEnabled, isReady, conversationState == .agentActive else { return nil }
+        guard isEnabled, isReady, conversationState == .agentActive, !isCurrentAgentSessionClosed else { return nil }
         return agentSessionKey
     }
 
@@ -83,11 +84,13 @@ extension TanyaAIBridge {
 
 private extension TanyaAIBridge {
     /// Bridge masih bisa mengirim (bukan koneksi ditutup permanen atau sesi login habis; state terakhir tetap
-    /// `AGENT_ACTIVE` setelah keduanya) dan sesi agen asalnya masih melayani. Sesi agen berakhir lalu antrean baru
+    /// `AGENT_ACTIVE` setelah keduanya) dan sesi agen asalnya masih melayani, termasuk belum ditutup event penutup
+    /// yang datang sebelum event `state`. Sesi agen berakhir lalu antrean baru
     /// dimulai = sesi lain (`queueStartSeq` baru), jadi tidak kembali berlaku. Dipakai untuk "Coba lagi" dan
     /// pengecekan ulang tepat sebelum upload.
     func isDeliverable(_ question: LocalQuestion) -> Bool {
-        isReady && conversationState == .agentActive && question.agentSession == agentSessionKey
+        isReady && conversationState == .agentActive && !isCurrentAgentSessionClosed
+            && question.agentSession == agentSessionKey
     }
 
     /// Kartu yang sudah dilepas (percakapan berganti) juga tidak dikirim.

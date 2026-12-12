@@ -44,10 +44,11 @@ extension TanyaAIBridge {
         conversationID != nil && connection != .closed && connection != .expired
     }
 
-    /// `seq` terakhir yang diketahui, dari pesan maupun kartu live agent dari stream (berbagi satu urutan), sebagai
-    /// posisi kiriman baru. Kartu yang sudah tampil saat mengirim tetap di atas kiriman itu walau kirimannya gagal.
+    /// `seq` terakhir yang diketahui sebagai posisi kiriman baru: pesan, event stream apa pun (kartu live agent dan
+    /// event `state` yang menutup sesi berbagi satu urutan, lihat `eventCursor`), dan ack kiriman sebelumnya. Kartu
+    /// yang sudah tampil saat mengirim tetap di atas kiriman itu walau kirimannya gagal.
     var latestKnownSeq: Int? {
-        [messages.latestSeq, liveAgentNotices.last?.seq].compactMap { $0 }.max()
+        ([messages.latestSeq, eventCursor] + localQuestions.map(\.seq)).compactMap { $0 }.max()
     }
 
     /// `isRetryEnabled` false (host menonaktifkan halaman) = kartu gagal tanpa "Coba lagi"; "Lihat Detail" tetap.

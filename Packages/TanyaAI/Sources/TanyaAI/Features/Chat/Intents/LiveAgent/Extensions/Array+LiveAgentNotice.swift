@@ -36,8 +36,9 @@ private extension Array where Element == ChatListItem {
 
 private extension ChatListItem {
     /// Item ini lebih awal dari kartu, jadi kartu boleh ditaruh setelahnya. Pertanyaan lokal yang masih dikirim
-    /// dianggap paling baru sampai ack memberi `seq`. Kiriman gagal tidak pernah mendapat `seq`, jadi memakai posisi
-    /// kirimnya: kartu yang datang sesudah dikirim (mis. sesi agen berakhir) tampil di bawahnya, bukan di atasnya.
+    /// dianggap paling baru sampai ack memberi `seq`. Kiriman gagal, dan kiriman terkirim yang ack-nya tanpa `seq`,
+    /// tidak pernah mendapat `seq`, jadi memakai posisi kirimnya: kartu yang datang sesudah dikirim (mis. sesi agen
+    /// berakhir) tampil di bawahnya, bukan di atasnya.
     func didPrecede(_ notice: LiveAgentNotice) -> Bool {
         guard case .message(let row, _) = self else { return false }
         switch row {
@@ -45,7 +46,7 @@ private extension ChatListItem {
             return message.seq <= notice.seq
         case .local(let question):
             if let seq = question.seq { return seq <= notice.seq }
-            guard question.isFailed else { return notice.seq == .max }
+            guard !question.isSending else { return notice.seq == .max }
             return (question.afterSeq ?? .min) < notice.seq
         }
     }

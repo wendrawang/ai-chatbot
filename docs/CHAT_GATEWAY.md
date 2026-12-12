@@ -213,7 +213,10 @@ salinan stream; gagal = garis merah, "Gagal terkirim", dan tombol "Coba lagi" ya
 selama sesi agen asalnya (`AgentSessionKey` saat dikirim) masih `AGENT_ACTIVE`. Setelah sesi berakhir atau berganti,
 kartu gagal tanpa tombol, supaya lampiran tidak terkirim ke bot atau ke sesi lain. Kartu gagal tetap di posisi
 kirimnya: kartu live agent yang datang sesudahnya (mis. sesi berakhir) tampil di bawahnya, karena posisi kirim
-(`LocalQuestion.afterSeq`) memakai `seq` terakhir dari pesan maupun kartu stream (`TanyaAIBridge.latestKnownSeq`). Upload
+(`LocalQuestion.afterSeq`) memakai `seq` terakhir dari pesan, event stream apa pun (termasuk event `state` penutup),
+dan ack sebelumnya (`TanyaAIBridge.latestKnownSeq`). Kiriman terkirim yang ack-nya tanpa `seq` juga memakai posisi ini.
+Event penutup yang datang sebelum event `state` (mis. `agent_ended`) langsung menghentikan tombol +, "Coba lagi", dan
+upload, sama seperti bar sesi agen (`isCurrentAgentSessionClosed`). Upload
 base64 tidak memberi progress, jadi tidak ada persen. "Lihat Detail" membuka salinan lokal di QuickLook
 (`quickLookPreview` di `ChatScreen`), jadi tidak perlu mengunduh dari server. Salinan dipindah ke
 `TanyaAIBridge.attachmentFolder` dan dihapus saat kartu keluar dari daftar (percakapan berganti) atau bridge dilepas

@@ -1121,3 +1121,9 @@ disisipkan di atasnya. Tes: `FileCardTests` (ukuran sama di setiap status dan je
 `AssetTests` untuk `image`, `ChatAttachmentFileTests` (jenis ikon dan MIME), dan
 `TanyaAIBridgeAttachmentOrderTests` (keduanya gagal tanpa perbaikan urutan). `ActionBannerTests` dan
 `BottomSheetKeyboardTests` gagal juga di base branch pada simulator iPhone 17e, jadi tidak terkait perubahan ini.
+
+Review lanjutan susunan Figma: event penutup yang datang sebelum event `state` kini juga menghentikan tombol +,
+"Coba lagi", dan upload (`isCurrentAgentSessionClosed`, dipakai bersama bar sesi agen); posisi kirim memakai
+`eventCursor` sehingga event `state` penutup ikut dihitung; kiriman terkirim tanpa `seq` di ack memakai posisi
+kirimnya. Tes yang gagal tanpa perbaikan: `TanyaAIBridgeAttachmentClosingTests`,
+`closingStateEventCountsAsTheSendPosition`, dan `failedQuestionKeepsItsPlaceAmongNotices` (kartu terkirim tanpa `seq`).

@@ -61,7 +61,13 @@ extension TanyaAIBridge {
     /// ditutup. Event penutup menyembunyikannya walau event `state` belum datang.
     var isAgentSessionBannerVisible: Bool {
         guard conversationState.isLiveAgent, !isSwitchingToAgent else { return false }
-        return !isLiveAgentClosed(after: Swift.max(queueStartSeq ?? .min, lastAssistantSeq))
+        return !isCurrentAgentSessionClosed
+    }
+
+    /// Antrean atau sesi agen yang sedang berjalan sudah ditutup event penutup (mis. `agent_ended`), walau event
+    /// `state`-nya belum datang. Dipakai bar sesi agen dan lampiran supaya keduanya berhenti bersamaan.
+    var isCurrentAgentSessionClosed: Bool {
+        isLiveAgentClosed(after: Swift.max(queueStartSeq ?? .min, lastAssistantSeq))
     }
 
     /// Kartu pembuka sesi yang sedang berjalan selama belum ada pesan agen atau `agent_joined`: "Switching" dengan

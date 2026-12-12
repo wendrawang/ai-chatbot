@@ -15,21 +15,27 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct TanyaAIBridgeAttachmentOrderTests {
-    /// Kiriman gagal tidak pernah mendapat `seq`: kartu sampai posisi kirimnya tetap di atas, kartu sesudahnya
-    /// (mis. sesi berakhir) di bawah, sedangkan kiriman yang masih dikirim tetap dianggap paling baru.
+    /// Kiriman gagal dan kiriman terkirim yang ack-nya tanpa `seq` tidak pernah mendapat `seq`: kartu sampai posisi
+    /// kirimnya tetap di atas, kartu sesudahnya (mis. sesi berakhir) di bawah, sedangkan kiriman yang masih dikirim
+    /// tetap dianggap paling baru.
     @Test
     func failedQuestionKeepsItsPlaceAmongNotices() {
         let earlier = ChatMessage(id: "m-3", seq: 3, author: .assistant, text: "pesan", status: .active, intent: nil)
         var failed = LocalQuestion(id: "f", text: "Halo", afterSeq: 5)
         failed.isFailed = true
+        var sent = LocalQuestion(id: "s", text: "Terkirim", afterSeq: 5)
+        sent.isSent = true
         let pending = LocalQuestion(id: "p", text: "Halo lagi", afterSeq: 5)
         let items: [ChatListItem] = [
             .message(.message(earlier), isSpaced: false), .message(.local(failed), isSpaced: true),
-            .message(.local(pending), isSpaced: true)
+            .message(.local(sent), isSpaced: true), .message(.local(pending), isSpaced: true)
         ]
         let notices = [LiveAgentNotice(kind: .joined, seq: 5), LiveAgentNotice(kind: .ended, seq: 8)]
         let ids = items.inserting(notices, isLeaveEnabled: true).map(\.id)
-        #expect(ids == [.message("m-3"), .liveAgentNotice(5), .message("f"), .liveAgentNotice(8), .message("p")])
+        #expect(
+            ids == [
+                .message("m-3"), .liveAgentNotice(5), .message("f"), .message("s"), .liveAgentNotice(8), .message("p")
+            ])
     }
 
     @Test
@@ -50,6 +56,20 @@ struct TanyaAIBridgeAttachmentOrderTests {
         let ended = try #require(items.firstIndex { $0.id == .liveAgentNotice(6) })
         #expect(joined < card)
         #expect(card < ended)
+    }
+
+    /// Event `state` yang mengembalikan percakapan ke bot bisa menutup sesi tanpa `agent_ended`; posisinya ikut menjadi
+    /// posisi kirim, jadi kartu sesi selesai tetap di atas pertanyaan yang dikirim sesudahnya walau kirimannya gagal.
+    @Test
+    func closingStateEventCountsAsTheSendPosition() async {
+        let (transport, bridge) = await connectedBridge()
+        defer { bridge.connectionTask?.cancel() }
+        transport.emit(WireFixture.stateFrame(seq: 6, state: "ASSISTANT_ACTIVE", previous: "AGENT_ACTIVE"))
+        await waitUntil { bridge.conversationState == .assistantActive }
+        transport.sendResult = .failure(URLError(.notConnectedToInternet))
+        await bridge.send("Halo")?.value
+        #expect(bridge.localQuestions.first?.isFailed == true)
+        #expect(bridge.localQuestions.first?.afterSeq == 6)
     }
 }
 
