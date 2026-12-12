@@ -33,7 +33,7 @@ extension TanyaAIBridge {
         let question = LocalQuestion(
             id: clientMessageID,
             attachment: file,
-            afterSeq: messages.latestSeq,
+            afterSeq: latestKnownSeq,
             agentSession: agentSessionKey
         )
         localQuestions.append(question)

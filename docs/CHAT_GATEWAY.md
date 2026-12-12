@@ -203,14 +203,17 @@ agen bila ada, muncul dan hilang dengan fade opacity (`CustomMotion.bannerFade`)
 memberi tahu host untuk menahan swipe-back.
 
 File yang lolos langsung tampil sebagai kartu lampiran rata kanan (`FileCard` DesignKit lewat
-`AttachmentMessageRow`; keputusan user 27 November 2026, mengikuti mockup tim iOS sampai ada Figma). Kirimannya
+`AttachmentMessageRow`; susunan Figma "Lihat Detail" sejak 12 Desember 2026, status mengirim dan gagal mengikuti
+sketsa yang disetujui user karena belum ada di Figma). Kirimannya
 `LocalQuestion` dengan isi `.attachment`, jadi posisi, chip tanggal, dan parkir di atas memakai jalur yang sama dengan
-pertanyaan teks, tanpa turn lock karena hanya selama `AGENT_ACTIVE`. Status: "Mengirim…" (spinner, kartu tidak bisa
-diketuk) selama `TanyaAIBridge.sendAttachment` meng-encode base64 di luar main thread dan menunggu
-`TanyaAIChatTransport.sendAttachment`; terkirim tepat saat ack datang (format file + "Lihat Detail"), tanpa menunggu
-salinan stream; gagal = garis merah dan "Coba lagi" yang mengirim ulang file dan `client_msg_id` yang sama, hanya
+pertanyaan teks, tanpa turn lock karena hanya selama `AGENT_ACTIVE`. Status: "Mengirim…" (ikon abu-abu, spinner,
+tanpa tombol) selama `TanyaAIBridge.sendAttachment` meng-encode base64 di luar main thread dan menunggu
+`TanyaAIChatTransport.sendAttachment`; terkirim tepat saat ack datang (tombol "Lihat Detail"), tanpa menunggu
+salinan stream; gagal = garis merah, "Gagal terkirim", dan tombol "Coba lagi" yang mengirim ulang file dan `client_msg_id` yang sama, hanya
 selama sesi agen asalnya (`AgentSessionKey` saat dikirim) masih `AGENT_ACTIVE`. Setelah sesi berakhir atau berganti,
-kartu gagal tanpa aksi, supaya lampiran tidak terkirim ke bot atau ke sesi lain. Upload
+kartu gagal tanpa tombol, supaya lampiran tidak terkirim ke bot atau ke sesi lain. Kartu gagal tetap di posisi
+kirimnya: kartu live agent yang datang sesudahnya (mis. sesi berakhir) tampil di bawahnya, karena posisi kirim
+(`LocalQuestion.afterSeq`) memakai `seq` terakhir dari pesan maupun kartu stream (`TanyaAIBridge.latestKnownSeq`). Upload
 base64 tidak memberi progress, jadi tidak ada persen. "Lihat Detail" membuka salinan lokal di QuickLook
 (`quickLookPreview` di `ChatScreen`), jadi tidak perlu mengunduh dari server. Salinan dipindah ke
 `TanyaAIBridge.attachmentFolder` dan dihapus saat kartu keluar dari daftar (percakapan berganti) atau bridge dilepas

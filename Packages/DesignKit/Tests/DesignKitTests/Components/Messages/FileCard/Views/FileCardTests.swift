@@ -11,30 +11,32 @@ import UIKit
 
 @testable import DesignKit
 
-/// Kartu file selebar token dan setinggi yang sama di setiap status, supaya daftar pesan tidak bergeser saat status
-/// berganti; nama panjang tetap satu baris.
+/// Kartu file selebar token dan setinggi yang sama di setiap status dan jenis file, supaya daftar pesan tidak bergeser
+/// saat status berganti; nama panjang tetap satu baris.
 @MainActor
 struct FileCardTests {
-    @Test
-    func everyStatusKeepsTheSameSize() throws {
+    @Test(arguments: [FileCardKind.document, .image])
+    func everyStatusKeepsTheSameSize(kind: FileCardKind) throws {
         try FontFace.registerFonts()
-        let sending = size(of: FileCard(name: "Slip.pdf", status: .sending(note: "Mengirim…")) {})
-        let ready = size(of: FileCard(name: "Slip.pdf", status: .ready(note: "PDF", action: "Lihat Detail")) {})
-        let failed = size(of: FileCard(name: "Slip.pdf", status: .failed(note: "Gagal", action: "Coba lagi")) {})
-        #expect(sending.width == CustomSizes.FileCard.width.scaledToArtwork)
-        #expect(ready == sending)
-        #expect(failed == sending)
-        let expired = size(of: FileCard(name: "Slip.pdf", status: .failed(note: "Gagal", action: nil)) {})
-        #expect(expired == sending)
+        let statuses: [FileCardStatus] = [
+            .sending(note: "Mengirim…"),
+            .ready(action: "Lihat Detail"),
+            .failed(note: "Gagal terkirim", action: "Coba lagi"),
+            .failed(note: "Gagal terkirim", action: nil)
+        ]
+        let sizes = statuses.map { size(of: FileCard(name: "Slip.pdf", kind: kind, status: $0) {}) }
+        #expect(sizes[0].width == CustomSizes.FileCard.width.scaledToArtwork)
+        #expect(Set(sizes.map(\.height)).count == 1)
+        #expect(Set(sizes.map(\.width)).count == 1)
     }
 
     @Test
     func longNameStaysOnOneLine() throws {
         try FontFace.registerFonts()
-        let status = FileCardStatus.ready(note: "PDF", action: "Lihat Detail")
-        let short = size(of: FileCard(name: "Slip.pdf", status: status) {})
-        let long = size(
-            of: FileCard(name: String(repeating: "Slip gaji Oktober ", count: 6) + ".pdf", status: status) {})
+        let status = FileCardStatus.ready(action: "Lihat Detail")
+        let short = size(of: FileCard(name: "Slip.pdf", kind: .document, status: status) {})
+        let longName = String(repeating: "Slip gaji Oktober ", count: 6) + ".pdf"
+        let long = size(of: FileCard(name: longName, kind: .document, status: status) {})
         #expect(long == short)
     }
 }

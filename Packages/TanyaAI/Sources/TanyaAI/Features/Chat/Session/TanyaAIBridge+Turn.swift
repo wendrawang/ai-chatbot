@@ -22,7 +22,7 @@ extension TanyaAIBridge {
         if !conversationState.isLiveAgent {
             turn.start(clientMessageID: clientMessageID)
         }
-        localQuestions.append(LocalQuestion(id: clientMessageID, text: text, afterSeq: messages.latestSeq))
+        localQuestions.append(LocalQuestion(id: clientMessageID, text: text, afterSeq: latestKnownSeq))
         latestSentQuestionID = clientMessageID
         return Task {
             await deliver(text, clientMessageID: clientMessageID, conversationID: conversationID)

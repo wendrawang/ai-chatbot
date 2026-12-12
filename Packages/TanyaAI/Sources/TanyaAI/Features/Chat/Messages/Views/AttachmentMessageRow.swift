@@ -8,9 +8,9 @@
 import DesignKit
 import SwiftUI
 
-/// Lampiran yang dikirim nasabah: kartu file rata kanan. Selama dikirim kartu tidak bisa diketuk; setelah ack
-/// diketuk = buka salinan lokalnya; gagal diketuk = kirim ulang dengan `client_msg_id` yang sama, selama sesi agen
-/// asalnya masih melayani (setelah itu kartu gagal tanpa aksi).
+/// Lampiran yang dikirim nasabah: kartu file rata kanan. Selama dikirim tidak ada tombol; setelah ack "Lihat Detail"
+/// membuka salinan lokalnya; saat gagal "Coba lagi" mengirim ulang dengan `client_msg_id` yang sama, selama sesi agen
+/// asalnya masih melayani (setelah itu kartu gagal tanpa tombol).
 @MainActor
 struct AttachmentMessageRow: View {
     @Environment(\.locale) private var locale
@@ -20,7 +20,7 @@ struct AttachmentMessageRow: View {
     let onRetry: (String) -> Void
 
     var body: some View {
-        FileCard(name: file.name, status: status, onTap: tap)
+        FileCard(name: file.name, kind: file.isImage ? .image : .document, status: status, onAction: act)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityIdentifier(identifier)
     }
@@ -37,7 +37,7 @@ private extension AttachmentMessageRow {
             )
         }
         guard question.isSent else { return .sending(note: String(ChatCopy.attachmentSending, locale: locale)) }
-        return .ready(note: file.formatLabel, action: String(ChatCopy.attachmentDetail, locale: locale))
+        return .ready(action: String(ChatCopy.attachmentDetail, locale: locale))
     }
 
     var identifier: String {
@@ -45,8 +45,9 @@ private extension AttachmentMessageRow {
         return question.isSent ? ChatElementIdentifier.attachment : ChatElementIdentifier.sendingAttachment
     }
 
-    /// Gagal tanpa kesempatan kirim ulang tidak melakukan apa pun (mis. diaktifkan VoiceOver).
-    func tap() {
+    /// Tombol hanya ada saat siap atau gagal yang masih bisa dikirim ulang; penjagaan tetap ada bila status berganti
+    /// tepat saat diketuk.
+    func act() {
         if question.isFailed {
             guard question.isRetryable else { return }
             return onRetry(question.id)

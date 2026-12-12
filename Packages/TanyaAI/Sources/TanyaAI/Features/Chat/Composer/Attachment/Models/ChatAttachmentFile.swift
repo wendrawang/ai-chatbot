@@ -16,8 +16,10 @@ struct ChatAttachmentFile: Equatable, Sendable {
     /// Nama file asli, mis. `Slip.pdf`.
     var name: String { url.lastPathComponent }
 
-    /// Format dari ekstensi untuk keterangan kartu, mis. `PDF` atau `JPG`.
-    var formatLabel: String { url.pathExtension.uppercased() }
+    /// Gambar (mis. JPG, PNG, HEIC) ditandai ikon gambar di kartu; selain itu ikon dokumen.
+    var isImage: Bool {
+        UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) ?? false
+    }
 
     var mimeType: String {
         UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? ChatWire.fallbackMIMEType

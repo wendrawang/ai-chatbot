@@ -1110,3 +1110,14 @@ Hasil picker lama setelah akses lampiran dibuka lagi: callback picker kini memba
 dicabut, identitas akses diganti, jadi file yang masih disalin dari picker lama ditolak walau picker baru dibuka di
 sesi agen yang sama. Tes: `AttachmentPickerGateTests` (izin picker yang terbuka diterima, picker lama ditolak setelah
 akses kembali di sesi yang sama, pergantian sesi mencabut izin). Alur picker sistem tetap tidak diotomasi.
+
+Susunan Figma kartu lampiran (12 Desember 2026): `FileCard` menjadi baris file (kotak ikon merah dokumen atau gambar,
+nama file) di dalam kartu luar, lalu baris bawah setinggi tombol pill. Mengirim = ikon abu-abu, spinner, dan
+"Mengirim…"; siap = tombol "Lihat Detail" (label format dihapus mengikuti Figma); gagal = garis luar merah,
+"Gagal terkirim", lalu tombol "Coba lagi" selama sesi agen asal masih melayani. Hanya tombol yang bisa diketuk.
+Ukuran masih estimasi dari foto Figma (`CustomSizes.FileCard`), ikon `image` masih PDF dummy. Kartu gagal kini tetap
+di atas kartu sesi berakhir: sebelumnya kiriman tanpa `seq` selalu dianggap paling baru sehingga kartu sesi berakhir
+disisipkan di atasnya. Tes: `FileCardTests` (ukuran sama di setiap status dan jenis file, nama panjang satu baris),
+`AssetTests` untuk `image`, `ChatAttachmentFileTests` (jenis ikon dan MIME), dan
+`TanyaAIBridgeAttachmentOrderTests` (keduanya gagal tanpa perbaikan urutan). `ActionBannerTests` dan
+`BottomSheetKeyboardTests` gagal juga di base branch pada simulator iPhone 17e, jadi tidak terkait perubahan ini.

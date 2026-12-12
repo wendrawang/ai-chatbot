@@ -7,80 +7,93 @@
 
 import SwiftUI
 
-/// Kartu satu file di antara pesan: kotak ikon, nama file satu baris (dipotong di tengah supaya ekstensi tetap
-/// terlihat), lalu baris status dari `FileCardStatus`. Seluruh kartu adalah tombol yang hanya menerima sentuhan bila
-/// statusnya punya aksi; arti ketukan milik pemakai (mis. buka detail atau kirim ulang). Lebar tetap; rata kiri-kanan
-/// milik pemakai.
-/// TODO: Cocokkan ukuran, warna kotak ikon, dan peran teks dengan Figma; sementara mengikuti mockup tim iOS.
+/// Kartu satu file di antara pesan: baris file (kotak ikon merah dan nama file satu baris, dipotong di tengah supaya
+/// ekstensi tetap terlihat) di dalam kartu luar, lalu baris bawah dari `FileCardStatus`. Hanya tombol aksi di baris
+/// bawah yang bisa diketuk; arti ketukannya milik pemakai (mis. buka detail atau kirim ulang). Baris bawah selalu
+/// setinggi tombol, jadi kartu tidak berubah tinggi saat status berganti. Lebar tetap; rata kiri-kanan milik pemakai.
+/// TODO: Cocokkan ukuran, warna, dan peran teks dengan Figma; status mengirim dan gagal belum ada desainnya.
 @MainActor
 public struct FileCard: View {
     @Environment(\.designColors) private var colors
     private let name: String
+    private let kind: FileCardKind
     private let status: FileCardStatus
-    private let onTap: () -> Void
+    private let onAction: () -> Void
 
-    public init(name: String, status: FileCardStatus, onTap: @escaping () -> Void) {
+    public init(name: String, kind: FileCardKind, status: FileCardStatus, onAction: @escaping () -> Void) {
         self.name = name
+        self.kind = kind
         self.status = status
-        self.onTap = onTap
+        self.onAction = onAction
     }
 
     public var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
-                iconBox
-                texts
-            }
-            .padding(FigmaSize.spacingMedium.scaledToArtwork)
-            .frame(width: CustomSizes.FileCard.width.scaledToArtwork, alignment: .leading)
-            .cardStyle(isElevated: false, outlineColor: outlineColor)
-            .contentShape(Rectangle())
+        VStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+            fileRow
+            footer
         }
-        .buttonStyle(.plain)
-        // Bukan `.disabled`: gaya plain memudarkan kartu nonaktif, padahal status harus tetap terbaca.
-        .allowsHitTesting(status.action != nil)
-        .accessibilityElement(children: .combine)
+        .padding(FigmaSize.spacingMedium.scaledToArtwork)
+        .frame(width: CustomSizes.FileCard.width.scaledToArtwork)
+        .cardStyle(isElevated: false, cornerRadius: cornerRadius, outlineColor: outlineColor)
+        .accessibilityElement(children: .contain)
     }
 
-    /// Spinner menggantikan ikon selama diproses, jadi baris status tetap setinggi teks.
-    private var iconBox: some View {
-        ZStack {
-            if status.isSending {
-                LoadingIndicator()
-            } else {
-                Image(DesignIcon.document).resizable().scaledToFit()
-                    .foregroundColor(status.isFailed ? colors.colorsIconFailed : colors.colorsIconColored)
-                    .frame(width: iconSize, height: iconSize)
-            }
-        }
-        .frame(width: boxSize, height: boxSize)
-        .cardStyle(isOutlined: false, isElevated: false, fillColor: colors.colorsSurfaceDisable)
-        .accessibilityHidden(true)
-    }
-
-    private var texts: some View {
-        VStack(alignment: .leading, spacing: FigmaSize.spacingSmall.scaledToArtwork) {
+    private var fileRow: some View {
+        HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+            iconBox
             Text(name)
-                .designFont(.bodyStrong)
+                .designFont(.body)
                 .foregroundColor(colors.colorsTextPrimaryDark)
                 .lineLimit(CustomTextLines.fileCard)
                 .truncationMode(.middle)
-            statusLine
         }
+        .padding(FigmaSize.spacingMedium.scaledToArtwork)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle(isElevated: false, cornerRadius: rowCornerRadius)
     }
 
-    private var statusLine: some View {
-        HStack(spacing: FigmaSize.spacingSmall.scaledToArtwork) {
-            Text(status.note)
-                .foregroundColor(status.isFailed ? colors.colorsTextNegative : colors.colorsTextSecondary)
+    /// Abu-abu selama dikirim karena file belum bisa dibuka; merah sesuai Figma setelahnya, juga saat gagal supaya
+    /// file tetap dikenali.
+    private var iconBox: some View {
+        Image(kind.icon).resizable().scaledToFit()
+            .foregroundColor(status.isSending ? colors.colorsIconDisabled : colors.colorsIconLight)
+            .frame(width: iconSize, height: iconSize)
+            .frame(width: boxSize, height: boxSize)
+            .background(RoundedRectangle(cornerRadius: iconCornerRadius).fill(iconFill))
+            .accessibilityHidden(true)
+    }
+
+    private var footer: some View {
+        HStack(spacing: FigmaSize.spacingMedium.scaledToArtwork) {
+            if status.isSending {
+                LoadingIndicator()
+            }
+            if let note = status.note {
+                Text(note)
+                    .designFont(.caption)
+                    .foregroundColor(status.isFailed ? colors.colorsTextNegative : colors.colorsTextSecondary)
+                    .lineLimit(CustomTextLines.fileCard)
+            }
             if let action = status.action {
-                Text(action)
-                    .foregroundColor(colors.colorsTextHyperlink)
+                actionButton(action)
             }
         }
-        .designFont(.caption)
-        .lineLimit(CustomTextLines.fileCard)
+        .frame(maxWidth: .infinity)
+        .frame(height: footerHeight)
+    }
+
+    private func actionButton(_ title: String) -> some View {
+        Button(action: onAction) {
+            Text(title)
+                .designFont(.body)
+                .foregroundColor(colors.colorsTextPrimaryDark)
+                .lineLimit(CustomTextLines.fileCard)
+                .padding(.horizontal, FigmaSize.spacingLarge.scaledToArtwork)
+                .frame(height: footerHeight)
+                .overlay(Capsule().strokeBorder(CustomColors.Stroke.strong, lineWidth: outlineWidth))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -88,6 +101,12 @@ public struct FileCard: View {
 
 private extension FileCard {
     var outlineColor: Color { status.isFailed ? colors.colorsOutlineRed : CustomColors.Stroke.color }
+    var iconFill: Color { status.isSending ? colors.colorsSurfaceDisable : colors.colorsIconColored }
     var iconSize: CGFloat { FigmaSize.weightIconSmall.scaledToArtwork }
     var boxSize: CGFloat { CustomSizes.FileCard.iconBox.scaledToArtwork }
+    var cornerRadius: CGFloat { CustomSizes.FileCard.cornerRadius.scaledToArtwork }
+    var rowCornerRadius: CGFloat { CustomSizes.FileCard.rowCornerRadius.scaledToArtwork }
+    var iconCornerRadius: CGFloat { CustomSizes.FileCard.iconCornerRadius.scaledToArtwork }
+    var footerHeight: CGFloat { CustomSizes.FileCard.footerHeight.scaledToArtwork }
+    var outlineWidth: CGFloat { FigmaSize.weightOutline.scaledToArtwork }
 }

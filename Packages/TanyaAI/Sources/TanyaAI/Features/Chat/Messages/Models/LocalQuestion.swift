@@ -15,7 +15,8 @@ struct LocalQuestion: Identifiable, Equatable {
     /// `client_msg_id` yang dikirim ke gateway.
     let id: String
     let content: LocalQuestionContent
-    /// `seq` pesan terakhir saat dikirim; posisi bubble di daftar tetap setelah pesan itu.
+    /// `seq` terakhir yang diketahui saat dikirim (lihat `TanyaAIBridge.latestKnownSeq`); posisi bubble di daftar tetap
+    /// setelah pesan itu, dan kartu live agent yang datang sesudahnya tampil di bawah kiriman yang gagal.
     let afterSeq: Int?
     /// Waktu perangkat saat dikirim; menentukan chip tanggal selama salinan dari stream belum datang.
     var sentAt: Date

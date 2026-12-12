@@ -21,11 +21,14 @@ public enum DesignIcon: String, CaseIterable {
     /// TODO: Ganti PDF dummy dengan aset Figma chevron field pilihan, nama tetap.
     case chevronDown
     case chevronRight
-    /// Ikon file pada `FileCard` (PDF maupun gambar).
+    /// Ikon file dokumen pada `FileCard`, mis. PDF.
     /// TODO: Ganti PDF dummy dengan aset Figma ikon dokumen, nama tetap.
     case document
     /// TODO: Ganti PDF dummy dengan aset Figma ikon headset kartu status, nama tetap.
     case headset
+    /// Ikon file gambar pada `FileCard`, mis. JPG atau HEIC.
+    /// TODO: Ganti PDF dummy dengan aset Figma ikon gambar, nama tetap.
+    case image
     case lightbulb
     /// TODO: Ganti PDF dummy dengan aset Figma gembok sheet PIN (`_Input OTP PIN DEBIT TRANSACTION`), nama tetap.
     case lock

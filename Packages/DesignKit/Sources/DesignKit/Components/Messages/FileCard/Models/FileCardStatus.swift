@@ -6,29 +6,32 @@
 //
 
 /// Keadaan file pada `FileCard`. Copy dari pemakai; DesignKit hanya menentukan tampilannya. Setiap status hanya
-/// mengganti isi baris kedua dan kotak ikon, jadi tinggi kartu tetap sama saat status berganti.
+/// mengganti isi baris bawah dan warna kotak ikon, jadi tinggi kartu tetap sama saat status berganti.
 public enum FileCardStatus: Equatable {
-    /// Sedang diproses (mis. dikirim): spinner di kotak ikon, kartu tidak bisa diketuk.
+    /// Sedang diproses (mis. dikirim): ikon abu-abu, spinner dan keterangan di baris bawah, tanpa tombol.
     case sending(note: String)
-    /// Siap: keterangan (mis. format file) lalu aksi kartu (mis. lihat detail).
-    case ready(note: String, action: String)
-    /// Gagal: keterangan merah lalu aksi kartu (mis. coba lagi), dengan garis tepi merah. Aksi nil = tidak ada yang
-    /// bisa dilakukan lagi (mis. kesempatan kirim ulang sudah lewat), jadi kartu tidak bisa diketuk.
+    /// Siap: hanya tombol aksi (mis. lihat detail) di baris bawah.
+    case ready(action: String)
+    /// Gagal: keterangan merah lalu tombol aksi (mis. coba lagi), dengan garis tepi merah. Aksi nil = tidak ada yang
+    /// bisa dilakukan lagi (mis. kesempatan kirim ulang sudah lewat), jadi hanya keterangan yang tampil.
     case failed(note: String, action: String?)
 
-    var note: String {
+    /// Nil saat siap: baris bawah hanya berisi tombol.
+    var note: String? {
         switch self {
-        case .sending(let note), .ready(let note, _), .failed(let note, _):
+        case .sending(let note), .failed(let note, _):
             return note
+        case .ready:
+            return nil
         }
     }
 
-    /// Nil selama diproses atau saat gagal tanpa aksi: kartu tidak bisa diketuk.
+    /// Nil selama diproses atau saat gagal tanpa aksi: tidak ada tombol.
     var action: String? {
         switch self {
         case .sending:
             return nil
-        case .ready(_, let action):
+        case .ready(let action):
             return action
         case .failed(_, let action):
             return action

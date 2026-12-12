@@ -77,9 +77,11 @@ Contoh penempatan yang sudah diterapkan:
   error/warning tanpa tombol di atas `ActionBanner`; fade, dibacakan VoiceOver, hilang sendiri setelah
   `CustomMotion.snackbarVisible`. Pesan baru (id baru) mengulang hitungan. Pemakai memegang state `SnackbarMessage?`
   dan posisinya; penolakan lampiran memetakan alasannya lewat `SnackbarMessage(rejection:locale:)` di TanyaAI.
-- `Components/Messages/FileCard/Views/FileCard.swift` (+ `Models/FileCardStatus.swift`): kartu satu file (kotak
-  ikon, nama satu baris, baris status) yang seluruhnya tombol; status mengirim/siap/gagal hanya mengganti baris kedua
-  dan kotak ikon, jadi tingginya tetap. TanyaAI memakainya untuk lampiran nasabah (`AttachmentMessageRow`).
+- `Components/Messages/FileCard/Views/FileCard.swift` (+ `Models/FileCardStatus.swift`, `Models/FileCardKind.swift`):
+  kartu satu file mengikuti Figma "Lihat Detail": baris file (kotak ikon merah dokumen/gambar, nama satu baris) di
+  dalam kartu luar, lalu baris bawah setinggi tombol. Hanya tombol pill di baris bawah yang bisa diketuk; status
+  mengirim/siap/gagal hanya mengganti baris bawah dan warna kotak ikon, jadi tingginya tetap. TanyaAI memakainya untuk
+  lampiran nasabah (`AttachmentMessageRow`).
 - `Components/Feedback/TypingDots.swift`: tiga titik berdenyut selama bot menyiapkan jawaban; diam saat Reduce Motion.
 - `Components/Lists/SeparatorLine.swift`: garis pemisah 1 pt (daftar, tabel Markdown, di atas composer).
 - `Components/Screen/BottomSheet/Models/BottomSheetMaxHeight.swift`: batas tinggi, di bawah status bar atau bagian layar.

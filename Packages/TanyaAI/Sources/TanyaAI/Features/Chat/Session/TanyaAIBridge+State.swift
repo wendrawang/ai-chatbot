@@ -44,6 +44,12 @@ extension TanyaAIBridge {
         conversationID != nil && connection != .closed && connection != .expired
     }
 
+    /// `seq` terakhir yang diketahui, dari pesan maupun kartu live agent dari stream (berbagi satu urutan), sebagai
+    /// posisi kiriman baru. Kartu yang sudah tampil saat mengirim tetap di atas kiriman itu walau kirimannya gagal.
+    var latestKnownSeq: Int? {
+        [messages.latestSeq, liveAgentNotices.last?.seq].compactMap { $0 }.max()
+    }
+
     /// `isRetryEnabled` false (host menonaktifkan halaman) = kartu gagal tanpa "Coba lagi"; "Lihat Detail" tetap.
     func rows(isRetryEnabled: Bool) -> [ChatRow] {
         messages.rows(with: localQuestions.map { withRetryState($0, isEnabled: isRetryEnabled) })
