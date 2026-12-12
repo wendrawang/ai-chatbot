@@ -10,8 +10,9 @@ import Testing
 
 @testable import TanyaAI
 
-/// Lampiran terikat ke sesi agen asalnya: file dari picker sesi lain tidak dikirim, dan reconnect ke sesi agen yang
-/// sama tidak menghapus "Coba lagi", sedangkan sesi baru setelah serah terima bot tetap menghapusnya.
+/// Lampiran terikat ke sesi agen asalnya: file dari picker sesi lain tidak dikirim, reconnect ke sesi agen yang sama
+/// tidak menghapus "Coba lagi", sedangkan sesi baru setelah serah terima bot tetap menghapusnya, dan respons reconnect
+/// dari halaman yang sudah ditutup tidak membuka lagi lampiran.
 @MainActor
 @Suite(.serialized)
 struct TanyaAIBridgeAttachmentSessionTests {
@@ -59,6 +60,30 @@ struct TanyaAIBridgeAttachmentSessionTests {
         try await reconnect(bridge, transport: transport)
         #expect(!bridge.withRetryState(card, isEnabled: true).isRetryable)
         #expect(bridge.retryAttachment(card.id) == nil)
+    }
+
+    /// Halaman ditutup saat reconnect menunggu host, lalu dibuka lagi dengan bridge yang sama dan tersambung ke
+    /// `ASSISTANT_ACTIVE`. Respons `AGENT_ACTIVE` lama yang datang belakangan tidak menimpa state terbaru.
+    @Test(arguments: [false, true])
+    func staleReconnectDoesNotReopenAttachments(isHistoryHeld: Bool) async throws {
+        let (transport, bridge) = await connectedBridge()
+        let closedPage = try #require(bridge.connectionTask)
+        transport.isHoldingInit = !isHistoryHeld
+        transport.isHoldingHistory = isHistoryHeld
+        transport.drop()
+        await waitUntil { transport.isInitHeld || transport.isHistoryHeld }
+        closedPage.cancel()
+
+        transport.initResults = [.success(WireFixture.initialize(state: "ASSISTANT_ACTIVE"))]
+        let reopened = Task { await bridge.run() }
+        defer { reopened.cancel() }
+        await waitUntil { bridge.connection == .live && bridge.conversationState == .assistantActive }
+        transport.releaseInit()
+        transport.releaseHistory()
+        await closedPage.value
+        #expect(bridge.conversationState == .assistantActive)
+        #expect(bridge.attachmentSession(isEnabled: true) == nil)
+        #expect(bridge.connection == .live)
     }
 }
 

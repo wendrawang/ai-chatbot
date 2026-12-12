@@ -16,6 +16,8 @@ final class FakeChatTransport: TanyaAIChatTransport {
     /// True = respons `initialize` berikutnya ditahan sampai `releaseInit()`, tanpa menghiraukan cancellation seperti
     /// callback host.
     var isHoldingInit = false
+    /// Sama dengan `isHoldingInit` untuk respons `history` berikutnya, sampai `releaseHistory()`.
+    var isHoldingHistory = false
     var historyPages: [Data] = [WireFixture.history([])]
     /// Baris yang dikirim lalu stream ditutup dengan error koneksi; kosong = stream dibiarkan terbuka.
     var scriptedStreams: [[String]] = []
@@ -51,11 +53,13 @@ final class FakeChatTransport: TanyaAIChatTransport {
     private var heldAck: CheckedContinuation<Void, Never>?
     private var heldAttachment: CheckedContinuation<Void, Never>?
     private var heldInit: CheckedContinuation<Void, Never>?
+    private var heldHistory: CheckedContinuation<Void, Never>?
     private var heldLeaves: [CheckedContinuation<Void, Never>] = []
 
     var isAckHeld: Bool { heldAck != nil }
     var isAttachmentHeld: Bool { heldAttachment != nil }
     var isInitHeld: Bool { heldInit != nil }
+    var isHistoryHeld: Bool { heldHistory != nil }
     var heldLeaveCount: Int { heldLeaves.count }
     var typingCalls: [String] { calls.filter { $0.hasPrefix("typing:") } }
 
@@ -76,7 +80,17 @@ final class FakeChatTransport: TanyaAIChatTransport {
 
     func history(conversationID: String, before: String?, limit: Int) async throws -> Data {
         calls.append("history:\(before ?? "latest")")
-        return next(&historyPages)
+        let page = next(&historyPages)
+        if isHoldingHistory {
+            isHoldingHistory = false
+            await withCheckedContinuation { heldHistory = $0 }
+        }
+        return page
+    }
+
+    func releaseHistory() {
+        heldHistory?.resume()
+        heldHistory = nil
     }
 
     func sendMessage(conversationID: String, clientMessageID: String, text: String) async throws -> Data {

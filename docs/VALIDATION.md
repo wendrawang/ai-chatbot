@@ -1163,3 +1163,8 @@ Review lanjutan reconnect: `activeRunID` baru kosong setelah callback host yang 
 `isDeliveryAllowed` juga menolak bila `connectionTask` sudah dibatalkan. Tes
 `queuedUploadsStopWhenThePageClosesDuringReconnect` menahan `initialize` (`FakeChatTransport.isHoldingInit`) lalu
 menutup halaman; tanpa perbaikan tiga request terkirim, dengan perbaikan hanya satu.
+
+Review lanjutan respons reconnect lama: `connectOnce` memanggil `Task.checkCancellation()` setelah `initialize`, setelah
+tiap halaman `history`, dan sebelum menulis state. Tes `staleReconnectDoesNotReopenAttachments` (init atau history
+ditahan, halaman ditutup lalu dibuka lagi ke `ASSISTANT_ACTIVE`) gagal tanpa perbaikan: state kembali `AGENT_ACTIVE`
+dan lampiran aktif lagi.

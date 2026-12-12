@@ -70,13 +70,18 @@ private extension TanyaAIBridge {
 
     /// Satu siklus. False = percakapan `CLOSED` (history tetap dimuat, stream tidak dibuka).
     /// True = stream berakhir normal dan perlu disambung ulang.
+    /// Callback host (`initialize`/`history`) bisa selesai setelah task dibatalkan, mis. halaman ditutup lalu dibuka
+    /// lagi dengan bridge yang sama: respons itu dibuang sebelum menyentuh state, agar tidak menimpa koneksi terbaru.
     func connectOnce(onLive: () -> Void) async throws -> Bool {
-        let session = try JSONDecoder.wire.decode(WireEnvelope<WireInit>.self, from: await transport.initialize()).data
+        let initData = try await transport.initialize()
+        try Task.checkCancellation()
+        let session = try JSONDecoder.wire.decode(WireEnvelope<WireInit>.self, from: initData).data
         let previousScope = liveAgentScope
         let isSameConversation = conversationID == nil || conversationID == session.conversationId
         let history = try await catchUpHistory(
             conversationID: session.conversationId, latestSeq: isSameConversation ? messages.latestSeq : nil
         )
+        try Task.checkCancellation()
         replaceOrMerge(history, conversationID: session.conversationId)
         conversationState = session.state
         markQueueStart()
@@ -118,6 +123,7 @@ private extension TanyaAIBridge {
             let data = try await transport.history(
                 conversationID: conversationID, before: before, limit: ChatWire.historyPageSize
             )
+            try Task.checkCancellation()
             let page = try await ChatHistoryPage.decoded(from: data)
             collected += page.messages
             before = page.nextBefore
