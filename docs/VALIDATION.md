@@ -1153,3 +1153,8 @@ salinan yang masih tampil. Diperiksa di simulator: picker File tetap terbuka nor
 dan kartu "Mengirim…" tampil setelah file dipilih. Catatan:
 `FileManagerChatAttachmentTests.filesAboveTheLimitAreRejectedBeforeCopying` membandingkan seluruh folder sementara,
 jadi bisa gagal bila suite lain menulis ke folder itu bersamaan; lulus saat dijalankan sendiri maupun pada run penuh.
+
+Review lanjutan stress test: upload yang diantrekan membawa `activeRunID` saat diantrekan dan dicek lagi saat giliran
+tiba serta sebelum request, jadi menutup halaman chat menghentikan upload yang belum mulai (yang sedang berjalan tetap
+selesai). Tes `queuedUploadsStopWhenThePageCloses` gagal tanpa perbaikan (tiga request menjadi satu). Folder salinan di
+`deinit` bridge kini dihapus lewat `Task.detached(priority: .utility)` yang hanya membawa URL folder.

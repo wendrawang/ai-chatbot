@@ -35,6 +35,29 @@ struct TanyaAIBridgeAttachmentResourceTests {
         #expect(bridge.localQuestions.allSatisfy { $0.isSent })
     }
 
+    /// Halaman ditutup selama upload pertama tertahan: upload itu boleh selesai, tetapi yang masih mengantre tidak
+    /// memulai request karena stream sudah berhenti; kartunya gagal.
+    @Test
+    func queuedUploadsStopWhenThePageCloses() async throws {
+        let (transport, bridge) = await connectedBridge()
+        transport.isHoldingAttachment = true
+        let session = bridge.agentSessionKey
+        let first = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: session))
+        let second = try #require(bridge.sendAttachment(try pickedFile(named: "KTP.jpg"), from: session))
+        let third = try #require(bridge.sendAttachment(try pickedFile(named: "NPWP.pdf"), from: session))
+        await waitUntil { transport.isAttachmentHeld }
+        bridge.connectionTask?.cancel()
+        await waitUntil { bridge.activeRunID == nil }
+
+        transport.releaseAttachment()
+        await first.value
+        await second.value
+        await third.value
+        #expect(transport.attachmentClientMessageIDs.count == 1)
+        #expect(bridge.localQuestions.first?.isSent == true)
+        #expect(bridge.localQuestions.dropFirst().allSatisfy { $0.isFailed })
+    }
+
     /// Callback picker yang tiba setelah halaman ditutup (`run()` dibatalkan) tidak mengirim apa pun dan salinannya
     /// dibuang.
     @Test

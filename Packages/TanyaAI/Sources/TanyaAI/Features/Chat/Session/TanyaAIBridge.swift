@@ -134,9 +134,13 @@ public final class TanyaAIBridge: ObservableObject {
         self.sleep = sleep
     }
 
-    /// Halaman ditutup: salinan lampiran nasabah tidak dibiarkan tersimpan di perangkat.
+    /// Halaman ditutup: salinan lampiran nasabah tidak dibiarkan tersimpan di perangkat. Dihapus di background supaya
+    /// ratusan salinan tidak menahan animasi keluar; hanya URL folder yang dibawa, bukan bridge.
     deinit {
-        try? FileManager.default.removeItem(at: attachmentFolder)
+        let folder = attachmentFolder
+        Task.detached(priority: .utility) {
+            try? FileManager.default.removeItem(at: folder)
+        }
     }
 }
 

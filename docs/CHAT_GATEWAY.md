@@ -225,11 +225,12 @@ sama (tanpa jawaban bot atau event penutup setelah acuan antrean) mempertahankan
 (`isContinuingAgentSession`). Upload
 base64 tidak memberi progress, jadi tidak ada persen. Upload berjalan satu per satu (`enqueueUpload`): file
 berikutnya, juga "Coba lagi", baru di-encode setelah upload sebelumnya selesai, jadi memori base64 tidak menumpuk;
-kartunya tetap "Mengirim…" selama menunggu. Hasil picker yang tiba setelah halaman chat ditutup dibuang (izin picker
+kartunya tetap "Mengirim…" selama menunggu. Upload terikat ke halaman chat saat diantrekan (`activeRunID`): halaman
+ditutup = upload yang sudah berjalan selesai, yang masih mengantre gagal tanpa request. Hasil picker yang tiba setelah halaman chat ditutup dibuang (izin picker
 dicabut di `onDisappear`, dan bridge hanya menerima selama `run()` berjalan). "Lihat Detail" membuka salinan lokal di QuickLook
 (`quickLookPreview` di `ChatScreen`), jadi tidak perlu mengunduh dari server. Salinan dipindah ke
 `TanyaAIBridge.attachmentFolder` dan dihapus saat kartu keluar dari daftar (percakapan berganti) atau bridge dilepas
-(halaman ditutup). Penghapusan saat kartu keluar berjalan di background; daftarnya ditentukan di main actor. Salinan
+(halaman ditutup). Penghapusan saat kartu keluar dan saat bridge dilepas berjalan di background; daftarnya ditentukan di main actor. Salinan
 yang gagal dipindah ke folder itu langsung dibuang dan tidak dikirim, supaya tidak tertinggal di folder sementara.
 
 Bentuk pesan lampiran di stream/history belum ada di contract v1.5.3. Salinan stream yang tidak punya tampilan

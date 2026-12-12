@@ -197,6 +197,7 @@ struct TanyaAIBridgeAttachmentTests {
         let folder = try #require(released?.attachmentFolder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         released = nil
+        await waitUntil { !FileManager.default.fileExists(atPath: folder.path) }
         #expect(!FileManager.default.fileExists(atPath: folder.path))
     }
 }

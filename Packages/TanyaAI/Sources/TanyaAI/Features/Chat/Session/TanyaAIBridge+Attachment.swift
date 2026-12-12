@@ -100,26 +100,34 @@ private extension TanyaAIBridge {
     }
 
     /// Kartu yang sudah dilepas (percakapan berganti) juga tidak dikirim, begitu pula saat host baru saja
-    /// menonaktifkan halaman (`isHostEnabled`).
-    func isDeliveryAllowed(_ clientMessageID: String) -> Bool {
-        guard isHostEnabled, let question = localQuestions.first(where: { $0.id == clientMessageID }) else {
-            return false
-        }
+    /// menonaktifkan halaman (`isHostEnabled`) atau halaman chat tempat upload diantrekan sudah ditutup (`runID` bukan
+    /// `activeRunID` lagi): tanpa stream, perubahan sesi agen tidak lagi diterima.
+    func isDeliveryAllowed(_ clientMessageID: String, runID: UUID?) -> Bool {
+        guard isHostEnabled, runID != nil, runID == activeRunID,
+            let question = localQuestions.first(where: { $0.id == clientMessageID })
+        else { return false }
         return isDeliverable(question)
     }
 
     /// Satu upload pada satu waktu: kiriman berikutnya (juga "Coba lagi") menunggu yang sebelumnya selesai sebelum file
     /// di-encode, supaya base64 beberapa file besar tidak menumpuk di memori saat jaringan lambat. Kartunya tetap
-    /// "Mengirim…" selama menunggu.
+    /// "Mengirim…" selama menunggu. Upload terikat ke halaman chat saat diantrekan (`activeRunID`); upload yang sudah
+    /// berjalan dibiarkan selesai, yang belum mulai gagal bila halaman ditutup.
     func enqueueUpload(
         _ file: ChatAttachmentFile,
         clientMessageID: String,
         conversationID: String
     ) -> Task<Void, Never> {
         let previous = attachmentUpload
+        let runID = activeRunID
         let upload = Task {
             await previous?.value
-            await deliverAttachment(file, clientMessageID: clientMessageID, conversationID: conversationID)
+            await deliverAttachment(
+                file,
+                clientMessageID: clientMessageID,
+                conversationID: conversationID,
+                runID: runID
+            )
         }
         attachmentUpload = upload
         return upload
@@ -129,13 +137,18 @@ private extension TanyaAIBridge {
     /// koneksi ditutup, atau host menonaktifkan halaman selama menunggu atau selama file dibaca, dan lampiran tidak
     /// boleh sampai ke bot atau ke sesi lain. Tidak ada request = kartu gagal tanpa "Coba lagi" dan tanpa snackbar
     /// gagal kirim.
-    func deliverAttachment(_ file: ChatAttachmentFile, clientMessageID: String, conversationID: String) async {
-        guard isDeliveryAllowed(clientMessageID) else {
+    func deliverAttachment(
+        _ file: ChatAttachmentFile,
+        clientMessageID: String,
+        conversationID: String,
+        runID: UUID?
+    ) async {
+        guard isDeliveryAllowed(clientMessageID, runID: runID) else {
             return updateQuestion(clientMessageID) { $0.isFailed = true }
         }
         do {
             let attachment = try await file.encodedForUpload()
-            guard isDeliveryAllowed(clientMessageID) else {
+            guard isDeliveryAllowed(clientMessageID, runID: runID) else {
                 updateQuestion(clientMessageID) { $0.isFailed = true }
                 return
             }
