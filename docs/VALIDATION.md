@@ -1169,7 +1169,9 @@ tiap halaman `history`, dan sebelum menulis state. Tes `staleReconnectDoesNotReo
 ditahan, halaman ditutup lalu dibuka lagi ke `ASSISTANT_ACTIVE`) gagal tanpa perbaikan: state kembali `AGENT_ACTIVE`
 dan lampiran aktif lagi.
 
-Review lanjutan pagination (P3): decode halaman history bersifat async, jadi pengecekan cancellation dipindah ke awal
-tiap iterasi, sebelum `transport.history()`. Tes `closingThePageStopsHistoryPagination` menahan halaman pertama yang
-punya `next_before`, menutup halaman, lalu melepasnya; tanpa perbaikan `history:7` tetap diminta. Tes ini tidak
-menahan proses decode itu sendiri, tetapi pengecekan di awal iterasi menutup celah decode maupun celah respons.
+Review lanjutan pagination (P3): decode halaman history bersifat async, jadi cancellation dicek di awal tiap iterasi
+(sebelum `transport.history()`) dan lagi setelah respons tiba (respons untuk halaman yang sudah ditutup tidak di-decode).
+Tes `closingThePageStopsHistoryPagination` menahan halaman pertama yang punya `next_before`, menutup halaman, lalu
+melepasnya; tanpa kedua pengecekan `history:7` tetap diminta. Pembatalan tepat selama decode (`Task.detached`) tidak
+punya tes deterministik tanpa hook di kode production, jadi tidak diuji; reviewer mereproduksinya secara terpisah
+(gagal 3/3 pada a985dd9, lulus 3/3 pada bfdfa99).

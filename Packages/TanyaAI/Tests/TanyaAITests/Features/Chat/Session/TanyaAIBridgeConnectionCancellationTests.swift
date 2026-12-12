@@ -14,8 +14,9 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct TanyaAIBridgeConnectionCancellationTests {
-    /// Halaman ditutup saat halaman history pertama masih punya `next_before`: halaman berikutnya tidak diminta dan
-    /// daftar pesan tidak berubah.
+    /// Halaman ditutup saat respons history pertama (yang masih punya `next_before`) ditunggu: halaman berikutnya tidak
+    /// diminta dan daftar pesan tidak berubah. Pembatalan tepat selama decode (`Task.detached`) tidak diuji di sini
+    /// karena hanya bisa lewat timing atau hook di kode production.
     @Test
     func closingThePageStopsHistoryPagination() async {
         let transport = FakeChatTransport()

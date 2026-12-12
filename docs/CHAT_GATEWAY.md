@@ -259,7 +259,8 @@ dan agen, jadi kartu Switching tetap tampil (UI test composer terkunci).
 - Reconnect selalu lewat init, jadi percakapan yang ditutup admin atau perangkat lain terbuka lagi.
 - Respons `initialize`/`history` yang tiba setelah task koneksinya dibatalkan (halaman ditutup) dibuang lewat
   `Task.checkCancellation()`, jadi tidak menimpa state koneksi baru saat halaman dibuka lagi dengan bridge yang sama.
-  Cancellation juga dicek sebelum tiap request halaman history, jadi halaman yang ditutup tidak memicu request berikutnya.
+  Cancellation juga dicek sebelum tiap request halaman history dan setelah responsnya tiba, jadi halaman yang ditutup
+  tidak memicu request berikutnya maupun decode respons yang terlambat.
 - Pesan `agent` tampil sebagai bubble polos, bukan Markdown.
 - 401 langsung ke `onSessionExpired`, sedangkan contract menyarankan init ulang.
 - End Session memakai `leave-agent` saat `AGENT_ACTIVE` (aturan baru dari user 19 November 2026), sedangkan contract
