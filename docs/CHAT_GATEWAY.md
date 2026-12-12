@@ -218,7 +218,10 @@ dan ack sebelumnya (`TanyaAIBridge.latestKnownSeq`). Kiriman terkirim yang ack-n
 Event penutup yang datang sebelum event `state` (mis. `agent_ended`) langsung menghentikan tombol +, "Coba lagi", dan
 upload, sama seperti bar sesi agen (`isCurrentAgentSessionClosed`). `isEnabled` host terbaru juga dicek tepat
 sebelum request (`TanyaAIBridge.isHostEnabled`, diisi `ChatScreen`): halaman dinonaktifkan selama encode = tidak ada
-upload dan kartu gagal, yang bisa dikirim ulang setelah halaman aktif lagi. Upload
+upload dan kartu gagal, yang bisa dikirim ulang setelah halaman aktif lagi. File dari picker membawa sesi asal
+picker-nya; bridge membuang file bila sesi itu bukan sesi agen yang sekarang. Reconnect ke percakapan dan sesi agen yang
+sama (tanpa jawaban bot atau event penutup setelah acuan antrean) mempertahankan acuan sesi, jadi "Coba lagi" tetap ada
+(`isContinuingAgentSession`). Upload
 base64 tidak memberi progress, jadi tidak ada persen. "Lihat Detail" membuka salinan lokal di QuickLook
 (`quickLookPreview` di `ChatScreen`), jadi tidak perlu mengunduh dari server. Salinan dipindah ke
 `TanyaAIBridge.attachmentFolder` dan dihapus saat kartu keluar dari daftar (percakapan berganti) atau bridge dilepas

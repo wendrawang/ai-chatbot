@@ -19,7 +19,7 @@ struct TanyaAIBridgeAttachmentTests {
     func cardShowsAtOnceAndIsSentAfterTheAck() async throws {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
-        let delivery = bridge.sendAttachment(try pickedFile(named: "Slip.pdf"))
+        let delivery = bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey)
         let card = try #require(bridge.localQuestions.first)
         #expect(card.isSending, "tampil sebelum ack")
         #expect(card.attachment?.name == "Slip.pdf")
@@ -43,7 +43,7 @@ struct TanyaAIBridgeAttachmentTests {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
         transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
-        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"), from: bridge.agentSessionKey)?.value
         let card = try #require(bridge.localQuestions.first)
         #expect(card.isFailed)
         #expect(bridge.connection == .live, "gagal kirim tidak memutus percakapan")
@@ -64,7 +64,7 @@ struct TanyaAIBridgeAttachmentTests {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
         transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
-        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"), from: bridge.agentSessionKey)?.value
         let card = try #require(bridge.localQuestions.first)
         #expect(localRow(in: bridge)?.isRetryable == true)
 
@@ -83,7 +83,7 @@ struct TanyaAIBridgeAttachmentTests {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
         transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
-        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"), from: bridge.agentSessionKey)?.value
         let card = try #require(bridge.localQuestions.first)
 
         transport.attachmentResult = .success(WireFixture.ack())
@@ -100,7 +100,8 @@ struct TanyaAIBridgeAttachmentTests {
     func firstSendIsNotUploadedWhenTheSessionEndsBeforeTheRequest() async throws {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
-        let delivery = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf")))
+        let delivery = try #require(
+            bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey))
         bridge.conversationState = .assistantActive
         await delivery.value
         #expect(transport.attachmentClientMessageIDs.isEmpty)
@@ -113,7 +114,8 @@ struct TanyaAIBridgeAttachmentTests {
     @Test
     func uploadDoesNotStartAfterTheSessionExpires() async throws {
         let (transport, bridge) = await connectedBridge()
-        let delivery = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf")))
+        let delivery = try #require(
+            bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey))
         bridge.expireSession()
         await delivery.value
         #expect(bridge.conversationState == .agentActive)
@@ -126,7 +128,7 @@ struct TanyaAIBridgeAttachmentTests {
     func retryDoesNotStartAfterTheConnectionCloses() async throws {
         let (transport, bridge) = await connectedBridge()
         transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
-        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"), from: bridge.agentSessionKey)?.value
         let card = try #require(bridge.localQuestions.first)
 
         transport.attachmentResult = .success(WireFixture.ack())
@@ -144,7 +146,7 @@ struct TanyaAIBridgeAttachmentTests {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
         transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
-        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "KTP.jpg"), from: bridge.agentSessionKey)?.value
         #expect(listedCard(in: bridge, isEnabled: true)?.isRetryable == true)
         #expect(listedCard(in: bridge, isEnabled: false)?.isRetryable == false)
     }
@@ -168,7 +170,7 @@ struct TanyaAIBridgeAttachmentTests {
     func streamCopyWithoutAViewKeepsTheCard() async throws {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
-        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey)?.value
         let card = try #require(bridge.localQuestions.first)
         let copy = WireFixture.message(seq: 2, direction: "user", clientMessageID: card.id)
             .replacingOccurrences(of: #""payload":"pesan 2""#, with: #""payload":{"url":"https://example.com/f"}"#)
@@ -178,21 +180,12 @@ struct TanyaAIBridgeAttachmentTests {
         #expect(bridge.rows.map(\.id) == [card.id, "m-2"])
     }
 
-    @Test
-    func pickBeforeConnectingIsDiscarded() throws {
-        let bridge = TanyaAIBridge(transport: FakeChatTransport(), onSessionExpired: nil, sleep: { _ in })
-        let picked = try pickedFile(named: "Slip.pdf")
-        #expect(bridge.sendAttachment(picked) == nil)
-        #expect(bridge.localQuestions.isEmpty)
-        #expect(!FileManager.default.fileExists(atPath: picked.url.path))
-    }
-
     /// Salinan pindah ke folder milik bridge; percakapan berganti membuang salinannya, dan bridge yang dilepas
     /// menghapus foldernya.
     @Test
     func copiesLeaveWithTheConversationAndTheBridge() async throws {
         let (_, bridge) = await connectedBridge()
-        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey)?.value
         let copy = try #require(bridge.localQuestions.first?.attachment?.url)
         #expect(copy.path.hasPrefix(bridge.attachmentFolder.path))
         bridge.replaceOrMerge([], conversationID: "percakapan-lain")

@@ -239,8 +239,8 @@ private extension ChatScreen {
     }
 
     /// File pilihan nasabah langsung tampil sebagai kartu lampiran lalu dikirim; salinannya dibuang bridge.
-    func attach(_ file: URL) {
-        bridge.sendAttachment(ChatAttachmentFile(url: file))
+    func attach(_ file: URL, from session: AgentSessionKey) {
+        bridge.sendAttachment(ChatAttachmentFile(url: file), from: session)
     }
 
     /// Shortcut dikirim sebagai chat; bubble pertanyaan langsung tampil.

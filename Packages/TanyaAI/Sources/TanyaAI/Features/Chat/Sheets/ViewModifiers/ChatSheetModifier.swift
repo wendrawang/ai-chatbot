@@ -30,7 +30,7 @@ struct ChatSheetModifier: ViewModifier {
     private let attachmentSession: AgentSessionKey?
     /// Antrean atau sesi agen yang barnya tampil; nil = bar tidak tampil.
     private let leaveSession: AgentSessionKey?
-    private let onPick: (URL) -> Void
+    private let onPick: (URL, AgentSessionKey) -> Void
     /// Lampiran ditolak (format atau ukuran) dari picker sesi yang masih berlaku.
     private let onReject: (ChatAttachmentRejection) -> Void
     private let onLeave: (AgentSessionKey) -> Void
@@ -40,7 +40,7 @@ struct ChatSheetModifier: ViewModifier {
         bridge: TanyaAIBridge,
         attachmentSession: AgentSessionKey?,
         leaveSession: AgentSessionKey?,
-        onPick: @escaping (URL) -> Void,
+        onPick: @escaping (URL, AgentSessionKey) -> Void,
         onReject: @escaping (ChatAttachmentRejection) -> Void,
         onLeave: @escaping (AgentSessionKey) -> Void
     ) {
@@ -139,12 +139,13 @@ private extension ChatSheetModifier {
     }
 
     /// File dari picker yang izinnya sudah tidak berlaku (sesi berganti atau berakhir, akses lampiran sempat dicabut,
-    /// termasuk saat picker sesi lain sudah dibuka) dibuang, tidak diteruskan.
+    /// termasuk saat picker sesi lain sudah dibuka) dibuang, tidak diteruskan. Sesi asal picker ikut diteruskan karena
+    /// callback bisa selesai sebelum `onChange` mencabut izinnya; bridge mencocokkannya dengan sesi yang aktif.
     func deliver(_ file: URL, from grant: AttachmentPickerGrant?) {
-        guard pickerGate.accepts(grant) else {
+        guard let grant, pickerGate.accepts(grant) else {
             return FileManager.default.discardChatAttachment(at: file)
         }
-        onPick(file)
+        onPick(file, grant.session)
     }
 
     /// Yes: sheet ditutup, `leave-agent` untuk antrean atau sesi saat End Session diketuk (dicek ulang bridge).

@@ -45,7 +45,7 @@ struct TanyaAIBridgeAttachmentOrderTests {
         transport.emit(WireFixture.systemFrame(seq: 4, type: "agent_joined"))
         await waitUntil { !bridge.liveAgentNotices.isEmpty }
         transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
-        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey)?.value
         #expect(bridge.localQuestions.first?.afterSeq == 4, "kartu yang sudah tampil ikut menjadi posisi kirim")
 
         transport.emit(WireFixture.systemFrame(seq: 6, type: "agent_ended"))

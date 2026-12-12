@@ -110,7 +110,8 @@ extension TanyaAIBridge {
     /// Acuan awal antrean atau sesi agen untuk kartu pembuka dan bar sesi agen: seq terakhir yang diketahui.
     /// Dipanggil saat stream memindahkan state ke antre (= seq event `state`) dan setiap init, karena antrean, sesi,
     /// atau percakapan bisa sudah berganti selama putus walau nilai state-nya sama; event penutup sebelum acuan milik
-    /// antrean lama. Di luar antre dan sesi agen acuannya dilupakan.
+    /// antrean lama. Init yang melanjutkan sesi yang sama memulihkan acuan lama (`isContinuingAgentSession`). Di luar
+    /// antre dan sesi agen acuannya dilupakan.
     func markQueueStart() {
         guard conversationState.isLiveAgent else {
             queueStartSeq = nil
@@ -222,7 +223,7 @@ private extension TanyaAIBridge {
 
 // MARK: - Session reference
 
-private extension TanyaAIBridge {
+extension TanyaAIBridge {
     /// `seq` jawaban bot terakhir; bot tidak menjawab selama antre atau dilayani agen.
     var lastAssistantSeq: Int { messages.last { $0.author == .assistant }?.seq ?? .min }
 

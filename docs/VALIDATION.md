@@ -1130,3 +1130,12 @@ kirimnya. Tes yang gagal tanpa perbaikan: `TanyaAIBridgeAttachmentClosingTests`,
 `isEnabled` host terbaru kini juga dicek tepat sebelum request (`TanyaAIBridge.isHostEnabled`, diisi `ChatScreen`
 lewat `.task(id: isEnabled)`), untuk kiriman pertama dan "Coba lagi". Tes
 `hostDisablingThePageStopsTheUpload` gagal tanpa perbaikan.
+
+Review berikutnya: file picker kini membawa sesi asal picker (`AttachmentPickerGrant.session`) ke
+`sendAttachment(_:from:)`, dan bridge membuang file bila sesi itu bukan sesi agen yang sekarang. Init ulang ke
+percakapan dan sesi agen yang sama memulihkan `queueStartSeq` lama bila tidak ada jawaban bot atau event penutup
+setelahnya (`isContinuingAgentSession`), jadi "Coba lagi" tidak hilang karena reconnect. Tes
+`TanyaAIBridgeAttachmentSessionTests` (`pickFromAnotherSessionIsDiscarded` dan
+`retryStaysAfterReconnectingToTheSameAgentSession` gagal tanpa perbaikan; sesi baru setelah serah terima bot tetap
+menghapus "Coba lagi"). `TanyaAIBridgeQueueCardTests` tetap lulus: antrean yang habis selama putus tetap dihitung
+antrean baru.

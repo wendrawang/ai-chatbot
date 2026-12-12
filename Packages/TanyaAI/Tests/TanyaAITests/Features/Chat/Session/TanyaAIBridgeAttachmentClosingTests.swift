@@ -20,7 +20,7 @@ struct TanyaAIBridgeAttachmentClosingTests {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
         transport.attachmentResult = .failure(URLError(.notConnectedToInternet))
-        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"))?.value
+        await bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey)?.value
         let card = try #require(bridge.localQuestions.first)
         #expect(bridge.attachmentSession(isEnabled: true) != nil)
 
@@ -41,7 +41,8 @@ struct TanyaAIBridgeAttachmentClosingTests {
     func hostDisablingThePageStopsTheUpload() async throws {
         let (transport, bridge) = await connectedBridge()
         defer { bridge.connectionTask?.cancel() }
-        let delivery = try #require(bridge.sendAttachment(try pickedFile(named: "Slip.pdf")))
+        let delivery = try #require(
+            bridge.sendAttachment(try pickedFile(named: "Slip.pdf"), from: bridge.agentSessionKey))
         bridge.isHostEnabled = false
         await delivery.value
         let card = try #require(bridge.localQuestions.first)
