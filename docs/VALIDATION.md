@@ -1076,8 +1076,9 @@ Pemeriksaan desain: `PinPadKey` masuk daftar metadata karena susunan angka keypa
 
 Sebelumnya sheet PIN hanya menonaktifkan keypad selama host memeriksa PIN, dan titik langsung kosong, jadi nasabah
 tidak tahu PIN sedang diproses. `PinEntry` kini punya `isLoading`: titik diganti `LoadingIndicator` setinggi titik
-(tinggi sheet tetap) dan keypad nonaktif. Spinner saja tanpa teks (keputusan user); VoiceOver membacakan label
-bawaan `ProgressView`. `IntentPINSheet` (reksa dana) dan `ReferenceLetterSheetContent` mengisi `isLoading` dari
+(tinggi sheet tetap) dan keypad nonaktif. Spinner saja tanpa teks dan tanpa copy baru (keputusan user). Label
+VoiceOver spinner sengaja kosong: `ProgressView` tidak memberi label bawaan (dicek reviewer lewat XCUITest), dan user
+memilih tidak menambah copy. `IntentPINSheet` (reksa dana) dan `ReferenceLetterSheetContent` mengisi `isLoading` dari
 `isSubmitting`, menggantikan `.disabled(isSubmitting)`. Identifier baru `pin.loading`.
 
 Jeda verifikasi PIN tiruan Sandbox (`SandboxOptions.formVerifyNanoseconds`) naik dari 1,5 ke 3 detik supaya UI test
@@ -1085,7 +1086,7 @@ sempat memeriksa kunci sheet, spinner, dan keypad sebelum hasilnya datang; denga
 duluan dan ketukan latar menutup sheet.
 
 Tes: `PinEntryTests.loadingKeepsTheHeightOfTheEntry` dan `loadingReplacesTheDots` (titik tersembunyi, tampilan sama
-berapa pun digitnya); UI test `PinEntryUITests.testAWrongPinKeepsTheSheetOpenWithAnError` memeriksa spinner tampil,
+berapa pun digitnya, ketiga gambar wajib berhasil dirender lewat `#require`); UI test `PinEntryUITests.testAWrongPinKeepsTheSheetOpenWithAnError` memeriksa spinner tampil,
 titik hilang, dan keypad nonaktif selama pemeriksaan, lalu spinner hilang saat error tampil.
 
 ## Kartu lampiran dan upload dummy (27 November 2026)

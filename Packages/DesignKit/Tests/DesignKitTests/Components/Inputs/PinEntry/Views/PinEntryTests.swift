@@ -38,11 +38,11 @@ struct PinEntryTests {
     @Test
     func loadingReplacesTheDots() throws {
         try FontFace.registerFonts()
-        let plain = RenderedImage.png(of: entry(pin: String()), width: width)
-        try #require(plain != nil)
-        let loading = RenderedImage.png(of: entry(pin: String(), isLoading: true), width: width)
+        let plain = try #require(RenderedImage.png(of: entry(pin: String()), width: width))
+        let loading = try #require(RenderedImage.png(of: entry(pin: String(), isLoading: true), width: width))
+        let filled = try #require(RenderedImage.png(of: entry(pin: "123", isLoading: true), width: width))
         #expect(loading != plain)
-        #expect(loading == RenderedImage.png(of: entry(pin: "123", isLoading: true), width: width), "titik tersembunyi")
+        #expect(loading == filled, "titik tersembunyi")
     }
 
     @Test
