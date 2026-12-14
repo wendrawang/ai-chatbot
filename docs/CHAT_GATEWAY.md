@@ -244,7 +244,9 @@ Sandbox: upload dummy menjawab ack setelah `SandboxOptions.attachmentUploadDelay
 `--reject-attachment` menolak upload (400) untuk melihat kartu gagal. Ack 2xx yang body-nya tidak terbaca tetap
 dianggap terkirim, sama seperti kirim teks: server sudah menerimanya, jadi kirim ulang akan menggandakan file.
 
-Event `typing` dari agen menampilkan "Agen sedang mengetik..." miring di bawah pesan terakhir. Indikator hilang saat
+Event `typing` dari agen menampilkan titik 4pt `TypingDots(style: .inline)` tanpa gradasi di kiri teks "Agen sedang
+mengetik..." (Regular 12), di bawah pesan terakhir. Warnanya mengikuti `colorsIconColored` dari tema host (merah di
+Default, cokelat di Premier, biru tua di Private); animasi pantul dan pudarnya sama dengan loading jawaban bot. Indikator hilang saat
 `typing:false`, pesan agen datang, state kembali ke bot, atau `ttl_s` habis tanpa kabar baru (dibaca per frame;
 cadangan 5 detik sesuai default `chat.typing_ttl`, contract v1.5.1). Kartu baru dan
 indikator mengetik ikut menggeser daftar ke bawah bila pembaca sedang di ujung daftar, sama seperti pesan masuk.
@@ -300,7 +302,7 @@ dan agen, jadi kartu Switching tetap tampil (UI test composer terkunci).
    atau `leave-agent` milik percakapan yang sudah diganti init juga tidak menutup percakapan yang baru.
 5. Fase composer: tidak ada titik bergerak di composer. Sejak kirim tombol menjadi stop; nasabah boleh mengetik
    pertanyaan berikutnya tetapi harus menekan stop (atau menunggu `turn_end`) untuk mengirimnya. Di daftar, tiga titik
-   berdenyut tanpa teks (`TypingDots`; "Sedang menyiapkan jawaban..." hanya label VoiceOver, copy sementara) tampil
+   memantul tanpa teks (`TypingDots`; "Sedang menyiapkan jawaban..." hanya label VoiceOver, copy sementara) tampil
    tepat di bawah pertanyaan yang ditunggu sampai jawaban pertama tampil atau kunci terbuka, supaya layar tidak terkesan diam (keputusan user
    19 November 2026). Selama antre atau dilayani agen tidak ada loading ini karena kirim tidak dikunci.
 6. Stop: `POST .../cancel`; ditekan sebelum ack = cancel dikirim saat ack tiba (tidak dikirim bila

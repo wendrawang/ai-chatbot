@@ -30,10 +30,10 @@ public enum CustomColors {
         public static let filledOpacity: Double = 0.7
     }
 
-    /// TODO: Konfirmasi dengan Figma; belum ada desain titik menunggu jawaban.
+    /// Titik `TypingDots`: opacity di titik terbawah pantulan; makin turun makin pudar.
+    /// TODO: Konfirmasi dengan Figma; sementara estimasi dari foto desain.
     public enum TypingDots {
-        /// Opacity titik saat redup; terang = `opaque`.
-        public static let dimmedOpacity: Double = 0.3
+        public static let bottomOpacity: Double = 0.5
     }
 
     public enum Button {
