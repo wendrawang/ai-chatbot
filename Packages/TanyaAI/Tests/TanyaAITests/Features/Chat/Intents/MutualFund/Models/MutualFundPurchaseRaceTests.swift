@@ -22,7 +22,7 @@ struct MutualFundPurchaseRaceTests {
         let flow = fixture.flow
         try await MutualFundFlowFixture.fillPurchase(on: flow)
         fixture.service.beforePrepare = { flow.amount = 200_000 }
-        let isReady = await flow.prepare()
+        let isReady = await flow.prepare() == .pin
 
         #expect(!isReady, "nominal berubah setelah diperiksa; pengguna harus menekan Konfirmasi lagi")
         let receipt = try await flow.submit(pin: "123456")
@@ -36,7 +36,7 @@ struct MutualFundPurchaseRaceTests {
         let fixture = await readyFlow()
         let flow = fixture.flow
         try await MutualFundFlowFixture.fillPurchase(on: flow)
-        let isReady = await flow.prepare()
+        let isReady = await flow.prepare() == .pin
         try #require(isReady)
         _ = try await flow.submit(pin: "123456")
 
@@ -51,13 +51,13 @@ struct MutualFundPurchaseRaceTests {
         let flow = fixture.flow
         try await MutualFundFlowFixture.fillPurchase(on: flow)
         #expect(flow.request?.isFeeIncluded == true, "nyala sejak awal")
-        let isReady = await flow.prepare()
+        let isReady = await flow.prepare() == .pin
         try #require(isReady)
         flow.setFeeIncluded(false)
         #expect(try await flow.submit(pin: "123456") == nil)
         #expect(fixture.service.submittedRequests.isEmpty)
 
-        let isReadyAgain = await flow.prepare()
+        let isReadyAgain = await flow.prepare() == .pin
         try #require(isReadyAgain)
         _ = try await flow.submit(pin: "123456")
         #expect(fixture.service.preparedRequests.map(\.isFeeIncluded) == [true, false])
@@ -70,7 +70,7 @@ struct MutualFundPurchaseRaceTests {
         let fixture = await readyFlow()
         let flow = fixture.flow
         try await MutualFundFlowFixture.fillPurchase(on: flow)
-        let isReady = await flow.prepare()
+        let isReady = await flow.prepare() == .pin
         try #require(isReady)
         flow.amount = 200_000
         let receipt = try await flow.submit(pin: "123456")
@@ -91,7 +91,7 @@ struct MutualFundPurchaseRaceTests {
             MutualFundReply(delay: .zero, result: .success(MutualFundFixture.terms))
         ]
         let first = Task { await flow.loadTerms() }
-        await waitUntil { fixture.service.calls.contains("terms:alpha") }
+        await waitUntil { fixture.service.calls.contains("terms") }
         await flow.loadTerms()
         #expect(flow.terms == .loaded(MutualFundFixture.terms))
         await first.value
@@ -107,14 +107,14 @@ struct MutualFundPurchaseRaceTests {
         try await MutualFundFlowFixture.openPurchase(on: flow)
         fixture.service.termsReplies = [MutualFundReply(delay: 200_000_000, result: .success("<p>lama</p>"))]
         let first = Task { await flow.loadTerms() }
-        await waitUntil { fixture.service.calls.contains("terms:alpha") }
+        await waitUntil { fixture.service.calls.contains("terms") }
         flow.backToReview()
         flow.confirmProduct()
         await first.value
 
         #expect(flow.terms == nil, "S&K langkah lama tidak terbawa")
         await flow.loadTerms()
-        #expect(fixture.service.calls.filter { $0 == "terms:alpha" }.count == 2)
+        #expect(fixture.service.calls.filter { $0 == "terms" }.count == 2)
     }
 
     @Test

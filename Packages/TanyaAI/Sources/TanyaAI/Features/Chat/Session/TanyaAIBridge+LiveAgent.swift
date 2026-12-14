@@ -61,7 +61,13 @@ extension TanyaAIBridge {
     /// ditutup. Event penutup menyembunyikannya walau event `state` belum datang.
     var isAgentSessionBannerVisible: Bool {
         guard conversationState.isLiveAgent, !isSwitchingToAgent else { return false }
-        return !isLiveAgentClosed(after: Swift.max(queueStartSeq ?? .min, lastAssistantSeq))
+        return !isCurrentAgentSessionClosed
+    }
+
+    /// Antrean atau sesi agen yang sedang berjalan sudah ditutup event penutup (mis. `agent_ended`), walau event
+    /// `state`-nya belum datang. Dipakai bar sesi agen dan lampiran supaya keduanya berhenti bersamaan.
+    var isCurrentAgentSessionClosed: Bool {
+        isLiveAgentClosed(after: Swift.max(queueStartSeq ?? .min, lastAssistantSeq))
     }
 
     /// Kartu pembuka sesi yang sedang berjalan selama belum ada pesan agen atau `agent_joined`: "Switching" dengan
@@ -104,7 +110,8 @@ extension TanyaAIBridge {
     /// Acuan awal antrean atau sesi agen untuk kartu pembuka dan bar sesi agen: seq terakhir yang diketahui.
     /// Dipanggil saat stream memindahkan state ke antre (= seq event `state`) dan setiap init, karena antrean, sesi,
     /// atau percakapan bisa sudah berganti selama putus walau nilai state-nya sama; event penutup sebelum acuan milik
-    /// antrean lama. Di luar antre dan sesi agen acuannya dilupakan.
+    /// antrean lama. Init yang melanjutkan sesi yang sama memulihkan acuan lama (`isContinuingAgentSession`). Di luar
+    /// antre dan sesi agen acuannya dilupakan.
     func markQueueStart() {
         guard conversationState.isLiveAgent else {
             queueStartSeq = nil
@@ -216,7 +223,7 @@ private extension TanyaAIBridge {
 
 // MARK: - Session reference
 
-private extension TanyaAIBridge {
+extension TanyaAIBridge {
     /// `seq` jawaban bot terakhir; bot tidak menjawab selama antre atau dilayani agen.
     var lastAssistantSeq: Int { messages.last { $0.author == .assistant }?.seq ?? .min }
 

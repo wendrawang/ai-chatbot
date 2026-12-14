@@ -39,11 +39,12 @@ struct ChatSheetSessionTests {
         #expect(leave.afterConversationChange() == leave)
     }
 
-    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet pilihan, S&K, dan PIN ikut ditutup; sesi agen
-    /// tidak berpengaruh.
+    /// Kartu reksa dana dibuang saat percakapan berganti, jadi sheet pilihan, S&K, konfirmasi, dan PIN ikut ditutup;
+    /// sesi agen tidak berpengaruh.
     @Test(arguments: [
         ChatSheet.mutualFundChoices(messageID: "fund", field: .currency),
         ChatSheet.mutualFundTerms(messageID: "fund"),
+        ChatSheet.mutualFundConfirmation(messageID: "fund"),
         ChatSheet.mutualFundPIN(messageID: "fund")
     ])
     func mutualFundSheetFollowsTheConversationOnly(sheet: ChatSheet) {
@@ -51,6 +52,19 @@ struct ChatSheetSessionTests {
         #expect(sheet.isCurrent(attachmentSession: nil, leaveSession: nil))
         #expect(sheet.afterConversationChange() == nil)
         #expect(sheet.afterIntentCompletion(in: []) == sheet)
+    }
+
+    /// Gerbang sheet dari kartu, juga untuk PIN setelah konfirmasi: halaman nonaktif, sesi tidak siap (mis. 401 saat
+    /// validasi berjalan), atau pesan yang sudah selesai tidak membuka sheet.
+    @Test
+    func cardSheetOpensOnlyOnAReadyPageForAPendingMessage() {
+        let pin = ChatSheet.mutualFundPIN(messageID: "fund")
+        let fund = ChatMessage(id: "fund", seq: 1, author: .assistant, text: "Reksa dana", status: .active)
+
+        #expect(pin.opened(isEnabled: true, isReady: true, messages: [fund]) == pin)
+        #expect(pin.opened(isEnabled: true, isReady: false, messages: [fund]) == nil)
+        #expect(pin.opened(isEnabled: false, isReady: true, messages: [fund]) == nil)
+        #expect(pin.opened(isEnabled: true, isReady: true, messages: [fund.receipted(successID: "fund-1")]) == nil)
     }
 
     /// `success-id` pada pesan pemilik menutup sheet reksa dana; pesan lain tidak.

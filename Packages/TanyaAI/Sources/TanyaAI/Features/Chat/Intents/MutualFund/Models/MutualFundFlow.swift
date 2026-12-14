@@ -31,6 +31,10 @@ final class MutualFundFlow: ObservableObject {
     @Published var accountOptions: IntentLoad<[MutualFundAccount]>?
     /// Isi syarat & ketentuan (HTML) di bottom sheet; nil = belum pernah dibuka.
     @Published var terms: IntentLoad<String>?
+    /// Data host per rekening (`id`) dari daftar sumber dana terakhir; milik rekening terpilih diteruskan ke `prepare`.
+    var accountContexts: [String: any MutualFundAccountContext] = [:]
+    /// Data host dari S&K yang terakhir dimuat; diteruskan ke `prepare` setelah nasabah menyetujuinya.
+    var termsContext: (any MutualFundTermsContext)?
     /// Detail yang sudah diterima beserta data host-nya, supaya kembali ke produk yang sama tidak meminta ulang.
     var details: [String: MutualFundDetailResponse] = [:]
     /// Detail yang request-nya masih berjalan; produk yang sama tidak diminta dua kali.
@@ -44,15 +48,25 @@ final class MutualFundFlow: ObservableObject {
     /// True setelah bridge membuang kartu ini (percakapan berganti): hasil host yang terlambat diabaikan.
     private(set) var isDetached = false
     let service: any MutualFundService
+    /// Dari bridge: sesi masih siap dan pesan kartu ini masih menunggu transaksi (aktif, belum punya `success-id`).
+    private let onEligibleToTransact: (MutualFundFlow) -> Bool
     private let onChange: (MutualFundFlow, MutualFundState) -> Void
     private var isStarted = false
 
     init(
         service: any MutualFundService,
+        onEligibleToTransact: @escaping (MutualFundFlow) -> Bool = { _ in true },
         onChange: @escaping (MutualFundFlow, MutualFundState) -> Void = { _, _ in }
     ) {
         self.service = service
+        self.onEligibleToTransact = onEligibleToTransact
         self.onChange = onChange
+    }
+
+    /// Request transaksi (pemeriksaan, validasi) dan error-nya hanya untuk kartu yang belum dibuang dan masih
+    /// menunggu transaksi; dicek sebelum memanggil host dan lagi saat jawabannya tiba.
+    var isTransactable: Bool {
+        !isDetached && onEligibleToTransact(self)
     }
 
     /// Sekali per kartu. Validasi gagal = kartu disembunyikan tanpa request lain.

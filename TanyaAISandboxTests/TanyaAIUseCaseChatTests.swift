@@ -28,6 +28,21 @@ struct TanyaAIUseCaseChatTests {
         #expect(received.filter { $0.contains("Cek Portfolio saya") }.count == 2)
     }
 
+    /// Lampiran tidak muncul di stream tiruan, jadi ack-nya memakai seq sendiri; pertanyaan berikutnya tidak boleh
+    /// mendapat seq yang sama (bridge akan menganggapnya salinan lampiran).
+    @Test
+    func attachmentAndTheNextQuestionGetDifferentSeqs() async throws {
+        let useCase = makeUseCase()
+        let attachment = TanyaAIAttachment(fileName: "Slip.pdf", mimeType: "application/pdf", base64Data: "aXNp")
+        let attachmentAck = try await useCase.sendAttachment(
+            conversationID: "c",
+            clientMessageID: "c-1",
+            attachment: attachment
+        )
+        let questionAck = try await useCase.sendMessage(conversationID: "c", clientMessageID: "c-2", text: "Halo")
+        #expect(try ackSeq(attachmentAck) != ackSeq(questionAck))
+    }
+
     @Test
     func initAndHistoryReturnTheRawGatewayBodies() async throws {
         let useCase = makeUseCase()
@@ -103,5 +118,11 @@ struct TanyaAIUseCaseChatTests {
 private extension TanyaAIUseCaseChatTests {
     func makeUseCase(arguments: [String] = []) -> TanyaAIUseCase {
         TanyaAIUseCase(options: SandboxOptions(arguments: arguments))
+    }
+
+    /// `seq` dari body ack `{"success":true,"data":{"message_id":...,"seq":"..."}}`.
+    func ackSeq(_ body: Data) throws -> String? {
+        let envelope = try JSONSerialization.jsonObject(with: body) as? [String: Any]
+        return (envelope?["data"] as? [String: Any])?["seq"] as? String
     }
 }

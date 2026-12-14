@@ -130,7 +130,7 @@ struct MutualFundFlowTests {
     @Test
     func everyStateChangeIsReported() async {
         var reported: [MutualFundState] = []
-        let flow = MutualFundFlow(service: MutualFundServiceDouble()) { _, state in reported.append(state) }
+        let flow = MutualFundFlow(service: MutualFundServiceDouble(), onChange: { _, state in reported.append(state) })
         await flow.start()
         flow.selectCurrency("USD")
 

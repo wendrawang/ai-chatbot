@@ -14,7 +14,9 @@ extension ChatSheet {
             return session == attachmentSession
         case .leaveAgent(let session):
             return session == leaveSession
-        case .referenceLetterChoices, .referenceLetterPIN, .mutualFundChoices, .mutualFundTerms, .mutualFundPIN:
+        case .referenceLetterChoices, .referenceLetterPIN, .mutualFundChoices, .mutualFundTerms,
+            .mutualFundConfirmation,
+            .mutualFundPIN:
             // Sheet intent mengikuti percakapan chat, bukan sesi live agent.
             return true
         }
@@ -24,6 +26,13 @@ extension ChatSheet {
     func afterConversationChange() -> ChatSheet? {
         guard referenceLetterMessageID == nil, mutualFundMessageID == nil else { return nil }
         return self
+    }
+
+    /// Sheet yang boleh dibuka dari kartu: halaman aktif, bridge siap (mis. sesi belum kedaluwarsa), dan pesan pemilik
+    /// belum selesai. Nil = tidak dibuka.
+    func opened(isEnabled: Bool, isReady: Bool, messages: [ChatMessage]) -> ChatSheet? {
+        guard isEnabled, isReady else { return nil }
+        return afterIntentCompletion(in: messages)
     }
 
     /// Respons success-id dari stream maupun history mengakhiri sheet intent (pilihan, S&K, PIN) untuk pesan

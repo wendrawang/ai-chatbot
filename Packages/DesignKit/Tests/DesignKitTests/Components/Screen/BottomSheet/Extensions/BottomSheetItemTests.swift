@@ -45,6 +45,23 @@ struct BottomSheetItemTests {
         await waitUntil { builtItems == ["format", "rekening"] }
     }
 
+    /// Nilai lain selama sheet tampil: sheet lama ditutup dulu, isi baru baru dibangun setelah animasi turun selesai.
+    @Test
+    func anotherItemOpensAfterTheOldSheetCloses() async throws {
+        var builtItems: [String] = []
+        let host = UIHostingController(rootView: page(item: "format") { builtItems.append($0) })
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 812))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        await waitUntil { builtItems == ["format"] }
+        host.rootView = page(item: "rekening") { builtItems.append($0) }
+        host.view.layoutIfNeeded()
+        try await Task.sleep(nanoseconds: UInt64(CustomMotion.sheetSlide / 2 * 1_000_000_000))
+        #expect(builtItems == ["format"], "sheet lama belum selesai turun")
+        await waitUntil { builtItems == ["format", "rekening"] }
+    }
+
     /// Daftar panjang diganti daftar panjang lain: pilihan di daftar baru tetap digulir ke layar, sama seperti saat
     /// daftar itu dibuka langsung.
     @Test

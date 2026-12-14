@@ -20,6 +20,10 @@ struct BottomSheetPresenter<SheetContent: View>: ViewModifier {
     @Binding private var isPresented: Bool
     /// Tepi atas keyboard di koordinat layar selama sheet tampil; nil = keyboard tertutup.
     @State private var keyboardTop: CGFloat?
+    /// Isi yang sedang tampil. Berbeda dari `contentID` = sheet lama sedang turun sebelum isi baru naik.
+    @State private var shownID: AnyHashable?
+    /// Isi terbaru yang menunggu sheet lama selesai turun.
+    @State private var pendingID: AnyHashable?
     private let closeLabel: String
     private let maxHeight: BottomSheetMaxHeight
     private let isDismissable: Bool
@@ -28,6 +32,7 @@ struct BottomSheetPresenter<SheetContent: View>: ViewModifier {
 
     /// `contentID` = identitas isi untuk presentasi berbasis nilai. Nilai lain membangun sheet baru seutuhnya
     /// (isi, tinggi terukur, dan posisi scroll), jadi fokus scroll isi baru dijalankan seperti saat dibuka langsung.
+    /// Nilai lain selama sheet tampil = sheet lama ditutup dulu, lalu sheet baru dibuka; latar gelap tetap.
     init(
         isPresented: Binding<Bool>,
         closeLabel: String,
@@ -42,12 +47,15 @@ struct BottomSheetPresenter<SheetContent: View>: ViewModifier {
         self.isDismissable = isDismissable
         self.contentID = contentID
         self.sheetContent = content
+        _shownID = State(initialValue: contentID)
+        _pendingID = State(initialValue: contentID)
     }
 
     func body(content: Content) -> some View {
         content
             .overlay { layer }
             .onChange(of: isPresented, perform: prepare)
+            .onChange(of: contentID, perform: show)
             .onReceive(keyboardChanges, perform: followKeyboard)
     }
 
@@ -62,7 +70,7 @@ struct BottomSheetPresenter<SheetContent: View>: ViewModifier {
         }
         .ignoresSafeArea(.keyboard)
         .allowsHitTesting(isPresented)
-        .animation(slideAnimation, value: isPresented)
+        .animation(slideAnimation, value: isShowing)
         .animation(slideAnimation, value: keyboardTop)
     }
 
@@ -78,7 +86,7 @@ struct BottomSheetPresenter<SheetContent: View>: ViewModifier {
     /// Selama keyboard tampil, sheet duduk tepat di atasnya.
     @ViewBuilder
     private func sheet(in layout: BottomSheetLayout) -> some View {
-        if isPresented {
+        if isShowing {
             BottomSheet(
                 closeLabel: closeLabel,
                 bottomInset: layout.bottomInset,
@@ -99,6 +107,11 @@ struct BottomSheetPresenter<SheetContent: View>: ViewModifier {
 // MARK: - Helpers
 
 private extension BottomSheetPresenter {
+    /// Sheet tampil selama dipresentasikan, kecuali saat isi lama sedang turun untuk digantikan isi lain.
+    var isShowing: Bool {
+        isPresented && (shownID == nil || shownID == contentID)
+    }
+
     var slideAnimation: Animation? {
         isReducingMotion ? nil : .easeOut(duration: CustomMotion.sheetSlide)
     }
@@ -138,6 +151,22 @@ private extension BottomSheetPresenter {
             return
         }
         keyboardTop = change.keyboardTop
+    }
+
+    /// Buka dan tutup langsung. Isi lain selama sheet tampil: sheet lama turun dulu, lalu isi terbaru naik setelah
+    /// animasinya selesai; isi yang sudah diganti lagi selama menunggu dilewati.
+    func show(_ nextID: AnyHashable?) {
+        pendingID = nextID
+        guard shownID != nil, nextID != nil, !isReducingMotion else {
+            shownID = nextID
+            return
+        }
+        let pending = $pendingID
+        let shown = $shownID
+        DispatchQueue.main.asyncAfter(deadline: .now() + CustomMotion.sheetSlide) {
+            guard pending.wrappedValue == nextID else { return }
+            shown.wrappedValue = nextID
+        }
     }
 
     /// Sheet menempel di tepi bawah layar, jadi keyboard yang masih terbuka akan menutupinya.

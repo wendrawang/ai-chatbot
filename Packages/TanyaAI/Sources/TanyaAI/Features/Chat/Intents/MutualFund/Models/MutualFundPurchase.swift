@@ -15,6 +15,6 @@ struct MutualFundPurchase: Equatable {
     var isTermsAccepted = false
     /// Toggle "Sudah termasuk biaya transaksi"; nyala sejak awal seperti sketch, bisa diubah nasabah.
     var isFeeIncluded = true
-    /// Pemeriksaan sebelum PIN sedang berjalan; tombol Konfirmasi menjadi loading.
+    /// Pemeriksaan atau validasi sebelum PIN sedang berjalan; isi kartu terkunci dan Konfirmasi menjadi loading.
     var isPreparing = false
 }

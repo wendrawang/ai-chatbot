@@ -38,8 +38,9 @@ public extension View {
     /// Versi berbasis nilai, untuk halaman yang punya beberapa jenis sheet: sheet tampil selama `item` tidak nil dan
     /// isinya dibangun dari nilai itu, biasanya enum jenis sheet. Menutup sheet mengosongkan `item`. Nilai lain =
     /// sheet baru seutuhnya, jadi state di dalam isi (mis. centang sementara `OptionList`) dan posisi scroll tidak
-    /// terbawa dari sheet sebelumnya, dan fokus isi baru (`BottomSheetFocus`) digulir ke layar. Satu pemasangan di
-    /// root halaman cukup untuk semua sheet halaman itu.
+    /// terbawa dari sheet sebelumnya, dan fokus isi baru (`BottomSheetFocus`) digulir ke layar. Nilai lain selama sheet
+    /// tampil = sheet lama ditutup dulu lalu sheet baru dibuka, latar gelap tetap. Satu pemasangan di root halaman
+    /// cukup untuk semua sheet halaman itu.
     func bottomSheet<Item: Hashable, SheetContent: View>(
         item: Binding<Item?>,
         closeLabel: String,

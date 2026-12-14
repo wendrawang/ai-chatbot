@@ -8,7 +8,8 @@
 import Foundation
 
 /// Langkah pembelian: sumber dana (daftar diambil saat sheet dibuka), nominal, syarat & ketentuan (diambil saat sheet
-/// dibuka), pemeriksaan sebelum PIN, lalu PIN ke host. PIN diteruskan sekali dan tidak disimpan.
+/// dibuka), lalu PIN ke host setelah Konfirmasi lolos (lihat `MutualFundFlow+Confirmation`). PIN diteruskan sekali dan
+/// tidak disimpan.
 extension MutualFundFlow {
     /// Konfirmasi aktif bila rekening dipilih, nominal diisi, syarat & ketentuan disetujui, dan tidak sedang memeriksa.
     var isPurchaseConfirmable: Bool {
@@ -30,7 +31,17 @@ extension MutualFundFlow {
         accountsRequestID = nil
         termsRequestID = nil
         accountOptions = nil
+        accountContexts = [:]
         terms = nil
+        termsContext = nil
+    }
+
+    /// Pesan kartu selesai di luar ACK lokal (`success-id` dari stream/history): data pembelian host tidak dipakai
+    /// lagi, jadi dilepas. Sudah bersih = tidak ada perubahan yang diumumkan ke tampilan.
+    func releasePurchaseData() {
+        guard isHoldingPurchaseData else { return }
+        preparedPurchase = nil
+        clearPurchaseSession()
     }
 
     func loadAccounts() async {
@@ -38,15 +49,15 @@ extension MutualFundFlow {
         let requestID = UUID()
         accountsRequestID = requestID
         accountOptions = .loading
-        let result: IntentLoad<[MutualFundAccount]>
+        let responses: [MutualFundAccountResponse]?
         do {
-            result = .loaded(try await service.accounts(currencyCode: currencyCode))
+            responses = try await service.accounts(currencyCode: currencyCode)
         } catch {
-            result = .failed
+            responses = nil
         }
         // Sheet ditutup lalu dibuka lagi: hanya request terbaru yang boleh mengisi daftar.
         guard accountsRequestID == requestID else { return }
-        accountOptions = result
+        showAccounts(responses)
     }
 
     func selectAccount(_ accountID: String) {
@@ -56,21 +67,23 @@ extension MutualFundFlow {
     }
 
     func loadTerms() async {
-        guard let productID = state.purchase?.product.id, terms?.value == nil else { return }
+        guard state.purchase != nil, terms?.value == nil else { return }
         let requestID = UUID()
         termsRequestID = requestID
         terms = .loading
-        let result: IntentLoad<String>
+        let response: MutualFundTermsResponse?
         do {
-            result = .loaded(try await service.terms(productID: productID))
+            response = try await service.terms()
         } catch {
-            result = .failed
+            response = nil
         }
-        guard termsRequestID == requestID, state.purchase?.product.id == productID else { return }
-        terms = result
+        guard termsRequestID == requestID else { return }
+        showTerms(response)
     }
 
+    /// Hanya S&K yang sudah dimuat (beserta data host-nya) yang bisa disetujui.
     func acceptTerms() {
+        guard termsContext != nil else { return }
         state.purchase?.isTermsAccepted = true
     }
 
@@ -81,35 +94,17 @@ extension MutualFundFlow {
         state.purchase?.isFeeIncluded = isIncluded
     }
 
-    /// Pemeriksaan host sebelum PIN dengan data host dari detail produk yang dibeli. True = sheet PIN boleh dibuka dan
-    /// pembelian beserta hasil pemeriksaannya disimpan untuk PIN; gagal = host menampilkan error miliknya. Isi form
-    /// yang berubah selama pemeriksaan, atau kartu yang sudah dibuang bridge, tidak membuka PIN.
-    func prepare() async -> Bool {
-        guard isPurchaseConfirmable, let request, let detail = details[request.productID]?.context else { return false }
-        preparedPurchase = nil
-        state.purchase?.isPreparing = true
-        defer { state.purchase?.isPreparing = false }
-        let preparation: any MutualFundPreparation
-        do {
-            preparation = try await service.prepare(request, detail: detail)
-        } catch {
-            guard !isDetached else { return false }
-            service.presentError(error)
-            return false
-        }
-        guard !isDetached, state.purchase != nil, state.outcome == nil, self.request == request else { return false }
-        preparedPurchase = MutualFundPreparedPurchase(request: request, preparation: preparation)
-        return true
-    }
-
     /// PIN ke host. Nil = PIN ditolak (pesan di bawah titik PIN) atau form sudah tidak menunggu PIN. ACK gagal dilempar
     /// ke pemanggil supaya sheet PIN ditutup dulu sebelum host menampilkan error.
     func submit(pin: String) async throws -> MutualFundReceipt? {
-        guard TransactionPIN.isValid(pin), state.outcome == nil, let prepared = preparedPurchase else { return nil }
+        guard TransactionPIN.isValid(pin), state.outcome == nil, let prepared = preparedPurchase, prepared.isValidated
+        else { return nil }
         clearPinError()
         do {
             let receipt = try await service.submit(prepared.request, preparation: prepared.preparation, pin: pin)
             preparedPurchase = nil
+            // Transaksi selesai: data rekening host tidak disimpan lebih lama. PIN ditolak = tetap, bisa dicoba ulang.
+            clearPurchaseSession()
             // Disalin lalu diganti sekali, supaya table hanya mengukur ulang baris satu kali.
             var finished = state
             finished.outcome = .purchased(receipt)
@@ -144,6 +139,12 @@ extension MutualFundFlow {
 // MARK: - Helpers
 
 extension MutualFundFlow {
+    /// Masih ada data pembelian (hasil pemeriksaan, rekening, atau S&K) yang bisa dilepas.
+    var isHoldingPurchaseData: Bool {
+        preparedPurchase != nil || accountOptions != nil || terms != nil || !accountContexts.isEmpty
+            || termsContext != nil
+    }
+
     /// Pembelian dari isi langkah pembelian; nil bila rekening belum dipilih atau nominal belum diisi.
     var request: MutualFundPurchaseRequest? {
         guard let purchase = state.purchase, let account = purchase.account,
@@ -156,5 +157,29 @@ extension MutualFundFlow {
             currency: purchase.product.currency,
             isFeeIncluded: purchase.isFeeIncluded
         )
+    }
+}
+
+// MARK: - Host Data
+
+private extension MutualFundFlow {
+    /// Daftar rekening untuk sheet; data host-nya disimpan per rekening. Nil = gagal, data host lama dibiarkan.
+    func showAccounts(_ responses: [MutualFundAccountResponse]?) {
+        guard let responses else {
+            accountOptions = .failed
+            return
+        }
+        accountContexts = Dictionary(responses.map { ($0.account.id, $0.context) }) { _, latest in latest }
+        accountOptions = .loaded(responses.map(\.account))
+    }
+
+    /// Isi S&K untuk sheet; data host-nya disimpan untuk `prepare`. Nil = gagal, data host lama dibiarkan.
+    func showTerms(_ response: MutualFundTermsResponse?) {
+        guard let response else {
+            terms = .failed
+            return
+        }
+        termsContext = response.context
+        terms = .loaded(response.html)
     }
 }
