@@ -37,7 +37,7 @@ extension TanyaAIBridge {
         isWelcomeAvailable: Bool,
         isContentInjected: Bool
     ) -> [ChatListItem] {
-        var items = [ChatListItem](rows: rows)
+        var items = [ChatListItem](rows: rows(isRetryEnabled: isEnabled))
             .inserting(visibleLiveAgentNotices, isLeaveEnabled: isEnabled && !isLeavingAgent)
             .appendingAnswerLoading(isAwaitingReply: isAwaitingReply)
         if isWelcomeAvailable, isWelcomeVisible {

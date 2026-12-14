@@ -6,14 +6,14 @@
 //
 
 import DesignKit
+import QuickLook
 import SwiftUI
 
 /// Halaman chat: fitur ini memiliki header-nya sendiri, draft hidup di `ComposerSection`, dan `content` disisipkan
-/// pemakai.
-/// `welcome` (dari BE) hanya tampil bila history kosong; sebelum history pertama selesai, loading di tengah.
-/// Shortcut yang diketuk dikirim lewat `bridge` seperti chat.
-/// Selama halaman tampil, `bridge` tersambung ke gateway. Setelah kirim, bubble pertanyaan langsung tampil dan
-/// tombol menjadi stop sampai jawaban selesai; shortcut nonaktif selama menunggu.
+/// pemakai. `welcome` (dari BE) hanya tampil bila history kosong; sebelum history pertama selesai, loading di tengah.
+/// Shortcut yang diketuk dikirim lewat `bridge` seperti chat. Selama halaman tampil, `bridge` tersambung ke gateway.
+/// Setelah kirim, bubble pertanyaan langsung tampil dan tombol menjadi stop sampai jawaban selesai; shortcut nonaktif
+/// selama menunggu.
 @MainActor
 public struct ChatScreen<Content: View>: View {
     @Environment(\.locale) private var locale
@@ -28,6 +28,8 @@ public struct ChatScreen<Content: View>: View {
     /// Salinan `isEnabled` terbaru untuk hasil kartu yang tiba belakangan (Konfirmasi, validasi).
     @State private var isPageEnabled: Bool
     @State private var snackbar: SnackbarMessage?
+    /// Salinan lokal lampiran yang dibuka "Lihat Detail" di QuickLook; nil = tertutup.
+    @State private var previewedFile: URL?
     private let isEnabled: Bool
     private let welcome: WelcomeContent?
     private let onBack: (() -> Void)?
@@ -61,11 +63,12 @@ public struct ChatScreen<Content: View>: View {
             background: { ChatBackground() }
         )
         .overlay { loadingIndicator }
+        .quickLookPreview($previewedFile)
         .modifier(
             ChatSheetModifier(
                 sheet: $sheet,
                 bridge: bridge,
-                attachmentSession: isAgentSession ? bridge.agentSessionKey : nil,
+                attachmentSession: attachmentSession,
                 leaveSession: isBannerVisible ? bridge.agentSessionKey : nil,
                 onPick: attach,
                 onReject: { snackbar = SnackbarMessage(rejection: $0, locale: locale) },
@@ -75,6 +78,7 @@ public struct ChatScreen<Content: View>: View {
         )
         // Swipe-back milik navigasi host, jadi host yang menahannya selama sheet terbuka.
         .onChange(of: sheet != nil) { onSheetChange?($0) }
+        .task(id: isEnabled) { bridge.isHostEnabled = isEnabled }
         .onChange(of: isEnabled) { isPageEnabled = $0 }
         // Dibatalkan otomatis saat halaman hilang; tampil lagi = init ulang dan mengejar history.
         .task { await bridge.run() }
@@ -90,7 +94,9 @@ public struct ChatScreen<Content: View>: View {
                 onScrollProgress: { scrollProgress = $0 }, onLatestVisibilityChange: { isLatestVisible = $0 },
                 row: listRow
             )
-            .overlay(alignment: .bottom) { latestButton }
+            .overlay(alignment: .bottom) {
+                if !isLatestVisible { LatestMessageButton(onTap: showLatest) }
+            }
         }
         .overlay(alignment: .top) { Snackbar(message: $snackbar).padding(.top, headerHeight) }
     }
@@ -102,18 +108,6 @@ public struct ChatScreen<Content: View>: View {
             AgentSessionBanner(onEnd: { sheet = .leaveAgent(bridge.agentSessionKey) })
                 .disabled(!isEnabled || bridge.isLeavingAgent)
                 .padding(.top, headerHeight)
-        }
-    }
-
-    /// Mengambang di tengah, tepat di atas composer, selama ujung daftar di luar layar.
-    /// TODO: Konfirmasi jarak ke composer dengan Figma; sementara perkiraan dari foto.
-    @ViewBuilder
-    private var latestButton: some View {
-        if !isLatestVisible {
-            FloatingIconButton(icon: .arrowDown, onTap: showLatest)
-                .accessibilityLabel(String(ChatCopy.scrollToLatest, locale: locale))
-                .padding(.bottom, FigmaSize.spacingLarge.scaledToArtwork)
-                .accessibilityIdentifier(ChatElementIdentifier.scrollToLatest)
         }
     }
 
@@ -161,13 +155,21 @@ public struct ChatScreen<Content: View>: View {
 private extension ChatScreen {
     var isBannerVisible: Bool { bridge.isAgentSessionBannerVisible }
 
-    /// Lampiran hanya selama `AGENT_ACTIVE`; bar sesi agen sudah tampil sejak sapaan otomatis selama antre.
-    var isAgentSession: Bool { bridge.conversationState == .agentActive }
+    /// Sesi tempat lampiran boleh dipilih (lihat `TanyaAIBridge.attachmentSession(isEnabled:)`).
+    var attachmentSession: AgentSessionKey? { bridge.attachmentSession(isEnabled: isEnabled) }
 
     var rowActions: ChatRowActions {
         ChatRowActions(
-            onOpenLink: onOpenLink, onSelectShortcut: select, onSelectFollowUp: selectFollowUp,
-            onLeaveAgentQueue: leaveAgent
+            onOpenLink: onOpenLink,
+            onSelectShortcut: select,
+            onSelectFollowUp: selectFollowUp,
+            onLeaveAgentQueue: leaveAgent,
+            onOpenAttachment: { previewedFile = $0 },
+            onRetryAttachment: { clientMessageID in
+                // Host menonaktifkan halaman = tidak ada kiriman ulang walau aksi kartu terpanggil.
+                guard isEnabled else { return }
+                bridge.retryAttachment(clientMessageID)
+            }
         )
     }
 
@@ -225,17 +227,15 @@ private extension ChatScreen {
         Task { [bridge] in await bridge.leaveAgent(from: session) }
     }
 
-    /// Lampiran (PDF/gambar) hanya saat dilayani agen; nil = tombol tidak tampil. Ketuk = bottom sheet Galeri / File.
+    /// Lampiran (PDF/gambar) hanya bila `attachmentSession` ada; nil = tombol tidak tampil. Ketuk = sheet Galeri/File.
     var attachAction: (() -> Void)? {
-        guard isAgentSession else { return nil }
+        guard attachmentSession != nil else { return nil }
         return { sheet = .attachment(bridge.agentSessionKey) }
     }
 
-    /// File pilihan nasabah. Salinannya langsung dibuang supaya tidak menumpuk di folder sementara.
-    /// TODO: Upload lewat transport dan kartu preview setelah endpoint upload dan parameter stream ada di contract
-    /// gateway; saat itu file dibuang oleh pemilik upload setelah selesai (atau bila agen sudah tidak melayani).
-    func attach(_ file: URL) {
-        FileManager.default.discardChatAttachment(at: file)
+    /// File pilihan nasabah langsung tampil sebagai kartu lampiran lalu dikirim; salinannya dibuang bridge.
+    func attach(_ file: URL, from session: AgentSessionKey) {
+        bridge.sendAttachment(ChatAttachmentFile(url: file), from: session)
     }
 
     /// Gerbang sheet kartu, juga untuk hasil yang tiba belakangan; aturannya di `TanyaAIBridge.openableSheet`.

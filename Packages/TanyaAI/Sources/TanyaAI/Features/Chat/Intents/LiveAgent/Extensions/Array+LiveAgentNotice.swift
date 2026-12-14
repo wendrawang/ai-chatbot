@@ -26,7 +26,7 @@ private extension Array where Element == ChatListItem {
     /// `<=`: kartu dari history memakai `seq` pesan yang ditutupnya, jadi tampil tepat setelah pesan itu. Kartu dari
     /// stream tidak pernah sama dengan `seq` pesan karena berbagi satu urutan.
     func anchorIndex(for notice: LiveAgentNotice) -> Int? {
-        lastIndex { $0.messageSeq.map { $0 <= notice.seq } ?? false }
+        lastIndex { $0.didPrecede(notice) }
     }
 
     func noticeItems(_ notices: [LiveAgentNotice], isLeaveEnabled: Bool) -> [ChatListItem] {
@@ -35,14 +35,19 @@ private extension Array where Element == ChatListItem {
 }
 
 private extension ChatListItem {
-    /// Urutan pesan untuk menaruh kartu. Pertanyaan lokal yang belum di-ack dianggap paling baru.
-    var messageSeq: Int? {
-        guard case .message(let row, _) = self else { return nil }
+    /// Item ini lebih awal dari kartu, jadi kartu boleh ditaruh setelahnya. Pertanyaan lokal yang masih dikirim
+    /// dianggap paling baru sampai ack memberi `seq`. Kiriman gagal, dan kiriman terkirim yang ack-nya tanpa `seq`,
+    /// tidak pernah mendapat `seq`, jadi memakai posisi kirimnya: kartu yang datang sesudah dikirim (mis. sesi agen
+    /// berakhir) tampil di bawahnya, bukan di atasnya.
+    func didPrecede(_ notice: LiveAgentNotice) -> Bool {
+        guard case .message(let row, _) = self else { return false }
         switch row {
         case .message(let message):
-            return message.seq
+            return message.seq <= notice.seq
         case .local(let question):
-            return question.seq ?? .max
+            if let seq = question.seq { return seq <= notice.seq }
+            guard !question.isSending else { return notice.seq == .max }
+            return (question.afterSeq ?? .min) < notice.seq
         }
     }
 }

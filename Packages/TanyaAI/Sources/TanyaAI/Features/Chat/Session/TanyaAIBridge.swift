@@ -15,8 +15,11 @@ import Foundation
 public final class TanyaAIBridge: ObservableObject {
     /// Pesan dari gateway, urut `seq` naik.
     @Published private(set) var messages: [ChatMessage] = []
-    /// Pertanyaan yang sudah tampil tetapi belum datang dari stream, termasuk yang gagal dikirim (urut waktu kirim).
-    @Published var localQuestions: [LocalQuestion] = []
+    /// Kiriman yang sudah tampil tetapi belum datang dari stream, termasuk yang gagal dikirim (urut waktu kirim).
+    /// Salinan file lampiran yang keluar dari daftar ikut dibuang.
+    @Published var localQuestions: [LocalQuestion] = [] {
+        didSet { discardRemovedAttachments(previous: oldValue) }
+    }
     /// Pertanyaan yang sedang ditunggu jawabannya (lihat `ChatTurn`).
     @Published var turn = ChatTurn()
     /// Pertanyaan terbaru yang dikirim dari halaman ini. Hanya berubah saat kirim, jadi salinan dari stream atau
@@ -67,6 +70,18 @@ public final class TanyaAIBridge: ObservableObject {
     var eventCursor: Int?
     /// Loop sambungan yang sedang berjalan; dibatalkan saat sesi habis agar stream yang terbuka ikut ditutup.
     var connectionTask: Task<Void, Never>?
+    /// `isEnabled` host terbaru, diisi `ChatScreen` saat tampil dan setiap nilainya berganti. Upload lampiran dicek
+    /// ulang terhadap nilai ini tepat sebelum request, karena host bisa menonaktifkan halaman selama file di-encode.
+    var isHostEnabled = true
+    /// Penanda `run()` yang sedang berjalan; nil = halaman chat tidak tampil. `run()` lama yang selesai setelah yang
+    /// baru dimulai (halaman tampil lagi) tidak menghapus penanda yang baru.
+    var activeRunID: UUID?
+    /// Upload lampiran terakhir di antrean; upload berikutnya menunggu yang ini selesai (lihat `enqueueUpload`).
+    var attachmentUpload: Task<Void, Never>?
+    /// Folder salinan lampiran yang dikirim dari halaman ini; dihapus bersama bridge.
+    let attachmentFolder = FileManager.default.temporaryDirectory.appendingPathComponent(
+        UUID().uuidString, isDirectory: true
+    )
     let transport: TanyaAIChatTransport
     let hostServices: TanyaAIHostServices?
     var referenceLetters: [String: ReferenceLetterForm] = [:]
@@ -118,54 +133,20 @@ public final class TanyaAIBridge: ObservableObject {
         self.onConnectionFailed = onConnectionFailed
         self.sleep = sleep
     }
+
+    /// Halaman ditutup: salinan lampiran nasabah tidak dibiarkan tersimpan di perangkat. Dihapus di background supaya
+    /// ratusan salinan tidak menahan animasi keluar; hanya URL folder yang dibawa, bukan bridge.
+    deinit {
+        let folder = attachmentFolder
+        Task.detached(priority: .utility) {
+            try? FileManager.default.removeItem(at: folder)
+        }
+    }
 }
 
 // MARK: - Actions
 
 extension TanyaAIBridge {
-    /// 401 = sesi habis; 404/410 = percakapan hilang, sama dengan gagal permanen saat menyambung.
-    /// Gagal kirim lain cukup menjadi bubble gagal. TODO: Gagal stop lain (tanpa koneksi, 429) belum punya
-    /// tampilan; sementara stop bisa ditekan lagi.
-    /// `requestConversationID` = percakapan milik request; 404/410 dari percakapan yang sudah diganti init tidak
-    /// menutup percakapan yang baru.
-    func didFailRequest(_ error: Error, conversationID requestConversationID: String) {
-        guard case let .response(statusCode, _)? = error as? TanyaAITransportError else { return }
-        if ChatBackoff.isUnauthorized(statusCode: statusCode) {
-            return expireSession()
-        }
-        guard ChatBackoff.isConversationGone(statusCode: statusCode), requestConversationID == conversationID
-        else { return }
-        failConnection(error)
-    }
-
-    /// Gagal permanen dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu host
-    /// sekali walau stream juga gagal dengan error yang sama.
-    func failConnection(_ error: Error) {
-        guard connection != .closed, connection != .expired else { return }
-        connection = .closed
-        connectionTask?.cancel()
-        resetUserTyping()
-        onConnectionFailed?(error)
-    }
-
-    /// Sesi OMNI habis (401) dari jalur mana pun: tutup stream yang terbuka, berhenti menyambung, dan beri tahu
-    /// host sekali. Status ini final selama bridge hidup.
-    func expireSession() {
-        guard connection != .expired else { return }
-        connection = .expired
-        connectionTask?.cancel()
-        resetUserTyping()
-        onSessionExpired?()
-    }
-
-    /// Untuk request yang gagalnya tidak memengaruhi percakapan (`typing`, `success-id`): hanya 401 yang berarti.
-    func expireSessionIfUnauthorized(_ error: Error) {
-        guard case let .response(statusCode, _)? = error as? TanyaAITransportError,
-            ChatBackoff.isUnauthorized(statusCode: statusCode)
-        else { return }
-        expireSession()
-    }
-
     /// Event `message` digabung ke daftar; `turn_end` milik pertanyaan yang ditunggu membuka kunci kirim.
     func apply(_ event: ChatEvent) {
         switch event {

@@ -148,4 +148,15 @@ public enum CustomSizes {
         public static let iconBox: CGFloat = 40
         public static let chevron: CGFloat = 20
     }
+
+    /// Kartu file: kartu luar, baris file di dalamnya, kotak ikon, dan baris bawah setinggi tombol aksi.
+    /// TODO: Cocokkan dengan nilai Figma; sementara estimasi dari foto Figma kartu "Lihat Detail".
+    public enum FileCard {
+        public static let width: CGFloat = 270
+        public static let cornerRadius: CGFloat = 16
+        public static let rowCornerRadius: CGFloat = 12
+        public static let iconBox: CGFloat = 40
+        public static let iconCornerRadius: CGFloat = 8
+        public static let footerHeight: CGFloat = 32
+    }
 }

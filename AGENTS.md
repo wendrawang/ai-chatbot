@@ -149,6 +149,7 @@ tersedia pada history/main.
   (`fillColor` untuk latar lain), spinner = `LoadingIndicator`, teks status kecil di bawah pesan = `StatusCaption`,
   titik menunggu jawaban = `TypingDots`, bar di bawah header = `ActionBanner`,
   error/warning singkat yang hilang sendiri = `Snackbar` + `SnackbarMessage` (teks + tone),
+  kartu satu file (lampiran) = `FileCard` + `FileCardStatus`,
   garis pemisah = `SeparatorLine`, kartu alur bertahap = `StepCard` (memakai `StepIndicator`), label kapsul
   berwarna = `ToneBadge`, baris item dengan nilai dan badge = `ValueRow`, baris label-nilai = `KeyValueRow`, bar
   komposisi + legenda = `ProportionBar`, kondisi kosong = `EmptyState`, tombol bergaris dengan ikon = `IconTextButton`,
