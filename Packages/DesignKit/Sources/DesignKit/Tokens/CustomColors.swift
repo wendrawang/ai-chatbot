@@ -30,12 +30,10 @@ public enum CustomColors {
         public static let filledOpacity: Double = 0.7
     }
 
-    /// Titik `TypingDots`: gradasi atas ke bawah dan garis tepi.
-    /// TODO: Konfirmasi dengan Figma; sementara mengikuti referensi loader.
+    /// Titik `TypingDots`: opacity di titik terbawah pantulan; makin turun makin pudar.
+    /// TODO: Konfirmasi dengan Figma; sementara estimasi dari foto desain.
     public enum TypingDots {
-        public static let top = CustomBasePaletteColor.silverChalice
-        public static let bottom = CustomBasePaletteColor.gainsboroGray
-        public static let stroke = CustomBasePaletteColor.gainsboroGray
+        public static let bottomOpacity: Double = 0.5
     }
 
     public enum Button {

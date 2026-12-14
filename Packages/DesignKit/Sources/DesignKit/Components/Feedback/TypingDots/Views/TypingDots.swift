@@ -8,8 +8,9 @@
 import SwiftUI
 
 /// Tiga titik yang memantul turun-naik bergiliran dari kiri, tanda jawaban sedang disiapkan atau agen sedang mengetik.
-/// Tinggi sudah termasuk jarak pantul, jadi baris table tidak berubah tinggi dan titik tidak terpotong. Animasi hanya
-/// hidup selama tampil; Reduce Motion = titik diam di atas. Label aksesibilitas dan posisi milik pemakai.
+/// Titik memudar saat turun dan kembali pekat saat naik. Tinggi sudah termasuk jarak pantul, jadi baris table tidak
+/// berubah tinggi dan titik tidak terpotong. Animasi hanya hidup selama tampil; Reduce Motion = titik diam di atas dan
+/// pekat. Label aksesibilitas dan posisi milik pemakai.
 /// TODO: Konfirmasi ukuran, warna, dan durasi dengan Figma; sementara mengikuti referensi loader.
 @MainActor
 public struct TypingDots: View {
@@ -37,9 +38,9 @@ public struct TypingDots: View {
 
     private func dot(delay: TimeInterval) -> some View {
         Circle()
-            .fill(fill)
-            .overlay(Circle().strokeBorder(CustomColors.TypingDots.stroke, lineWidth: strokeWidth))
+            .fill(color)
             .frame(width: dotSize, height: dotSize)
+            .opacity(opacity)
             .offset(y: offset)
             .animation(bounce(delay: delay), value: isBouncing)
     }
@@ -52,6 +53,12 @@ private extension TypingDots {
     var offset: CGFloat {
         guard isBouncing else { return .zero }
         return bounceHeight
+    }
+
+    /// Diam = pekat; memantul = memudar ke `bottomOpacity` di titik terbawah, ikut kurva pantul yang sama.
+    var opacity: Double {
+        guard isBouncing else { return CustomColors.opaque }
+        return CustomColors.TypingDots.bottomOpacity
     }
 
     func bounce(delay: TimeInterval) -> Animation? {
@@ -81,28 +88,13 @@ private extension TypingDots {
         }
     }
 
-    /// Loader: gradasi dari atas (lebih gelap) ke bawah (lebih terang). Inline: satu warna tanpa gradasi.
-    var fill: LinearGradient {
-        LinearGradient(colors: fillColors, startPoint: .top, endPoint: .bottom)
-    }
-
-    /// Inline tanpa garis tepi: lebar garis nol.
-    var strokeWidth: CGFloat {
+    /// Loader: abu text secondary. Inline: warna ikon tema host. Keduanya polos tanpa gradasi dan garis tepi.
+    var color: Color {
         switch style {
         case .loader:
-            return FigmaSize.weightOutline.scaledToArtwork
+            return colors.colorsTextSecondary
         case .inline:
-            return .zero
-        }
-    }
-
-    /// Inline memakai warna yang sama di kedua ujung gradasi, jadi tampil polos.
-    var fillColors: [Color] {
-        switch style {
-        case .loader:
-            return [CustomColors.TypingDots.top, CustomColors.TypingDots.bottom]
-        case .inline:
-            return [colors.colorsIconColored, colors.colorsIconColored]
+            return colors.colorsIconColored
         }
     }
 }

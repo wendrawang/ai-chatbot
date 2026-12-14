@@ -246,7 +246,7 @@ dianggap terkirim, sama seperti kirim teks: server sudah menerimanya, jadi kirim
 
 Event `typing` dari agen menampilkan titik 4pt `TypingDots(style: .inline)` tanpa gradasi di kiri teks "Agen sedang
 mengetik..." (Regular 12), di bawah pesan terakhir. Warnanya mengikuti `colorsIconColored` dari tema host (merah di
-Default, cokelat di Premier, biru tua di Private); animasi pantulnya sama dengan loading jawaban bot. Indikator hilang saat
+Default, cokelat di Premier, biru tua di Private); animasi pantul dan pudarnya sama dengan loading jawaban bot. Indikator hilang saat
 `typing:false`, pesan agen datang, state kembali ke bot, atau `ttl_s` habis tanpa kabar baru (dibaca per frame;
 cadangan 5 detik sesuai default `chat.typing_ttl`, contract v1.5.1). Kartu baru dan
 indikator mengetik ikut menggeser daftar ke bawah bila pembaca sedang di ujung daftar, sama seperti pesan masuk.

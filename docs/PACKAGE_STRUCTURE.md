@@ -66,7 +66,8 @@ Contoh penempatan yang sudah diterapkan:
   bawah).
 - `Components/Feedback/LoadingIndicator.swift`: spinner untuk memuat data (history pertama, ikon kartu, daftar pilihan).
 - `Components/Feedback/TypingDots/`: titik memantul (`Views/TypingDots`); `Models/TypingDotsStyle` memilih `.loader`
-  (abu bergradasi, jawaban bot atau form intent disiapkan) atau `.inline` (kecil polos di kiri teks agen mengetik).
+  (abu text secondary, jawaban bot atau form intent disiapkan) atau `.inline` (kecil warna tema di kiri teks agen
+  mengetik). Keduanya polos dan memudar saat turun.
 - `Components/Feedback/StatusCaption.swift`: teks status kecil (agen mengetik, gagal memuat form intent).
 - `Components/Feedback/ConfirmationPrompt.swift`: isi bottom sheet konfirmasi (judul, keterangan, aksi utama dan
   tombol batal bertumpuk sebagai footer), mis. konfirmasi End Session.
@@ -83,8 +84,8 @@ Contoh penempatan yang sudah diterapkan:
   dalam kartu luar, lalu baris bawah setinggi tombol. Hanya tombol pill di baris bawah yang bisa diketuk; status
   mengirim/siap/gagal hanya mengganti baris bawah dan warna kotak ikon, jadi tingginya tetap. TanyaAI memakainya untuk
   lampiran nasabah (`AttachmentMessageRow`).
-- `Components/Feedback/TypingDots/`: tiga titik memantul bergiliran; tinggi termasuk jarak pantul, diam saat Reduce
-  Motion.
+- `Components/Feedback/TypingDots/`: tiga titik memantul bergiliran dan memudar saat turun; tinggi termasuk jarak
+  pantul, diam dan pekat saat Reduce Motion.
 - `Components/Lists/SeparatorLine.swift`: garis pemisah 1 pt (daftar, tabel Markdown, di atas composer).
 - `Components/Screen/BottomSheet/Models/BottomSheetMaxHeight.swift`: batas tinggi, di bawah status bar atau bagian layar.
 - `Components/Screen/BottomSheet/Models/BottomSheetLayout.swift`: batas tinggi dan letak sheet dari safe area, layar
