@@ -60,8 +60,9 @@ struct SandboxOptions {
         OptionItem(id: "6930112045571", title: "Tabungan Taka - 6930 1120 4557 1"),
         OptionItem(id: "7781200345519", title: "Giro Bisnis - 7781 2003 4551 9")
     ]
-    /// Jeda tiruan untuk mengecek interaksi sheet saat PIN diverifikasi.
-    static let formVerifyNanoseconds: UInt64 = 1_500_000_000
+    /// Jeda tiruan untuk mengecek interaksi sheet dan spinner saat PIN diverifikasi; cukup panjang agar UI test sempat
+    /// memeriksa kunci sheet, spinner, dan keypad sebelum hasilnya datang.
+    static let formVerifyNanoseconds: UInt64 = 3_000_000_000
     /// Jeda agar UI test sempat mengukur baris ketika inquiry masih dimuat.
     static let formInquiryNanoseconds: UInt64 = 3_000_000_000
     /// `--mutual-fund-demo`: alamat dokumen tiruan; sandbox tidak mengunduhnya.

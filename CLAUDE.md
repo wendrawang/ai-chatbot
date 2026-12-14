@@ -52,9 +52,10 @@ usulan ditulis di body PR sebagai pertanyaan untuk owner. Bila berbeda, ikuti do
   `--form-components-demo` membuka contoh komponen. Di `--form-demo`, kirim pertanyaan chat untuk membuka form
   Surat Referensi dari intent gateway tiruan.
 - Isi sheet PIN DesignKit: `PinEntry` (titik per digit, error, keypad angka tanpa keyboard sistem). PIN lewat binding
-  pemakai, `onComplete` sekali saat penuh; tidak disimpan/di-log. Pemeriksaan PIN milik host; selama memeriksa
-  pemakai memasang `.disabled` dan `isDismissable: false`. Jika host melaporkan PIN diblokir, error tampil di
-  bawah dots, keypad kembali aktif, dan PIN berikutnya diteruskan ke host. Contoh: Konfirmasi di `--form-demo`.
+  pemakai, `onComplete` sekali saat penuh; tidak disimpan/di-log. Pemeriksaan PIN milik host; selama memeriksa pemakai
+  mengisi `isLoading` (titik jadi spinner, keypad nonaktif) dan `isDismissable: false`. Jika host melaporkan PIN
+  diblokir, error tampil di bawah dots, keypad kembali aktif, dan PIN berikutnya diteruskan ke host. Contoh: Konfirmasi
+  di `--form-demo`.
 - Bottom sheet: `.bottomSheet(isPresented:closeLabel:maxHeight:content:)` DesignKit di root halaman, atau
   `.bottomSheet(item:...)` untuk beberapa jenis sheet (`docs/BOTTOM_SHEET.md`); wadah saja (latar
   gelap, grabber, tutup lewat ketuk di luar atau geser ke bawah). Tinggi mengikuti isi sampai batas (bawaan di bawah

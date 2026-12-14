@@ -1063,7 +1063,7 @@ Figma #000000; dipakai `colorsTextPrimaryDark` (#202020) karena belum ada token 
 masih PDF dummy.
 
 Sandbox `--form-demo`: Konfirmasi pada form yang valid membuka sheet PIN. "Service host" tiruan menerima
-`SandboxOptions.formPin` setelah jeda 1,5 detik; selama itu keypad nonaktif dan sheet terkunci (`isDismissable`).
+`SandboxOptions.formPin` setelah jeda (kini 3 detik, lihat bagian loading PIN); selama itu keypad nonaktif dan sheet terkunci (`isDismissable`).
 PIN salah mengosongkan titik dan menampilkan error yang hilang begitu nasabah mengetik lagi; PIN diterima menutup
 sheet dan menampilkan "Permintaan terkirim". PIN dikosongkan setelah diperiksa dan saat sheet ditutup.
 
@@ -1071,6 +1071,22 @@ Tes: `PinPadKeyTests` (batas panjang, hapus, susunan keypad), `PinEntryTests` (l
 mengikuti panjang tanpa angka, nonaktif abu-abu), `DesignFontRoleTests` untuk `keypadDigit`, `AssetTests` untuk
 `lock` dan `arrowLeft`; UI test `PinEntryUITests` (titik dan hapus, PIN salah dengan sheet terkunci, PIN diterima).
 Pemeriksaan desain: `PinPadKey` masuk daftar metadata karena susunan angka keypad bukan nilai desain.
+
+## Loading saat PIN diperiksa (14 Desember 2026)
+
+Sebelumnya sheet PIN hanya menonaktifkan keypad selama host memeriksa PIN, dan titik langsung kosong, jadi nasabah
+tidak tahu PIN sedang diproses. `PinEntry` kini punya `isLoading`: titik diganti `LoadingIndicator` setinggi titik
+(tinggi sheet tetap) dan keypad nonaktif. Spinner saja tanpa teks (keputusan user); VoiceOver membacakan label
+bawaan `ProgressView`. `IntentPINSheet` (reksa dana) dan `ReferenceLetterSheetContent` mengisi `isLoading` dari
+`isSubmitting`, menggantikan `.disabled(isSubmitting)`. Identifier baru `pin.loading`.
+
+Jeda verifikasi PIN tiruan Sandbox (`SandboxOptions.formVerifyNanoseconds`) naik dari 1,5 ke 3 detik supaya UI test
+sempat memeriksa kunci sheet, spinner, dan keypad sebelum hasilnya datang; dengan 1,5 detik pemeriksaan selesai
+duluan dan ketukan latar menutup sheet.
+
+Tes: `PinEntryTests.loadingKeepsTheHeightOfTheEntry` dan `loadingReplacesTheDots` (titik tersembunyi, tampilan sama
+berapa pun digitnya); UI test `PinEntryUITests.testAWrongPinKeepsTheSheetOpenWithAnError` memeriksa spinner tampil,
+titik hilang, dan keypad nonaktif selama pemeriksaan, lalu spinner hilang saat error tampil.
 
 ## Kartu lampiran dan upload dummy (27 November 2026)
 

@@ -11,8 +11,9 @@ import UIKit
 
 @testable import DesignKit
 
-/// `PinEntry` selebar wadah, tingginya tetap saat error muncul, titiknya mengikuti panjang PIN tanpa menampilkan
-/// angkanya, dan `.disabled` dari pemakai membuat keypad abu-abu.
+/// `PinEntry` selebar wadah, tingginya tetap saat error muncul atau PIN diproses, titiknya mengikuti panjang PIN tanpa
+/// menampilkan angkanya, `.disabled` dari pemakai membuat keypad abu-abu, dan `isLoading` mengganti titik dengan
+/// spinner.
 @MainActor
 struct PinEntryTests {
     private let width: CGFloat = 375
@@ -24,6 +25,24 @@ struct PinEntryTests {
         let failed = size(of: entry(pin: String(), error: "PIN salah"))
         #expect(abs(plain.width - width) <= 0.5)
         #expect(abs(plain.height - failed.height) <= 0.5)
+    }
+
+    @Test
+    func loadingKeepsTheHeightOfTheEntry() throws {
+        try FontFace.registerFonts()
+        let plain = size(of: entry(pin: String()))
+        let loading = size(of: entry(pin: String(), isLoading: true))
+        #expect(abs(plain.height - loading.height) <= 0.5)
+    }
+
+    @Test
+    func loadingReplacesTheDots() throws {
+        try FontFace.registerFonts()
+        let plain = RenderedImage.png(of: entry(pin: String()), width: width)
+        try #require(plain != nil)
+        let loading = RenderedImage.png(of: entry(pin: String(), isLoading: true), width: width)
+        #expect(loading != plain)
+        #expect(loading == RenderedImage.png(of: entry(pin: "123", isLoading: true), width: width), "titik tersembunyi")
     }
 
     @Test
@@ -48,12 +67,13 @@ struct PinEntryTests {
 // MARK: - Helpers
 
 private extension PinEntryTests {
-    func entry(pin: String, error: String? = nil) -> some View {
+    func entry(pin: String, error: String? = nil, isLoading: Bool = false) -> some View {
         PinEntry(
             title: "Masukkan PIN",
             pin: .constant(pin),
             length: 6,
             error: error,
+            isLoading: isLoading,
             deleteLabel: "Hapus",
             onComplete: { _ in }
         )
