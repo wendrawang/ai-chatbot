@@ -1086,8 +1086,9 @@ sempat memeriksa kunci sheet, spinner, dan keypad sebelum hasilnya datang; denga
 duluan dan ketukan latar menutup sheet.
 
 Tes: `PinEntryTests.loadingKeepsTheHeightOfTheEntry` dan `loadingReplacesTheDots` (titik tersembunyi, tampilan sama
-berapa pun digitnya, ketiga gambar wajib berhasil dirender lewat `#require`); UI test `PinEntryUITests.testAWrongPinKeepsTheSheetOpenWithAnError` memeriksa spinner tampil,
-titik hilang, dan keypad nonaktif selama pemeriksaan, lalu spinner hilang saat error tampil.
+berapa pun digitnya, ketiga gambar wajib berhasil dirender lewat `#require`); UI test
+`PinEntryUITests.testAWrongPinKeepsTheSheetOpenWithAnError` memeriksa spinner tampil, titik hilang, dan keypad nonaktif
+selama pemeriksaan, lalu spinner hilang saat error tampil.
 
 ## Kartu lampiran dan upload dummy (27 November 2026)
 
