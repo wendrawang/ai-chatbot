@@ -1193,3 +1193,20 @@ host, tombol aktif lagi). Mutation check: membuang penjaga satu unduhan membuat
 `anotherDocumentWaitsUntilTheDownloadFinishes` gagal; spinner yang tidak tampil membuat
 `loadingReplacesTheIconWithoutResizingTheButton` gagal. Diperiksa di simulator: PDF dummy "Prospektus" tampil full
 screen di QuickLook dengan judul dokumen.
+
+Perbaikan review PR #90:
+
+- Cache salinan memakai `MutualFundDocumentKey` (produk + `id` dokumen). Sebelumnya hanya `id` dokumen, jadi
+  Prospektus produk B dengan `id` sama membuka file produk A tanpa memanggil host.
+- Batalkan atau Konfirmasi selama unduhan mengosongkan `documentRequestID` dan `downloadingDocumentID`. Hasil lama
+  tidak membuka QuickLook, error-nya tidak tampil di langkah pembelian, dan tombol dokumen langsung aktif lagi.
+  `isDetached` hanya mencakup pergantian percakapan.
+- `documentFolder: URL` diganti `onDocumentFolder: () -> URL?` (bridge: `[weak self]`, nil = halaman ditutup).
+  Unduhan yang selesai setelah halaman ditutup tidak ditulis. Halaman yang tertutup saat salinan sedang ditulis =
+  folder yang dibuat ulang `createDirectory(withIntermediateDirectories:)` dihapus lagi setelah penulisan selesai.
+
+Tes: `MutualFundDocumentDownloadTests.documentWithTheSameIDFromAnotherProductIsDownloadedAgain`, dan
+`MutualFundDocumentLifetimeTests` (Batalkan, Konfirmasi lalu gagal, produk dibuka lagi selama unduhan, kartu dibuang,
+halaman ditutup sebelum menulis, halaman ditutup saat menulis). Mutation check: kunci tanpa produk, tanpa
+pengosongan saat Batalkan/Konfirmasi, tanpa penghapusan ulang folder, dan tanpa cek halaman masing-masing membuat
+tes terkait gagal.

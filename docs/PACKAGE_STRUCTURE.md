@@ -344,7 +344,10 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   `IconTextButton` menjadi spinner (`isLoading`) dan dokumen lain nonaktif selama host mengunduh; berhasil = salinan
   ditulis ke `TanyaAIBridge.attachmentFolder` (folder unik per dokumen, `FileManager+MutualFundDocument`) lalu
   QuickLook halaman lewat `ChatRowActions.onPreviewFile`, sama seperti "Lihat Detail" lampiran. Salinan di-cache per
-  dokumen di `MutualFundFlow.documentFiles`; gagal = error host, tombol aktif lagi. Batalkan = kembali ke daftar
+  produk dan dokumen (`MutualFundDocumentKey`, karena `id` dokumen bisa sama antarproduk); gagal = error host, tombol
+  aktif lagi. Batalkan/Konfirmasi selama unduhan = hasilnya diabaikan (`documentRequestID`), tanpa QuickLook atau
+  error di langkah lain. Folder diminta lewat `onDocumentFolder` (nil = halaman ditutup): unduhan yang terlambat tidak
+  ditulis, dan folder yang dibuat ulang oleh penulisan yang sedang berjalan dihapus lagi. Batalkan = kembali ke daftar
   dengan pilihan sebelumnya; Konfirmasi = langkah 3.
 - Langkah 3: kepala produk (logo/inisial, jenis, "Sesuai/Tidak Sesuai" dari `isAboveRiskProfile`), sumber dana
   (`SelectField`, kosong sampai dipilih dari sheet, tanpa rekening bawaan), nominal (`AmountField`:
@@ -372,7 +375,7 @@ Features/Chat/Intents/
     │                  MutualFundFlow+Confirmation, FileManager+MutualFundDocument)
     ├── Formatting/   (MutualFundFormat, MutualFundAllocationColors)
     ├── Models/       (model host publik, MutualFundCatalog, MutualFundListing, MutualFundReview, MutualFundPurchase,
-    │                  MutualFundState, MutualFundFlow)
+    │                  MutualFundState, MutualFundFlow, MutualFundDocumentKey)
     ├── Protocols/MutualFundService.swift
     └── Views/        (MutualFundCard, CatalogSection, ReviewSection, PurchaseSection, StepActions, ProductHeader,
                        DocumentList, StatusCard, ChoiceSheet, TermsSheet, ConfirmationSheet, PINSheet, Failure)

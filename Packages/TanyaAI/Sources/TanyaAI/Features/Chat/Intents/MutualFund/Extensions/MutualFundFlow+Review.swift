@@ -22,6 +22,7 @@ extension MutualFundFlow {
     /// "Batalkan" di langkah informasi produk: kembali ke daftar dengan pilihan sebelumnya.
     func backToCatalog() {
         guard state.purchase == nil else { return }
+        dropDocumentDownload()
         state.review = nil
     }
 
@@ -37,25 +38,36 @@ extension MutualFundFlow {
         amount = nil
         preparedPurchase = nil
         clearPurchaseSession()
+        dropDocumentDownload()
         state.purchase = MutualFundPurchase(product: review.product, detail: detail)
     }
 
-    /// Salinan lokal `document` untuk QuickLook: yang sudah pernah diunduh langsung dipakai, selain itu host
-    /// mengunduhnya dulu. Nil = sedang mengunduh dokumen lain, gagal (error ditampilkan host), atau kartu sudah
-    /// dibuang selama mengunduh.
+    /// Salinan lokal `document` milik produk yang sedang tampil untuk QuickLook: yang sudah pernah diunduh langsung
+    /// dipakai, selain itu host mengunduhnya dulu. Nil = sedang mengunduh dokumen lain, gagal (error ditampilkan host),
+    /// atau nasabah sudah meninggalkan langkah ini, kartu dibuang, atau halaman ditutup selama mengunduh.
     func openDocument(_ document: MutualFundDocument) async -> URL? {
-        if let file = documentFiles[document.id] { return file }
+        guard let productID = state.review?.product.id, state.purchase == nil,
+            let folder = onDocumentFolder()
+        else { return nil }
+        let key = MutualFundDocumentKey(productID: productID, documentID: document.id)
+        if let file = documentFiles[key] { return file }
         guard downloadingDocumentID == nil else { return nil }
+        let requestID = UUID()
+        documentRequestID = requestID
         downloadingDocumentID = document.id
-        defer { downloadingDocumentID = nil }
+        defer { finishDocumentDownload(requestID) }
         do {
             let data = try await service.download(document)
-            guard !isDetached else { return nil }
-            let file = try await saveDocument(data, as: document.fileName)
-            documentFiles[document.id] = file
-            return file
+            guard didKeepDocumentDownload(requestID) else { return nil }
+            let file = try await saveDocument(data, as: document.fileName, into: folder)
+            guard onDocumentFolder() != nil else {
+                discardDocuments(in: folder)
+                return nil
+            }
+            documentFiles[key] = file
+            return didKeepDocumentDownload(requestID) ? file : nil
         } catch {
-            guard !isDetached else { return nil }
+            guard didKeepDocumentDownload(requestID) else { return nil }
             service.presentError(error)
             return nil
         }
@@ -86,10 +98,35 @@ private extension MutualFundFlow {
     }
 
     /// Ditulis di luar main thread supaya PDF besar tidak menahan UI.
-    func saveDocument(_ data: Data, as fileName: String) async throws -> URL {
-        let folder = documentFolder
-        return try await Task.detached(priority: .userInitiated) {
+    func saveDocument(_ data: Data, as fileName: String, into folder: URL) async throws -> URL {
+        try await Task.detached(priority: .userInitiated) {
             try FileManager.default.saveMutualFundDocument(data, named: fileName, into: folder)
         }.value
+    }
+
+    /// True = unduhan `requestID` masih milik langkah informasi produk yang tampil, di kartu dan halaman yang masih
+    /// ada.
+    func didKeepDocumentDownload(_ requestID: UUID) -> Bool {
+        documentRequestID == requestID && !isDetached && onDocumentFolder() != nil
+    }
+
+    /// Unduhan yang masih berjalan saat nasabah meninggalkan langkah informasi produk tidak lagi menahan tombol
+    /// dokumen; hasilnya diabaikan.
+    func dropDocumentDownload() {
+        documentRequestID = nil
+        downloadingDocumentID = nil
+    }
+
+    func finishDocumentDownload(_ requestID: UUID) {
+        guard documentRequestID == requestID else { return }
+        dropDocumentDownload()
+    }
+
+    /// Halaman ditutup selama salinan ditulis: bridge mungkin sudah menghapus `folder` sebelum penulisan membuatnya
+    /// lagi, jadi folder dihapus sekali lagi setelah penulisan selesai.
+    func discardDocuments(in folder: URL) {
+        Task.detached(priority: .utility) {
+            try? FileManager.default.removeItem(at: folder)
+        }
     }
 }

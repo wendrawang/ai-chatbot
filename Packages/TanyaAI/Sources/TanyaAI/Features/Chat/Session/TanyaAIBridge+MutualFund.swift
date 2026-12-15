@@ -27,7 +27,7 @@ extension TanyaAIBridge {
         else { return }
         let flow = MutualFundFlow(
             service: service,
-            documentFolder: attachmentFolder,
+            onDocumentFolder: { [weak self] in self?.attachmentFolder },
             onEligibleToTransact: { [weak self] sender in
                 self?.didEligibleToTransact(sender, messageID: message.id) ?? false
             },

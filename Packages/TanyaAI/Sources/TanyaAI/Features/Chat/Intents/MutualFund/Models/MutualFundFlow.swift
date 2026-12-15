@@ -33,8 +33,11 @@ final class MutualFundFlow: ObservableObject {
     @Published var terms: IntentLoad<String>?
     /// Dokumen produk yang sedang diunduh host; nil = tidak ada. Selama ini tombol dokumen lain nonaktif.
     @Published var downloadingDocumentID: String?
-    /// Salinan lokal dokumen yang sudah diunduh, per `id` dokumen; dibuka lagi tanpa mengunduh ulang.
-    var documentFiles: [String: URL] = [:]
+    /// Penanda unduhan dokumen terakhir; dikosongkan saat nasabah meninggalkan langkah informasi produk, jadi hasil
+    /// unduhan lama tidak membuka QuickLook atau error di langkah lain.
+    var documentRequestID: UUID?
+    /// Salinan lokal dokumen yang sudah diunduh, per produk dan dokumen; dibuka lagi tanpa mengunduh ulang.
+    var documentFiles: [MutualFundDocumentKey: URL] = [:]
     /// Data host per rekening (`id`) dari daftar sumber dana terakhir; milik rekening terpilih diteruskan ke `prepare`.
     var accountContexts: [String: any MutualFundAccountContext] = [:]
     /// Data host dari S&K yang terakhir dimuat; diteruskan ke `prepare` setelah nasabah menyetujuinya.
@@ -52,8 +55,9 @@ final class MutualFundFlow: ObservableObject {
     /// True setelah bridge membuang kartu ini (percakapan berganti): hasil host yang terlambat diabaikan.
     private(set) var isDetached = false
     let service: any MutualFundService
-    /// Folder salinan dokumen; dari bridge = folder lampiran halaman, jadi ikut terhapus saat halaman ditutup.
-    let documentFolder: URL
+    /// Folder salinan dokumen; dari bridge = folder lampiran halaman, jadi ikut terhapus saat halaman ditutup. Nil =
+    /// halaman sudah ditutup: unduhan yang terlambat tidak ditulis lagi.
+    let onDocumentFolder: () -> URL?
     /// Dari bridge: sesi masih siap dan pesan kartu ini masih menunggu transaksi (aktif, belum punya `success-id`).
     private let onEligibleToTransact: (MutualFundFlow) -> Bool
     private let onChange: (MutualFundFlow, MutualFundState) -> Void
@@ -61,12 +65,12 @@ final class MutualFundFlow: ObservableObject {
 
     init(
         service: any MutualFundService,
-        documentFolder: URL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
+        onDocumentFolder: @escaping () -> URL? = { FileManager.default.temporaryDirectory },
         onEligibleToTransact: @escaping (MutualFundFlow) -> Bool = { _ in true },
         onChange: @escaping (MutualFundFlow, MutualFundState) -> Void = { _, _ in }
     ) {
         self.service = service
-        self.documentFolder = documentFolder
+        self.onDocumentFolder = onDocumentFolder
         self.onEligibleToTransact = onEligibleToTransact
         self.onChange = onChange
     }
