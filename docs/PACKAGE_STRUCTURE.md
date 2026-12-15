@@ -345,8 +345,8 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   ditulis ke `TanyaAIBridge.attachmentFolder` (folder unik per dokumen, `FileManager+MutualFundDocument`) lalu
   QuickLook halaman lewat `ChatRowActions.onPreviewFile`, sama seperti "Lihat Detail" lampiran. Salinan di-cache per
   produk dan dokumen (`MutualFundDocumentKey`, karena `id` dokumen bisa sama antarproduk); gagal = error host, tombol
-  aktif lagi. Batalkan/Konfirmasi selama unduhan = hasilnya diabaikan (`documentRequestID`), tanpa QuickLook atau
-  error di langkah lain. Folder diminta lewat `onDocumentFolder` (nil = halaman ditutup): unduhan yang terlambat tidak
+  aktif lagi. Batalkan/Konfirmasi atau `success-id` dari stream/history selama unduhan = hasilnya diabaikan
+  (`documentRequestID`), tanpa QuickLook atau error di langkah lain. Folder diminta lewat `onDocumentFolder` (nil = halaman ditutup): unduhan yang terlambat tidak
   ditulis, dan folder yang dibuat ulang oleh penulisan yang sedang berjalan dihapus lagi. Batalkan = kembali ke daftar
   dengan pilihan sebelumnya; Konfirmasi = langkah 3.
 - Langkah 3: kepala produk (logo/inisial, jenis, "Sesuai/Tidak Sesuai" dari `isAboveRiskProfile`), sumber dana

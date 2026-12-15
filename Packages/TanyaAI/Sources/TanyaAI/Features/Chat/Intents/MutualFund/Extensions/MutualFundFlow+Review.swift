@@ -42,6 +42,15 @@ extension MutualFundFlow {
         state.purchase = MutualFundPurchase(product: review.product, detail: detail)
     }
 
+    /// Unduhan dokumen yang masih berjalan tidak berlaku lagi (langkah ditinggalkan, atau pesan kartu selesai lewat
+    /// stream/history): hasilnya diabaikan dan tombol dokumen tidak lagi tertahan. Tidak ada unduhan = tidak ada
+    /// perubahan yang diumumkan ke tampilan.
+    func dropDocumentDownload() {
+        guard documentRequestID != nil else { return }
+        documentRequestID = nil
+        downloadingDocumentID = nil
+    }
+
     /// Salinan lokal `document` milik produk yang sedang tampil untuk QuickLook: yang sudah pernah diunduh langsung
     /// dipakai, selain itu host mengunduhnya dulu. Nil = sedang mengunduh dokumen lain, gagal (error ditampilkan host),
     /// atau nasabah sudah meninggalkan langkah ini, kartu dibuang, atau halaman ditutup selama mengunduh.
@@ -108,13 +117,6 @@ private extension MutualFundFlow {
     /// ada.
     func didKeepDocumentDownload(_ requestID: UUID) -> Bool {
         documentRequestID == requestID && !isDetached && onDocumentFolder() != nil
-    }
-
-    /// Unduhan yang masih berjalan saat nasabah meninggalkan langkah informasi produk tidak lagi menahan tombol
-    /// dokumen; hasilnya diabaikan.
-    func dropDocumentDownload() {
-        documentRequestID = nil
-        downloadingDocumentID = nil
     }
 
     func finishDocumentDownload(_ requestID: UUID) {

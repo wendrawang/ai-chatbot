@@ -1210,3 +1210,10 @@ Tes: `MutualFundDocumentDownloadTests.documentWithTheSameIDFromAnotherProductIsD
 halaman ditutup sebelum menulis, halaman ditutup saat menulis). Mutation check: kunci tanpa produk, tanpa
 pengosongan saat Batalkan/Konfirmasi, tanpa penghapusan ulang folder, dan tanpa cek halaman masing-masing membuat
 tes terkait gagal.
+
+Review ulang PR #90: kartu yang selesai lewat stream atau history (`success-id`) selama dokumennya diunduh masih
+membuka QuickLook atau error host di kartu bukti transaksi. `releaseFinishedMutualFunds` sekarang juga memanggil
+`dropDocumentDownload()`; tidak ada unduhan = tidak ada perubahan yang diumumkan, jadi kartu yang sudah selesai tetap
+diam saat pesan lain masuk. Tes: `TanyaAIBridgeMutualFundDocumentTests` (stream/history × berhasil/gagal, pesan lain
+tidak membatalkan unduhan). Mutation check: tanpa panggilan itu keempat kasus gagal; tanpa penjaga "tidak ada
+unduhan" `releasedCardStaysQuietOnLaterMessages` gagal.
