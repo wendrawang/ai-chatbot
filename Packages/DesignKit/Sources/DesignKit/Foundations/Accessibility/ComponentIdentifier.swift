@@ -23,6 +23,7 @@ enum ComponentIdentifier {
     enum PinEntry {
         static let dots = "pin.dots"
         static let error = "pin.error"
+        static let loading = "pin.loading"
         static let delete = "pin.delete"
 
         static func digit(_ digit: Int) -> String {

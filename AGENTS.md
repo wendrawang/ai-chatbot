@@ -177,9 +177,9 @@ tersedia pada history/main.
   pilihan, `items` nil = loading). Komponen hanya menampilkan; validasi, dependensi, dan isi daftar milik pemakai.
 - PIN memakai `PinEntry` DesignKit (`Components/Inputs/PinEntry`) di dalam bottom sheet: titik per digit, `error`
   merah, dan keypad angka sendiri (tanpa keyboard sistem). PIN dipegang pemakai lewat binding dan diteruskan sekali
-  lewat `onComplete`; jangan menyimpan, menampilkan, atau me-log angkanya. Selama host memeriksa, pemakai memasang
-  `.disabled(true)` pada `PinEntry` dan `isDismissable: false` pada sheet; PIN salah = pemakai mengosongkan `pin`
-  dan mengisi `error`.
+  lewat `onComplete`; jangan menyimpan, menampilkan, atau me-log angkanya. Selama host memeriksa, pemakai mengisi
+  `isLoading: true` (titik diganti spinner, keypad nonaktif) dan `isDismissable: false` pada sheet; PIN salah =
+  pemakai mengosongkan `pin` dan mengisi `error`.
 - Bottom sheet memakai `.bottomSheet(isPresented:closeLabel:content:)` dari DesignKit
   (`Components/Screen/BottomSheet`), dipasang di root halaman supaya latar gelap menutupi header dan composer.
   Halaman dengan beberapa jenis sheet memakai `.bottomSheet(item:closeLabel:content:)` dengan enum jenis sheet:

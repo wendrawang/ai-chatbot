@@ -86,7 +86,7 @@ Aturan pemasangan:
 | Daftar yang datanya menyusul | Siap | `items: nil` = spinner; daftar datang kemudian tanpa kehilangan centang |
 | Pilihan sebelumnya langsung terlihat | Siap | `selectedIDs` dari pemakai |
 | Isi statis: teks, kartu, tombol | Siap | Tinggi mengikuti isi |
-| PIN | Siap | `PinEntry`: titik, error, keypad sendiri tanpa keyboard sistem; PIN diteruskan ke host lewat `onComplete` |
+| PIN | Siap | `PinEntry`: titik, error, keypad sendiri tanpa keyboard sistem; PIN ke host lewat `onComplete`, `isLoading` = spinner |
 | Beberapa jenis sheet bergantian | Siap | `.bottomSheet(item:)` |
 | Tombol yang menempel di bawah | Siap | `.bottomSheetFooter { ... }` pada isi |
 | Isi dengan field teks | Wadah siap | Sheet naik ke atas keyboard; field pencarian di `OptionList` belum ada |
