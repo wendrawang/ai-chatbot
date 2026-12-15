@@ -10,10 +10,10 @@ import SwiftUI
 /// Isi bottom sheet untuk memasukkan PIN: judul, gembok, titik per digit, `error` merah di bawahnya, lalu keypad
 /// lingkaran 3×4.
 /// Tidak memakai keyboard sistem. PIN dipegang pemakai lewat `pin`; begitu sepanjang `length` (aturan host, mis. 6),
-/// `onComplete` dipanggil
-/// sekali dengan PIN itu. Komponen tidak menyimpan, menampilkan, atau me-log angkanya. Pemakai yang memeriksa PIN
-/// (service host), menonaktifkan keypad selama memeriksa lewat `.disabled(...)`, dan mengosongkan `pin` sambil mengisi
-/// `error` bila PIN salah. Padding isi milik komponen ini, wadah sheet hanya memberi permukaan.
+/// `onComplete` dipanggil sekali dengan PIN itu. Komponen tidak menyimpan, menampilkan, atau me-log angkanya. Pemakai
+/// yang memeriksa PIN (service host) dan mengisi `isLoading` selama memeriksa: titik diganti spinner dan keypad
+/// nonaktif. Bila PIN salah, pemakai mengosongkan `pin` sambil mengisi `error`. Padding isi milik komponen ini, wadah
+/// sheet hanya memberi permukaan.
 /// Ukuran dari Figma `_Input OTP PIN DEBIT TRANSACTION` dan `Device/Keyboard PIN Custom`; beberapa jarak diukur dari
 /// foto (lihat `CustomSizes.PinEntry`).
 @MainActor
@@ -23,6 +23,7 @@ public struct PinEntry: View {
     private let title: String
     private let length: Int
     private let error: String?
+    private let isLoading: Bool
     private let deleteLabel: String
     private let onComplete: (String) -> Void
 
@@ -32,6 +33,7 @@ public struct PinEntry: View {
         pin: Binding<String>,
         length: Int,
         error: String? = nil,
+        isLoading: Bool = false,
         deleteLabel: String,
         onComplete: @escaping (String) -> Void
     ) {
@@ -39,6 +41,7 @@ public struct PinEntry: View {
         self._pin = pin
         self.length = length
         self.error = error
+        self.isLoading = isLoading
         self.deleteLabel = deleteLabel
         self.onComplete = onComplete
     }
@@ -83,14 +86,28 @@ public struct PinEntry: View {
     /// Titik PIN dengan `error` tepat di bawahnya.
     private var dotContainer: some View {
         VStack(spacing: FigmaSize.spacingSmall.scaledToArtwork) {
+            dots
+            errorText
+        }
+        .padding(.bottom, FigmaSize.spacingExtraLarge.scaledToArtwork)
+    }
+
+    /// Selama `isLoading` titik diganti spinner setinggi titik, supaya nasabah tahu PIN sedang diproses tanpa sheet
+    /// berubah tinggi.
+    @ViewBuilder
+    private var dots: some View {
+        if isLoading {
+            LoadingIndicator()
+                .frame(maxWidth: .infinity)
+                .frame(height: CustomSizes.PinEntry.dotSize.scaledToArtwork)
+                .accessibilityIdentifier(ComponentIdentifier.PinEntry.loading)
+        } else {
             PinDots(
                 label: title,
                 filledCount: pin.count,
                 length: length
             )
-            errorText
         }
-        .padding(.bottom, FigmaSize.spacingExtraLarge.scaledToArtwork)
     }
 
     /// Tempatnya selalu setinggi satu baris, supaya keypad tidak bergeser saat error muncul atau hilang.
@@ -118,6 +135,7 @@ public struct PinEntry: View {
                 }
             }
         }
+        .disabled(isLoading)
     }
 }
 

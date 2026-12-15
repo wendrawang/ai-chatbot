@@ -32,10 +32,10 @@ struct IntentPINSheet: View {
             pin: $pin,
             length: TransactionPIN.length,
             error: errorText,
+            isLoading: isSubmitting,
             deleteLabel: String(ChatCopy.intentDeleteDigit, locale: locale),
             onComplete: complete
         )
-        .disabled(isSubmitting)
         .onChange(of: pin.isEmpty) { isEmpty in
             if !isEmpty { onTyping() }
         }

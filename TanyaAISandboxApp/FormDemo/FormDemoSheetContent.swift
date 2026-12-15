@@ -40,10 +40,10 @@ struct FormDemoSheetContent: View {
                 pin: $model.pin,
                 length: SandboxOptions.formPinLength,
                 error: model.isPinRejected ? String(SandboxCopy.formPinWrong, locale: locale) : nil,
+                isLoading: model.isVerifying,
                 deleteLabel: String(SandboxCopy.formPinDelete, locale: locale),
                 onComplete: model.verify
             )
-            .disabled(model.isVerifying)
         }
     }
 

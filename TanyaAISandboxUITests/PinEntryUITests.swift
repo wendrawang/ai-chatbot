@@ -8,8 +8,8 @@
 import XCTest
 
 /// `--form-demo`: form yang valid membuka sheet PIN. Keypad mengisi titik tanpa menampilkan angka, hapus membuang
-/// digit terakhir, sheet terkunci selama PIN diperiksa, PIN salah mengosongkan titik dan menampilkan error, dan PIN
-/// yang diterima menutup sheet. PIN di sini PIN tiruan sandbox (`SandboxOptions.formPin`).
+/// digit terakhir, sheet terkunci dan titik diganti spinner selama PIN diperiksa, PIN salah mengosongkan titik dan
+/// menampilkan error, dan PIN yang diterima menutup sheet. PIN di sini PIN tiruan sandbox (`SandboxOptions.formPin`).
 final class PinEntryUITests: XCTestCase {
     private let application = XCUIApplication()
 
@@ -34,9 +34,13 @@ final class PinEntryUITests: XCTestCase {
         enter("111111")
         application.buttons["header.back"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(sheet.exists, "terkunci selama PIN diperiksa")
+        XCTAssertTrue(loading.exists, "spinner selama PIN diperiksa")
+        XCTAssertFalse(dots.exists)
+        XCTAssertFalse(application.buttons["pin.digit.1"].isEnabled, "keypad nonaktif selama PIN diperiksa")
         let error = application.staticTexts["Wrong PIN. Please try again."]
         XCTAssertTrue(error.waitForExistence(timeout: 5))
         XCTAssertEqual(dots.value as? String, "0", "titik dikosongkan")
+        XCTAssertFalse(loading.exists)
         capture("pin-entry-wrong")
         enter("1")
         waitUntilGone(error)
@@ -83,6 +87,7 @@ final class PinEntryUITests: XCTestCase {
 
 private extension PinEntryUITests {
     var dots: XCUIElement { application.descendants(matching: .any)["pin.dots"] }
+    var loading: XCUIElement { application.descendants(matching: .any)["pin.loading"] }
 
     /// Format softcopy sudah terpilih. Lengkapi kedutaan, rekening, mata uang, dan bahasa.
     @discardableResult
