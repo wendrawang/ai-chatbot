@@ -119,15 +119,6 @@ struct MutualFundFlowTests {
     }
 
     @Test
-    func documentsOpenInTheHost() async throws {
-        let fixture = await readyFlow()
-        let document = try #require(MutualFundFixture.detail(productID: "alpha").documents.first)
-        fixture.flow.openDocument(document)
-
-        #expect(fixture.service.openedDocuments == [document])
-    }
-
-    @Test
     func everyStateChangeIsReported() async {
         var reported: [MutualFundState] = []
         let flow = MutualFundFlow(service: MutualFundServiceDouble(), onChange: { _, state in reported.append(state) })

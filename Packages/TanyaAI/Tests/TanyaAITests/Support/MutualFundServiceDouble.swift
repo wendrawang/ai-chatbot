@@ -34,6 +34,9 @@ final class MutualFundServiceDouble: MutualFundService {
     var submitResult: Result<MutualFundReceipt, Error> = .success(MutualFundFixture.receipt)
     /// Dipanggil sebelum `submit` menjawab, untuk meniru perubahan percakapan saat request berjalan.
     var beforeSubmit: (() async -> Void)?
+    var downloadResult: Result<Data, Error> = .success(MutualFundFixture.documentData)
+    /// Dipanggil saat `download` menunggu host, untuk memeriksa kartu selama dokumen diunduh.
+    var beforeDownload: (() async -> Void)?
     private(set) var calls: [String] = []
     private(set) var preparedRequests: [MutualFundPurchaseRequest] = []
     private(set) var submittedRequests: [MutualFundPurchaseRequest] = []
@@ -49,7 +52,7 @@ final class MutualFundServiceDouble: MutualFundService {
     /// Nomor hasil pemeriksaan yang diterima setiap `submit`; hasil validasi = nomor pemeriksaan + 100.
     private(set) var submittedPreparations: [Int] = []
     private(set) var presentedErrorCount = 0
-    private(set) var openedDocuments: [MutualFundDocument] = []
+    private(set) var downloadedDocuments: [MutualFundDocument] = []
     private(set) var openedLinks: [URL] = []
     private(set) var openedReceipts: [String] = []
 
@@ -137,8 +140,10 @@ final class MutualFundServiceDouble: MutualFundService {
         presentedErrorCount += 1
     }
 
-    func openDocument(_ document: MutualFundDocument) {
-        openedDocuments.append(document)
+    func download(_ document: MutualFundDocument) async throws -> Data {
+        downloadedDocuments.append(document)
+        await beforeDownload?()
+        return try downloadResult.get()
     }
 
     func openLink(_ url: URL) {

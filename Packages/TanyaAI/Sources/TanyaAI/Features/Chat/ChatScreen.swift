@@ -28,7 +28,7 @@ public struct ChatScreen<Content: View>: View {
     /// Salinan `isEnabled` terbaru untuk hasil kartu yang tiba belakangan (Konfirmasi, validasi).
     @State private var isPageEnabled: Bool
     @State private var snackbar: SnackbarMessage?
-    /// Salinan lokal lampiran yang dibuka "Lihat Detail" di QuickLook; nil = tertutup.
+    /// File lokal yang tampil di QuickLook (lampiran "Lihat Detail" atau dokumen reksa dana); nil = tertutup.
     @State private var previewedFile: URL?
     private let isEnabled: Bool
     private let welcome: WelcomeContent?
@@ -164,7 +164,7 @@ private extension ChatScreen {
             onSelectShortcut: select,
             onSelectFollowUp: selectFollowUp,
             onLeaveAgentQueue: leaveAgent,
-            onOpenAttachment: { previewedFile = $0 },
+            onPreviewFile: { previewedFile = $0 },
             onRetryAttachment: { clientMessageID in
                 // Host menonaktifkan halaman = tidak ada kiriman ulang walau aksi kartu terpanggil.
                 guard isEnabled else { return }

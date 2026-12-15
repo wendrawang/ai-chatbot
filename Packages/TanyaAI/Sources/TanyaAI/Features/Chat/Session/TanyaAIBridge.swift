@@ -78,7 +78,8 @@ public final class TanyaAIBridge: ObservableObject {
     var activeRunID: UUID?
     /// Upload lampiran terakhir di antrean; upload berikutnya menunggu yang ini selesai (lihat `enqueueUpload`).
     var attachmentUpload: Task<Void, Never>?
-    /// Folder salinan lampiran yang dikirim dari halaman ini; dihapus bersama bridge.
+    /// Folder salinan lampiran yang dikirim dari halaman ini dan dokumen reksa dana yang diunduh; dihapus bersama
+    /// bridge.
     let attachmentFolder = FileManager.default.temporaryDirectory.appendingPathComponent(
         UUID().uuidString, isDirectory: true
     )

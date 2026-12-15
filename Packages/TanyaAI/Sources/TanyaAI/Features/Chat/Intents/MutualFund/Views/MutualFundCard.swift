@@ -16,6 +16,8 @@ struct MutualFundCard: View {
     @ObservedObject var flow: MutualFundFlow
     /// Membuka bottom sheet milik kartu ini (pilihan, syarat & ketentuan, PIN).
     let onSheet: (MutualFundSheetRequest) -> Void
+    /// Membuka salinan lokal dokumen produk di QuickLook milik halaman.
+    let onPreview: (URL) -> Void
 
     var body: some View {
         switch flow.state.outcome {
@@ -50,7 +52,12 @@ struct MutualFundCard: View {
         if let purchase = flow.state.purchase {
             MutualFundPurchaseSection(purchase: purchase, flow: flow, onSheet: onSheet)
         } else if let review = flow.state.review {
-            MutualFundReviewSection(review: review, flow: flow)
+            MutualFundReviewSection(
+                review: review,
+                flow: flow,
+                downloadingDocumentID: flow.downloadingDocumentID,
+                onPreview: onPreview
+            )
         } else {
             MutualFundCatalogSection(catalog: flow.state.catalog, flow: flow) { onSheet(.choices($0)) }
         }

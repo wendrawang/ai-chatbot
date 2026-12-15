@@ -31,6 +31,10 @@ final class MutualFundFlow: ObservableObject {
     @Published var accountOptions: IntentLoad<[MutualFundAccount]>?
     /// Isi syarat & ketentuan (HTML) di bottom sheet; nil = belum pernah dibuka.
     @Published var terms: IntentLoad<String>?
+    /// Dokumen produk yang sedang diunduh host; nil = tidak ada. Selama ini tombol dokumen lain nonaktif.
+    @Published var downloadingDocumentID: String?
+    /// Salinan lokal dokumen yang sudah diunduh, per `id` dokumen; dibuka lagi tanpa mengunduh ulang.
+    var documentFiles: [String: URL] = [:]
     /// Data host per rekening (`id`) dari daftar sumber dana terakhir; milik rekening terpilih diteruskan ke `prepare`.
     var accountContexts: [String: any MutualFundAccountContext] = [:]
     /// Data host dari S&K yang terakhir dimuat; diteruskan ke `prepare` setelah nasabah menyetujuinya.
@@ -48,6 +52,8 @@ final class MutualFundFlow: ObservableObject {
     /// True setelah bridge membuang kartu ini (percakapan berganti): hasil host yang terlambat diabaikan.
     private(set) var isDetached = false
     let service: any MutualFundService
+    /// Folder salinan dokumen; dari bridge = folder lampiran halaman, jadi ikut terhapus saat halaman ditutup.
+    let documentFolder: URL
     /// Dari bridge: sesi masih siap dan pesan kartu ini masih menunggu transaksi (aktif, belum punya `success-id`).
     private let onEligibleToTransact: (MutualFundFlow) -> Bool
     private let onChange: (MutualFundFlow, MutualFundState) -> Void
@@ -55,10 +61,12 @@ final class MutualFundFlow: ObservableObject {
 
     init(
         service: any MutualFundService,
+        documentFolder: URL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
         onEligibleToTransact: @escaping (MutualFundFlow) -> Bool = { _ in true },
         onChange: @escaping (MutualFundFlow, MutualFundState) -> Void = { _, _ in }
     ) {
         self.service = service
+        self.documentFolder = documentFolder
         self.onEligibleToTransact = onEligibleToTransact
         self.onChange = onChange
     }

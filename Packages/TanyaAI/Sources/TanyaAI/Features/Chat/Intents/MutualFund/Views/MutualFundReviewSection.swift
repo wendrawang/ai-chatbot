@@ -9,14 +9,17 @@ import DesignKit
 import SwiftUI
 
 /// Langkah informasi produk (sketch 2 Des 2026): nama produk, "Informasi Produk" (profil risiko, dana kelolaan,
-/// minimum pembelian dan penjualan), alokasi aset, dokumen yang diunduh host, lalu "Batalkan" (kembali ke daftar) dan
-/// "Konfirmasi" (lanjut ke pembelian) berdampingan.
+/// minimum pembelian dan penjualan), alokasi aset, dokumen yang diunduh host lalu dibuka di QuickLook halaman
+/// (`onPreview`), lalu "Batalkan" (kembali ke daftar) dan "Konfirmasi" (lanjut ke pembelian) berdampingan.
 @MainActor
 struct MutualFundReviewSection: View {
     @Environment(\.locale) private var locale
     @Environment(\.designColors) private var colors
     let review: MutualFundReview
     let flow: MutualFundFlow
+    /// Dari `flow` yang diamati kartu, supaya bagian ini digambar ulang saat unduhan mulai atau selesai.
+    let downloadingDocumentID: String?
+    let onPreview: (URL) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: FigmaSize.spacingLarge.scaledToArtwork) {
@@ -48,7 +51,7 @@ struct MutualFundReviewSection: View {
                     segments: MutualFundAllocationColors.segments(detail.allocations, colors: colors, locale: locale)
                 )
             }
-            MutualFundDocumentList(documents: detail.documents, onOpen: flow.openDocument)
+            MutualFundDocumentList(documents: detail.documents, downloadingID: downloadingDocumentID, onOpen: open)
         case .failed:
             IntentLoadFailure(message: .mutualFundDetailFailed, onRetry: flow.retryDetail)
         }
@@ -71,6 +74,18 @@ struct MutualFundReviewSection: View {
                 label: String(ChatCopy.mutualFundMinimumRedemption, locale: locale),
                 value: MutualFundFormat.price(detail.minimumRedemption, currency: currency, locale: locale)
             )
+        }
+    }
+}
+
+// MARK: - Actions
+
+private extension MutualFundReviewSection {
+    /// Host mengunduh dulu; berhasil = salinan lokal dibuka di QuickLook.
+    func open(_ document: MutualFundDocument) {
+        Task {
+            guard let file = await flow.openDocument(document) else { return }
+            onPreview(file)
         }
     }
 }

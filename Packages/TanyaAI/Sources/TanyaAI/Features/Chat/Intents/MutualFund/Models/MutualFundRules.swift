@@ -15,4 +15,9 @@ enum MutualFundRules {
     static let documentsPerRow = 2
     /// Nilai persen ke pecahan untuk format persen.
     static let percentScale: Double = 100
+    /// Ekstensi salinan dokumen bila URL-nya tanpa ekstensi; dokumen produk dari BE berupa PDF.
+    static let documentExtension = "pdf"
+    /// Karakter judul dokumen yang tidak boleh ada di nama file beserta penggantinya.
+    static let fileNameReservedCharacters = CharacterSet(charactersIn: "/:")
+    static let fileNameReplacement = "-"
 }

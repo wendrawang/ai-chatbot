@@ -229,7 +229,8 @@ kartunya tetap "Mengirim…" selama menunggu. Upload terikat ke halaman chat saa
 ditutup = upload yang sudah berjalan selesai, yang masih mengantre gagal tanpa request. Halaman dianggap ditutup sejak
 `connectionTask` dibatalkan, walau reconnect masih menunggu `initialize`/`history` dari host. Hasil picker yang tiba setelah halaman chat ditutup dibuang (izin picker
 dicabut di `onDisappear`, dan bridge hanya menerima selama `run()` berjalan). "Lihat Detail" membuka salinan lokal di QuickLook
-(`quickLookPreview` di `ChatScreen`), jadi tidak perlu mengunduh dari server. Salinan dipindah ke
+(`quickLookPreview` di `ChatScreen`, lewat `ChatRowActions.onPreviewFile`), jadi tidak perlu mengunduh dari server.
+Dokumen produk reksa dana memakai QuickLook yang sama setelah diunduh host. Salinan dipindah ke
 `TanyaAIBridge.attachmentFolder` dan dihapus saat kartu keluar dari daftar (percakapan berganti) atau bridge dilepas
 (halaman ditutup). Penghapusan saat kartu keluar dan saat bridge dilepas berjalan di background; daftarnya ditentukan di main actor. Salinan
 yang gagal dipindah ke folder itu langsung dibuang dan tidak dikirim, supaya tidak tertinggal di folder sementara.

@@ -11,8 +11,9 @@ import TanyaAI
 /// Service reksa dana dummy untuk `--mutual-fund-demo`: data fiktif, jeda tiruan per request, PIN tiruan sama dengan
 /// Surat Referensi (`SandboxOptions.formPin`). Nominal di bawah minimum (dari data detail produk) ditolak pemeriksaan
 /// sebelum PIN; pemeriksaan yang lolos selalu membawa konfirmasi, validasi selalu lolos, dan nomor referensi hasil
-/// pemeriksaan menjadi `successID` setelah PIN. Sandbox tidak
-/// punya flow unduh PDF, tautan, atau bukti transaksi host, jadi aksi host itu tidak melakukan apa pun.
+/// pemeriksaan menjadi `successID` setelah PIN. Unduhan
+/// dokumen menghasilkan PDF berisi judulnya (`--mutual-fund-document-failure` = gagal). Sandbox tidak punya tautan atau
+/// bukti transaksi host, jadi aksi host itu tidak melakukan apa pun.
 @MainActor
 final class SandboxMutualFundService: MutualFundService {
     private let locale: Locale
@@ -99,7 +100,13 @@ final class SandboxMutualFundService: MutualFundService {
         onError(error)
     }
 
-    func openDocument(_ document: MutualFundDocument) {}
+    func download(_ document: MutualFundDocument) async throws -> Data {
+        try await Task.sleep(nanoseconds: SandboxOptions.mutualFundDocumentNanoseconds)
+        if SandboxOptions.current.isMutualFundDocumentFailing {
+            throw URLError(.timedOut)
+        }
+        return SandboxDocumentPDF.data(title: document.title)
+    }
 
     func openLink(_ url: URL) {}
 

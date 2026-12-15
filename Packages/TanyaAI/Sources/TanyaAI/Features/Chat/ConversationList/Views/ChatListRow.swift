@@ -108,8 +108,12 @@ private extension ChatListRow {
     @ViewBuilder
     func mutualFundCard(for message: ChatMessage) -> some View {
         if let flow = intents.mutualFund, message.successID == nil || flow.state.outcome != nil {
-            MutualFundCard(flow: flow) { onSheet(mutualFundSheet($0, messageID: message.id)) }
-                .disabled(!intents.isEnabled)
+            MutualFundCard(
+                flow: flow,
+                onSheet: { onSheet(mutualFundSheet($0, messageID: message.id)) },
+                onPreview: actions.onPreviewFile
+            )
+            .disabled(!intents.isEnabled)
         } else if let successID = message.successID {
             MutualFundStatusCard(kind: .purchasedInHistory) {
                 guard intents.isEnabled else { return }

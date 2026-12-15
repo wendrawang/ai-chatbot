@@ -144,6 +144,11 @@ Kembalikan `nil` dari properti untuk menonaktifkan intent itu.
 - Package hanya menyimpan dan meneruskan `context` dan `preparation` tanpa membaca isinya, jadi ukuran dan nama field
   BE bebas. Cast kembali ke tipe host (`as?`). Umurnya mengikuti kartu: ganti rekening, nominal, toggle biaya,
   Batalkan, atau PIN sukses membuang `preparation`, sehingga jangan menyimpan data ini di repository/use case host.
+- `download(_:)` dipanggil saat nasabah mengetuk dokumen produk (mis. Prospektus) di langkah 2: unduh `document.url`
+  lewat network layer host (header, pinning, timeout milik host) lalu kembalikan isinya sebagai `Data`. Selama
+  menunggu, ikon tombol itu menjadi spinner dan tombol dokumen lain nonaktif. Package menyimpan salinannya di folder
+  sementara halaman (nama = judul dokumen, ekstensi dari URL atau `.pdf`), membukanya di QuickLook, memakai salinan
+  itu lagi bila dokumen yang sama diketuk ulang, dan menghapusnya saat halaman chat ditutup. Throw = `presentError(_:)`.
 - `openTransactionReceipt(successID:)` = deeplink bukti transaksi milik host. Jangan menyimpan atau me-log PIN.
 
 Host juga bisa memakai
