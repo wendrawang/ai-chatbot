@@ -187,10 +187,11 @@ antrean baru, dan selesainya hanya melepas status request itu sendiri.
 Selama `AGENT_ACTIVE` composer menampilkan tombol `+` di dalam kartu sebelah kiri field (Figma `typing-area`:
 lingkaran 24, garis 1 N200; ikon masih PDF dummy). Ketuk = bottom sheet DesignKit (bukan popover) berisi Galeri
 dan File dengan keterangan format, tanpa kamera (keputusan user 18 November 2026; isi sheet sementara `OptionList`
-sampai ada Figma). Semua bottom sheet halaman chat (lampiran dan konfirmasi End Session) lewat satu
-`.bottomSheet(item:)` di root `ChatScreen` (`ChatSheetModifier` dengan `ChatSheet`); sheet intent form nanti menjadi case
-baru di sana. Sheet lampiran dan picker sistem terikat ke sesi agen saat dibuka (`AgentSessionKey`): bila agen berhenti
-melayani atau sesinya berganti (mis. reconnect ke percakapan lain yang juga `AGENT_ACTIVE`), keduanya ditutup dan file
+mode `.navigation`, baris ber-chevron kanan, sampai ada Figma). Semua bottom sheet halaman chat (lampiran dan
+konfirmasi End Session) lewat satu `.bottomSheet(item:)` di root `ChatScreen` (`ChatSheetModifier` dengan
+`ChatSheet`); sheet intent form nanti menjadi case baru di sana. Sheet lampiran dan picker sistem terikat ke sesi agen
+saat dibuka (`AgentSessionKey`): bila agen berhenti melayani atau sesinya berganti (mis. reconnect ke percakapan lain
+yang juga `AGENT_ACTIVE`), keduanya ditutup dan file
 dari picker lama dibuang (`ChatSheet.isCurrent`). Galeri memakai `PHPicker` (tanpa izin galeri, representasi asli supaya HEIC tetap HEIC) dan File
 memakai document picker tanpa `asCopy`, supaya ukuran dicek sebelum file disalin. Format hanya PDF, HEIC, JPG/JPEG,
 dan PNG (`UTType.chatAttachments`); galeri sistem tidak bisa memfilter per format, jadi foto berformat lain (mis. GIF)

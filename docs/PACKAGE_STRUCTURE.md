@@ -58,7 +58,8 @@ Contoh penempatan yang sudah diterapkan:
 - `Components/Inputs/FormField/Views/`: `SelectField` (membuka daftar pilihan), `TextInputField`, `ToggleRow`, dan
   `FieldFrame` (label, isi, error merah) yang dipakai bersama; kotak field di `ViewModifiers/FieldBox.swift` (padding
   di atas `cardStyle`).
-- `Components/Lists/OptionList/`: isi sheet daftar pilihan (`OptionList`), satu atau banyak pilihan, dengan state loading.
+- `Components/Lists/OptionList/`: isi sheet daftar pilihan (`OptionList`), satu atau banyak pilihan atau menu ber-chevron
+  (`.navigation`), dengan state loading.
 - `Components/Inputs/PinEntry/`: isi sheet PIN (`PinEntry`): `Models/PinPadKey` susunan keypad dan aturan input,
   `Views` titik, tombol keypad, dan `PinEntry`.
 - `Components/Actions/FilledButton.swift`: tombol selebar wadah; `.regular` (Konfirmasi, Pilih), `.outlined` (aksi

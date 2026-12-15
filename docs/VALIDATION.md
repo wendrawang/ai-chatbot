@@ -1090,6 +1090,18 @@ berapa pun digitnya, ketiga gambar wajib berhasil dirender lewat `#require`); UI
 `PinEntryUITests.testAWrongPinKeepsTheSheetOpenWithAnError` memeriksa spinner tampil, titik hilang, dan keypad nonaktif
 selama pemeriksaan, lalu spinner hilang saat error tampil.
 
+## Sheet lampiran memakai chevron (15 Desember 2026)
+
+Galeri dan File di sheet lampiran langsung membuka pemilihnya, jadi penanda radio diganti chevron kanan (permintaan
+user). `OptionSelectionMode` mendapat case `.navigation`: ketukan langsung selesai seperti `.single`, penandanya
+`DesignIcon.chevronRight` seukuran dan sewarna chevron `ValueRow` (`weightIconSmall`, `colorsIconDark`), tanpa tampilan
+terpilih. `AttachmentSourceSheet` memakai mode ini; sheet pilihan lain tetap radio atau centang.
+
+Tes baru: `SelectionIndicatorTests.navigationShowsTheChevronInsteadOfARadio` (terpilih/tidak, render sama dengan
+chevron referensi dan berbeda dari radio) dan `OptionSelectionTests.aNavigationChoiceFinishesAtOnceLikeASingleChoice`.
+Mutasi radio untuk `.navigation` dan `toggle` yang menunggu konfirmasi untuk `.navigation` sama-sama tertangkap. UI test
+`LiveAgentUITests` dan `BottomSheetUITests` lulus; screenshot `live-agent-attachment-sources` menampilkan chevron.
+
 ## Kartu lampiran dan upload dummy (27 November 2026)
 
 File yang lolos format dan ukuran langsung tampil sebagai `FileCard` rata kanan dan dikirim lewat

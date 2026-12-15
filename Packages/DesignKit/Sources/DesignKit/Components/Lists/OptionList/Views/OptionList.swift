@@ -8,14 +8,14 @@
 import SwiftUI
 
 /// Isi bottom sheet untuk memilih: judul, lalu daftar pilihan. `items` nil = daftar masih diambil pemakai (mis. dari
-/// service host), jadi spinner yang tampil. `.single`: satu ketukan langsung memanggil `onSelect`. `.multiple`: centang
-/// sebanyak yang diperlukan lalu tombol `confirmLabel`, yang menempel di tepi bawah sheet dan tidak ikut ter-scroll
-/// (`bottomSheetFooter`). Tombol aktif bila ada centang yang masih ada di daftar;
-/// `isEmptyAllowed` = pemakai boleh menerima hasil kosong (mengosongkan pilihan lama). `onSelect` menerima id pilihan
-/// urut sesuai daftar; menutup sheet tetap tugas pemakai. Padding isi milik komponen ini, wadah sheet hanya memberi
-/// permukaan. Di daftar panjang, pilihan pertama dari `selectedIDs` langsung terlihat saat sheet dibuka. Centang
-/// sementara milik komponen ini; bila pemakai mengganti `selectedIDs` atau `mode` selagi daftar tampil, centang
-/// mengikuti nilai baru itu.
+/// service host), jadi spinner yang tampil. `.single`: satu ketukan langsung memanggil `onSelect`. `.navigation`: sama,
+/// dengan chevron kanan untuk pilihan yang membuka langkah berikutnya. `.multiple`: centang sebanyak yang diperlukan
+/// lalu tombol `confirmLabel`, yang menempel di tepi bawah sheet dan tidak ikut ter-scroll (`bottomSheetFooter`).
+/// Tombol aktif bila ada centang yang masih ada di daftar; `isEmptyAllowed` = pemakai boleh menerima hasil kosong
+/// (mengosongkan pilihan lama). `onSelect` menerima id pilihan urut sesuai daftar; menutup sheet tetap tugas pemakai.
+/// Padding isi milik komponen ini, wadah sheet hanya memberi permukaan. Di daftar panjang, pilihan pertama dari
+/// `selectedIDs` langsung terlihat saat sheet dibuka. Centang sementara milik komponen ini; bila pemakai mengganti
+/// `selectedIDs` atau `mode` selagi daftar tampil, centang mengikuti nilai baru itu.
 /// TODO: Konfirmasi ukuran judul, baris, dan penanda dengan Figma; sementara dari foto.
 @MainActor
 public struct OptionList: View {

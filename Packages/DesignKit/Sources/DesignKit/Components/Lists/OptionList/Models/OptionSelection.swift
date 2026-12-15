@@ -19,8 +19,8 @@ struct OptionSelection: Equatable {
         selectedIDs.contains(id)
     }
 
-    /// Ketukan pada satu pilihan. True = pilihan selesai dan bisa dikembalikan ke pemakai (hanya mode `single`); mode
-    /// `multiple` menyalakan atau mematikan centangnya dan menunggu tombol konfirmasi.
+    /// Ketukan pada satu pilihan. True = pilihan selesai dan bisa dikembalikan ke pemakai (mode `single` dan
+    /// `navigation`); mode `multiple` menyalakan atau mematikan centangnya dan menunggu tombol konfirmasi.
     mutating func toggle(_ id: String) -> Bool {
         guard mode == .multiple else {
             selectedIDs = [id]

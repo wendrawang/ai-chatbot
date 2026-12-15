@@ -10,6 +10,7 @@ import SwiftUI
 
 /// Isi bottom sheet sumber lampiran: Galeri dan File dengan keterangan format. Lampiran yang ditolak tampil sebagai
 /// `Snackbar` di halaman chat (`SnackbarMessage(rejection:locale:)`), bukan di sheet ini.
+/// Tiap sumber langsung membuka pemilihnya, jadi barisnya memakai chevron kanan (`OptionList` mode `.navigation`).
 /// TODO: Tampilan sementara memakai `OptionList` (judul, baris dengan keterangan format) sampai ada Figma.
 @MainActor
 struct AttachmentSourceSheet: View {
@@ -17,7 +18,12 @@ struct AttachmentSourceSheet: View {
     let onSelect: (ChatAttachmentSource) -> Void
 
     var body: some View {
-        OptionList(title: String(ChatCopy.liveAgentAttachment, locale: locale), items: items, onSelect: select)
+        OptionList(
+            title: String(ChatCopy.liveAgentAttachment, locale: locale),
+            items: items,
+            mode: .navigation,
+            onSelect: select
+        )
     }
 }
 

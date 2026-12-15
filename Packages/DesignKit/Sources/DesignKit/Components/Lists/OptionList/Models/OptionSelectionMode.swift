@@ -11,4 +11,7 @@ public enum OptionSelectionMode: Equatable {
     case single
     /// Centang: boleh lebih dari satu, selesai lewat tombol konfirmasi.
     case multiple
+    /// Menu: satu ketukan langsung menjalankan pilihan (mis. membuka langkah berikutnya), penandanya chevron kanan
+    /// tanpa status terpilih.
+    case navigation
 }
