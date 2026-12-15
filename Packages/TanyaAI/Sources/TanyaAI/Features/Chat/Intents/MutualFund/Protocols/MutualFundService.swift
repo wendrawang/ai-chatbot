@@ -64,8 +64,10 @@ public protocol MutualFundService: AnyObject {
     /// Host menampilkan error miliknya (bottom sheet/snackbar existing), mis. pemeriksaan, validasi, atau ACK gagal.
     func presentError(_ error: Error)
 
-    /// Host mengunduh lalu menampilkan dokumen (mis. prospektus PDF) dengan flow existing.
-    func openDocument(_ document: MutualFundDocument)
+    /// Host mengunduh isi dokumen (mis. prospektus PDF) dari `document.url` lewat network layer existing (header,
+    /// pinning, timeout milik host), lalu mengembalikan datanya. Package menyimpan salinan di folder sementaranya dan
+    /// menampilkannya di QuickLook; salinan dihapus saat halaman chat ditutup. Throw = `presentError(_:)`.
+    func download(_ document: MutualFundDocument) async throws -> Data
 
     /// Tautan yang diketuk di syarat & ketentuan; arahkan seperti link chat (webview atau deeplink host).
     func openLink(_ url: URL)

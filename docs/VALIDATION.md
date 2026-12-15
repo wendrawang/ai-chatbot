@@ -1193,3 +1193,45 @@ Tes `closingThePageStopsHistoryPagination` menahan halaman pertama yang punya `n
 melepasnya; tanpa kedua pengecekan `history:7` tetap diminta. Pembatalan tepat selama decode (`Task.detached`) tidak
 punya tes deterministik tanpa hook di kode production, jadi tidak diuji; reviewer mereproduksinya secara terpisah
 (gagal 3/3 pada a985dd9, lulus 3/3 pada bfdfa99).
+
+## Dokumen produk reksa dana di QuickLook (15 Desember 2026)
+
+`MutualFundService.openDocument(_:)` diganti `download(_:) async throws -> Data`: host mengunduh `document.url` lewat
+network layer-nya, package menyimpan salinan di folder lampiran halaman lalu membukanya di QuickLook yang sama dengan
+"Lihat Detail" lampiran (`ChatRowActions.onPreviewFile`, sebelumnya `onOpenAttachment`). Selama unduhan, ikon tombol
+yang diketuk menjadi spinner (`IconTextButton(isLoading:)`) dan tombol dokumen lain nonaktif; tombol yang mengunduh
+tidak diredupkan supaya spinner tetap jelas. Salinan di-cache per dokumen; gagal = `presentError(_:)` dan tombol aktif
+lagi; kartu yang dibuang selama unduhan tidak membuka atau menampilkan apa pun.
+
+Tes: `MutualFundDocumentDownloadTests` (salinan bernama judul di folder halaman, cache, satu unduhan sekaligus, gagal
+lalu coba lagi, kartu dibuang), `MutualFundDocumentTests` (nama file, ekstensi `.pdf` bila URL tanpa ekstensi, garis
+miring), `FileManagerMutualFundDocumentTests` (nama sama tidak saling menimpa), `IconTextButtonTests` (spinner tanpa
+mengubah ukuran), UI `MutualFundDocumentUITests` (spinner lalu QuickLook; `--mutual-fund-document-failure` = error
+host, tombol aktif lagi). Mutation check: membuang penjaga satu unduhan membuat
+`anotherDocumentWaitsUntilTheDownloadFinishes` gagal; spinner yang tidak tampil membuat
+`loadingReplacesTheIconWithoutResizingTheButton` gagal. Diperiksa di simulator: PDF dummy "Prospektus" tampil full
+screen di QuickLook dengan judul dokumen.
+
+Perbaikan review PR #90:
+
+- Cache salinan memakai `MutualFundDocumentKey` (produk + `id` dokumen). Sebelumnya hanya `id` dokumen, jadi
+  Prospektus produk B dengan `id` sama membuka file produk A tanpa memanggil host.
+- Batalkan atau Konfirmasi selama unduhan mengosongkan `documentRequestID` dan `downloadingDocumentID`. Hasil lama
+  tidak membuka QuickLook, error-nya tidak tampil di langkah pembelian, dan tombol dokumen langsung aktif lagi.
+  `isDetached` hanya mencakup pergantian percakapan.
+- `documentFolder: URL` diganti `onDocumentFolder: () -> URL?` (bridge: `[weak self]`, nil = halaman ditutup).
+  Unduhan yang selesai setelah halaman ditutup tidak ditulis. Halaman yang tertutup saat salinan sedang ditulis =
+  folder yang dibuat ulang `createDirectory(withIntermediateDirectories:)` dihapus lagi setelah penulisan selesai.
+
+Tes: `MutualFundDocumentDownloadTests.documentWithTheSameIDFromAnotherProductIsDownloadedAgain`, dan
+`MutualFundDocumentLifetimeTests` (Batalkan, Konfirmasi lalu gagal, produk dibuka lagi selama unduhan, kartu dibuang,
+halaman ditutup sebelum menulis, halaman ditutup saat menulis). Mutation check: kunci tanpa produk, tanpa
+pengosongan saat Batalkan/Konfirmasi, tanpa penghapusan ulang folder, dan tanpa cek halaman masing-masing membuat
+tes terkait gagal.
+
+Review ulang PR #90: kartu yang selesai lewat stream atau history (`success-id`) selama dokumennya diunduh masih
+membuka QuickLook atau error host di kartu bukti transaksi. `releaseFinishedMutualFunds` sekarang juga memanggil
+`dropDocumentDownload()`; tidak ada unduhan = tidak ada perubahan yang diumumkan, jadi kartu yang sudah selesai tetap
+diam saat pesan lain masuk. Tes: `TanyaAIBridgeMutualFundDocumentTests` (stream/history × berhasil/gagal, pesan lain
+tidak membatalkan unduhan). Mutation check: tanpa panggilan itu keempat kasus gagal; tanpa penjaga "tidak ada
+unduhan" `releasedCardStaysQuietOnLaterMessages` gagal.

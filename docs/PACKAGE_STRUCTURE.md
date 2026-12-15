@@ -327,8 +327,9 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   daftar rekening terakhir), dan `MutualFundTermsContext` S&K yang disetujui (keduanya dibuang saat keluar langkah
   pembelian atau pembelian sukses) ke `prepare`, lalu `MutualFundPreparation` dari `prepare`
   ke `validatePurchase` dan hasilnya ke `submit` (disimpan bersama request yang diperiksa di
-  `MutualFundPreparedPurchase`, dibuang bersama request itu). Dokumen, link S&K, dan bukti transaksi
-  diserahkan ke host (`openDocument`, `openLink`, `openTransactionReceipt`).
+  `MutualFundPreparedPurchase`, dibuang bersama request itu). Isi dokumen produk diunduh host (`download`, `Data`)
+  lalu dibuka package di QuickLook; link S&K dan bukti transaksi diserahkan ke host (`openLink`,
+  `openTransactionReceipt`).
 - `products()` = satu daftar penuh dari BE. Tiap produk membawa nama jenis, mata uang, metrik, NAB, nama, dan flag
   di atas profil risiko; daftar jenis dan mata uang dikelompokkan dari sana. Jenis urut kemunculan pertama di BE dan
   tampil apa adanya tanpa copy lokal; mata uang urut abjad per jenis, selalu satu terpilih (tanpa "Semua", default
@@ -339,8 +340,15 @@ sama, supaya tiap intent hanya menulis isi langkahnya:
   angka dari BE seperti "YTM ↗ 7,17%") sesuai urutan BE, lima dulu lalu "Tampilkan lebih banyak/sedikit", atau
   `EmptyState`. "Batalkan" selalu ada dan mengakhiri form.
 - Langkah 2: "Informasi Produk" (`KeyValueRow`; dana kelolaan tampil apa adanya dari BE),
-  `ProportionBar` alokasi aset (warna BE bila ada, palet bila tidak), dokumen berpasangan. Batalkan = kembali ke
-  daftar dengan pilihan sebelumnya; Konfirmasi = langkah 3.
+  `ProportionBar` alokasi aset (warna BE bila ada, palet bila tidak), dokumen berpasangan. Ketuk dokumen = ikon
+  `IconTextButton` menjadi spinner (`isLoading`) dan dokumen lain nonaktif selama host mengunduh; berhasil = salinan
+  ditulis ke `TanyaAIBridge.attachmentFolder` (folder unik per dokumen, `FileManager+MutualFundDocument`) lalu
+  QuickLook halaman lewat `ChatRowActions.onPreviewFile`, sama seperti "Lihat Detail" lampiran. Salinan di-cache per
+  produk dan dokumen (`MutualFundDocumentKey`, karena `id` dokumen bisa sama antarproduk); gagal = error host, tombol
+  aktif lagi. Batalkan/Konfirmasi atau `success-id` dari stream/history selama unduhan = hasilnya diabaikan
+  (`documentRequestID`), tanpa QuickLook atau error di langkah lain. Folder diminta lewat `onDocumentFolder` (nil = halaman ditutup): unduhan yang terlambat tidak
+  ditulis, dan folder yang dibuat ulang oleh penulisan yang sedang berjalan dihapus lagi. Batalkan = kembali ke daftar
+  dengan pilihan sebelumnya; Konfirmasi = langkah 3.
 - Langkah 3: kepala produk (logo/inisial, jenis, "Sesuai/Tidak Sesuai" dari `isAboveRiskProfile`), sumber dana
   (`SelectField`, kosong sampai dipilih dari sheet, tanpa rekening bawaan), nominal (`AmountField`:
   `UITextField` yang memformat setiap ketikan, pemisah ribuan/desimal sesuai bahasa, pecahan maksimal dua digit),
@@ -364,10 +372,10 @@ Features/Chat/Intents/
 ├── Models/TransactionPIN.swift   (panjang dan validasi PIN, dipakai Surat Referensi dan reksa dana)
 └── MutualFund/
     ├── Extensions/   (copy per jenis/langkah, MutualFundFlow+Review, MutualFundFlow+Purchase,
-    │                  MutualFundFlow+Confirmation)
+    │                  MutualFundFlow+Confirmation, FileManager+MutualFundDocument)
     ├── Formatting/   (MutualFundFormat, MutualFundAllocationColors)
     ├── Models/       (model host publik, MutualFundCatalog, MutualFundListing, MutualFundReview, MutualFundPurchase,
-    │                  MutualFundState, MutualFundFlow)
+    │                  MutualFundState, MutualFundFlow, MutualFundDocumentKey)
     ├── Protocols/MutualFundService.swift
     └── Views/        (MutualFundCard, CatalogSection, ReviewSection, PurchaseSection, StepActions, ProductHeader,
                        DocumentList, StatusCard, ChoiceSheet, TermsSheet, ConfirmationSheet, PINSheet, Failure)

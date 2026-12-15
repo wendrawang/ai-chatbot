@@ -30,6 +30,15 @@ enum MutualFundFixture {
 
     static let terms = "<p>Syarat fiktif</p>"
 
+    /// Isi dokumen fiktif yang "diunduh" host.
+    static let documentData = Data("%PDF-fiktif".utf8)
+
+    static let prospectus = MutualFundDocument(
+        id: "prospectus",
+        title: "Prospektus",
+        url: URL(fileURLWithPath: "/fixture/prospectus.pdf")
+    )
+
     static let receipt = MutualFundReceipt(
         successID: "fund-1",
         transactionDate: Date(timeIntervalSince1970: 1_796_083_200)
@@ -46,13 +55,7 @@ enum MutualFundFixture {
                 MutualFundAllocation(label: "Kas", percent: 5.11),
                 MutualFundAllocation(label: "Obligasi", percent: 94.89, color: "#25C36B")
             ],
-            documents: [
-                MutualFundDocument(
-                    id: "prospectus",
-                    title: "Prospektus",
-                    url: URL(fileURLWithPath: "/fixture/prospectus.pdf")
-                )
-            ]
+            documents: [prospectus]
         )
     }
 

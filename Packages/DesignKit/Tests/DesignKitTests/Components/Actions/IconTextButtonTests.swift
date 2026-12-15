@@ -48,6 +48,22 @@ struct IconTextButtonTests {
         #expect(RenderedImage.png(of: button, width: 343) != disabled)
     }
 
+    /// Spinner menggantikan ikon unduh di tempat yang sama, jadi tombol tidak berubah ukuran selama dokumen diunduh.
+    @Test
+    func loadingReplacesTheIconWithoutResizingTheButton() throws {
+        try FontFace.registerFonts()
+        let idle = IconTextButton(title: "Prospektus", icon: .download) {}
+        let loading = IconTextButton(title: "Prospektus", icon: .download, isLoading: true) {}
+        let fitting = CGSize(width: 160, height: CGFloat.greatestFiniteMagnitude)
+        #expect(
+            UIHostingController(rootView: loading).sizeThatFits(in: fitting)
+                == UIHostingController(rootView: idle).sizeThatFits(in: fitting)
+        )
+        let idleImage = try #require(RenderedImage.png(of: idle, width: 343))
+        let loadingImage = try #require(RenderedImage.png(of: loading, width: 343))
+        #expect(loadingImage != idleImage)
+    }
+
     private func height(of view: some View, width: CGFloat) -> CGFloat {
         let fitting = CGSize(width: width, height: .greatestFiniteMagnitude)
         return UIHostingController(rootView: view).sizeThatFits(in: fitting).height

@@ -27,6 +27,7 @@ extension TanyaAIBridge {
         else { return }
         let flow = MutualFundFlow(
             service: service,
+            onDocumentFolder: { [weak self] in self?.attachmentFolder },
             onEligibleToTransact: { [weak self] sender in
                 self?.didEligibleToTransact(sender, messageID: message.id) ?? false
             },
@@ -41,12 +42,17 @@ extension TanyaAIBridge {
     }
 
     /// Kartu dari pesan yang baru digabung (`incoming`, dari stream maupun history) yang sudah selesai (status bukan
-    /// aktif atau punya `success-id`) tidak bisa transaksi lagi: data pembelian host-nya dilepas. Hanya pesan baru yang
-    /// diperiksa supaya pesan biasa tidak memindai seluruh riwayat; kartu yang masih menunggu PIN tidak tersentuh.
+    /// aktif atau punya `success-id`) tidak bisa transaksi lagi: data pembelian host-nya dilepas dan unduhan dokumen
+    /// yang masih berjalan diabaikan, supaya kartu bukti transaksi tidak membuka QuickLook atau error. Hanya pesan baru
+    /// yang diperiksa supaya pesan biasa tidak memindai seluruh riwayat; kartu yang masih menunggu PIN tidak tersentuh.
     func releaseFinishedMutualFunds(among incoming: [ChatMessage]) {
         incoming
             .filter { mutualFunds[$0.id] != nil && pendingMutualFund(messageID: $0.id) == nil }
-            .forEach { mutualFunds[$0.id]?.releasePurchaseData() }
+            .compactMap { mutualFunds[$0.id] }
+            .forEach { flow in
+                flow.releasePurchaseData()
+                flow.dropDocumentDownload()
+            }
     }
 
     func resetMutualFunds() {

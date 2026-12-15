@@ -35,6 +35,10 @@ enum ComponentIdentifier {
         static let root = "snackbar"
     }
 
+    enum IconTextButton {
+        static let loading = "icon.text.button.loading"
+    }
+
     enum ConfirmationPrompt {
         static let confirm = "confirmation.confirm"
         static let cancel = "confirmation.cancel"

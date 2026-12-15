@@ -7,516 +7,482 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0133FF8AF992CB1C89A34F9F /* SandboxOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53CCBA754B4203D439668C0 /* SandboxOptions.swift */; };
-		069E2873080376B6C91730F8 /* TanyaAIHistoryDummy.json in Resources */ = {isa = PBXBuildFile; fileRef = F89B67DF65B435A41DDFDDA7 /* TanyaAIHistoryDummy.json */; };
-		07E5A79A80FF93289F1EF2B4 /* NetworkUnavailableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 481184F581DEE69066E8B98A /* NetworkUnavailableView.swift */; };
-		09FAEFE637D1D746DE979C88 /* FormDemoSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD494556CC006C18BA5751BE /* FormDemoSheetContent.swift */; };
-		0C7A534A1CB697E5268BE998 /* TanyaAIEntryUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C953C0DCA049FBF194EB5FF /* TanyaAIEntryUseCaseTests.swift */; };
-		0EE3258FDBA793C172CF639A /* TanyaAIInitGreeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = E924C71AF5313E25DD6DCFFF /* TanyaAIInitGreeting.swift */; };
-		128C38AB618FEFBFBBE1700F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4714AEB6CB530F329A5CEABB /* Foundation.framework */; };
-		16B2FB47A96C17799127E49A /* SandboxGatewayFrames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 605A944D3E131A8012299002 /* SandboxGatewayFrames.swift */; };
-		1A4FBB8747F45868BCC8BF65 /* SandboxHostServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA160D3928A74BB66E5794F /* SandboxHostServices.swift */; };
-		1B5BD3671066FD9F1F47B240 /* SandboxWireMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1F4FAC29185CD60DB134AA /* SandboxWireMessage.swift */; };
-		1E6D20AB8AACC64BB6D02C4B /* RootScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9376C4921688A9546704099C /* RootScreen.swift */; };
-		20E2419CCA29462A227F6AE4 /* ScreenContentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4AD2C307CB93428472C11D8 /* ScreenContentViewModel.swift */; };
-		27504A9545A5A3B3FA3E50F6 /* DetailDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 217B8AADA33515C9357E45AF /* DetailDestination.swift */; };
-		278AD62FC92BB7C38F5D4A40 /* TanyaAIInitResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C397B9269568221FC36FA0C2 /* TanyaAIInitResponse.swift */; };
-		2B45547136A32C4FFEFFE034 /* SandboxReferenceLetterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441E0E86AF4B2067C12FFE3F /* SandboxReferenceLetterService.swift */; };
-		2B90BBB4810A01995D86223D /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE3D3971B0B2CA548EBBE62 /* AppState.swift */; };
-		2C61FEDF7D9A9FC8B5A312BD /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36AD44F24F672DD1C4A59864 /* SceneDelegate.swift */; };
-		2C8878DA7F25F77FDEB4CEC3 /* FormComponentsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F218C323AFE6F16870329D7 /* FormComponentsUITests.swift */; };
-		2CA9DDC6CBF05F9A4F0AE5CD /* TanyaAIInitShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62BF35489731207461368415 /* TanyaAIInitShortcut.swift */; };
-		334995D836E3D7E7FE970BAE /* TanyaAIUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC7A1F0310D102610DB2F66A /* TanyaAIUseCase.swift */; };
-		35D516CA632AD78B23168747 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9C34344A44397559232048F /* Screen.swift */; };
-		35E125F2962276D18E7C194D /* FormDemoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD6AD76FC58256AFEBD22B4 /* FormDemoSheet.swift */; };
-		370E3181B900654BCBC2DD8A /* BottomSheetStateUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D38B6048C5BBDC06240FD0A3 /* BottomSheetStateUITests.swift */; };
-		3A82585A1C90413CAB4DA44F /* BottomSheetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08842B32FB5F71C6E5669F99 /* BottomSheetUITests.swift */; };
-		3B10CFBE3FA61C481AED5B80 /* TanyaAIEntryOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0EC96E8C5DBCC07D01A7AA /* TanyaAIEntryOutput.swift */; };
-		3DC30DCFED7BC5920D8DDDD1 /* TanyaAIEntryUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7D8A7590E238FEEA000997 /* TanyaAIEntryUseCase.swift */; };
-		3F70F4098EDC37BE89006C61 /* SandboxFixtureFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E470DD769CD1D336ABC056FB /* SandboxFixtureFile.swift */; };
-		3FA40F3B9B53F1A3A72F3306 /* HeaderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE392E41B6870AAC8E705BE /* HeaderUITests.swift */; };
-		4B668BC85FC3BDE8AD3B7EF0 /* ScreenContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A20EB83F68BFF08AAA64BB1 /* ScreenContent.swift */; };
-		4BF75973F33E4C9C3B3295DA /* SandboxHostTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F60BBDF20CE119F68D0316 /* SandboxHostTests.swift */; };
-		4D9674B7E270B71F5AAC19BA /* PinEntryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B869DA5A3B097488211DB8D /* PinEntryUITests.swift */; };
-		4E5D250D90137B07637C27B3 /* TanyaAIChatService+LiveAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B0EE981C8BBD910EEC00FC1 /* TanyaAIChatService+LiveAgent.swift */; };
-		50EE2A6A20FA606E3B3A1FC3 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = ECAAC144479830FFEA6ACDF7 /* Localizable.strings */; };
-		578B8710A4A05D96B54594BF /* ComposerCaretTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D2C6BC5B66F0B38B511714 /* ComposerCaretTests.swift */; };
-		5B347CAEE7E3371E23583601 /* FormDemoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72D8CE4F445EFD6DE566A65 /* FormDemoModel.swift */; };
-		692015DDFB3B98F504FAA17A /* HeaderDemoContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C5130B27804936A6568389 /* HeaderDemoContent.swift */; };
-		6B0262BE2164048B4E9C36B3 /* TanyaAIScreenViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AE0C13769FF63E57EC9233B /* TanyaAIScreenViewModelTests.swift */; };
-		7114C0F59BE1726E6BC5E7EB /* SandboxStreamRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79858C17DF32C92D26DCB40C /* SandboxStreamRequest.swift */; };
-		719A309E6B5935069C0402B0 /* HostButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D059FF4A21A38E28DB010E2 /* HostButton.swift */; };
-		7780AAAB65F505E0AB201C23 /* SandboxMutualFundGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 762FB65676A3D5942F7B7FF9 /* SandboxMutualFundGroup.swift */; };
-		7A48CEFBEAD39C078FE1763D /* SandboxCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D545E2FC081624E8F53DCEDD /* SandboxCopyTests.swift */; };
-		7B982D4F64D423D90F6BAAE1 /* FormDemoField.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC7F5B3598BA4F3CEEBABE3B /* FormDemoField.swift */; };
-		7C436EE8381A1F86B88E08BD /* DetailCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 648368249E3EE6A23B43F8DA /* DetailCoordinator.swift */; };
-		849EE3721F7B2A5834E3F9C6 /* SheetDemoSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77F3C195EFA5410399F5289 /* SheetDemoSheetContent.swift */; };
-		851526DC499CD51B715C5FB3 /* FormFieldsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F8BCE26CE0622289E2E9F32 /* FormFieldsUITests.swift */; };
-		86CA751011EE28769EE9F96C /* BaseCallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88BFD132E3C5AE0BB36DBE0F /* BaseCallback.swift */; };
-		879591C7094F28CEB32612A3 /* TanyaAIEntryCallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5634C9B7138FB9A97E3241A3 /* TanyaAIEntryCallback.swift */; };
-		8825E387318278631A476514 /* TanyaAI in Frameworks */ = {isa = PBXBuildFile; productRef = 1C902706AF42A03207E38B97 /* TanyaAI */; };
-		8A432C146C4BD26218D7AB3E /* DetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0939FAF003FF5345461FDBAC /* DetailScreen.swift */; };
-		9372353B7488644E5971D89B /* UINavigationController+PopGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9297AE37EB09974AF679478 /* UINavigationController+PopGesture.swift */; };
-		94C1DA39C247715D985C7FF9 /* TanyaAIUseCase+Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5518807632017D21FFC6D30 /* TanyaAIUseCase+Chat.swift */; };
-		9AA62CFAFE87128E45A10749 /* TanyaAIInitDummy.json in Resources */ = {isa = PBXBuildFile; fileRef = 165E41D25B1D79568F2F6F43 /* TanyaAIInitDummy.json */; };
-		9E37F7D625CD5939D4DBE606 /* MainScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800E43E2D2E1D5E6295B0C18 /* MainScreenViewModel.swift */; };
-		9FA997A79997368ECF62020B /* TanyaAIUseCaseChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5C0D60D92EBAD238D31401 /* TanyaAIUseCaseChatTests.swift */; };
-		A03B017E81A57DA990678A03 /* DetailScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F600AFBDDEB355CD548105A1 /* DetailScreenViewModel.swift */; };
-		A57FB1B2D9BAB3EDC42D3D76 /* SandboxMutualFundService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F1CCA554881AA0DAA07AC9 /* SandboxMutualFundService.swift */; };
-		A6230B930041425EAB86983A /* SandboxMutualFundDetailContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D8D61F693CF9D96C1B265B8 /* SandboxMutualFundDetailContext.swift */; };
-		A902AF6FD7EFD998E0391E84 /* SandboxCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E030D33095CCCAFE2BA65D1E /* SandboxCopy.swift */; };
-		A989BD4E90324007AB814A21 /* DesignKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2D9A2E41D277E473EBC09BF2 /* DesignKit */; };
-		AA2B93987D3939FA77DD2C8B /* TanyaAIInitResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FE9C8A55A22DB5080E33C4E /* TanyaAIInitResponseTests.swift */; };
-		ACCAEED3FD8AEBAA6C6FD679 /* HostWindowFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6E24BB4A90B8E522938DB4 /* HostWindowFixture.swift */; };
-		AE8412AD95A3B875F0CBA74C /* TanyaAICoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5973DC4C21D2EEFFE6905788 /* TanyaAICoordinator.swift */; };
-		B053B3E6FEE172B99E32F52A /* MutualFundUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE4270507D437CE6E0A427A8 /* MutualFundUITests.swift */; };
-		B08B3891F6EBC83ADFAF043B /* FormDemoContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD8AD5927D7161AC90B59CBA /* FormDemoContent.swift */; };
-		B1863DE7C6779B067DB9CE72 /* StartingPointUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9979EC1A8A61A72DCA48D1A /* StartingPointUITests.swift */; };
-		B2F9DC0A4ACDA15229F351B9 /* LiveAgentUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E51B18E552CF8981FE5D335 /* LiveAgentUITests.swift */; };
-		B50257617E80FFEE13B0B5D1 /* SandboxMutualFundTermsContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CCF23C7A5E54C20A9252FE0 /* SandboxMutualFundTermsContext.swift */; };
-		B627B1CF5990F94A84039ABE /* TanyaAIChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61AF824D354A1942D2463ADC /* TanyaAIChatService.swift */; };
-		BA119924C28506781BE858CD /* SandboxMutualFundPreparation.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFD38E65358D53E9DF055FC8 /* SandboxMutualFundPreparation.swift */; };
-		BEDEDB7CC3F23BBA74EC43DF /* WelcomeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00F98ABF1DA1A73354B10A1 /* WelcomeUITests.swift */; };
-		BF5C6E0A814A59D1991E9425 /* HostNavigationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E239488A9F058C3BD8DD70D4 /* HostNavigationUITests.swift */; };
-		C2DC3D84D5DC6435DA00DAEC /* TanyaAIUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5186CA2DA2E887037E4CEC7F /* TanyaAIUseCaseTests.swift */; };
-		C7B8A6F3379DB30F35A53424 /* TanyaAIRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08AC41ECE3959A4E7889104B /* TanyaAIRepository.swift */; };
-		CA02209CE2D4D85B7E573609 /* SandboxMutualFundData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95239D7F2A49C66D4E90053D /* SandboxMutualFundData.swift */; };
-		CB206F74DBC76CCF9DDBEE16 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28337CA3139A120E3C748D7F /* AppDelegate.swift */; };
-		CB726311349901B236BE5D0A /* ScreenHeaderSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C4129EF37CC26D8B94AA9AB /* ScreenHeaderSurfaceTests.swift */; };
-		CC4E15DC43DDE21998174A77 /* MainScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 742E54E9B4773C7273AEF90D /* MainScreen.swift */; };
-		CDA6EAA57F5A2C8E4C722C8E /* ChatScrollUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D996CB42E4C68F495FDBBAF4 /* ChatScrollUITests.swift */; };
-		CEE9A48E8F6A41C1F68BB71C /* PreloginScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43EC89ED172685EBFC958F3B /* PreloginScreen.swift */; };
-		D58A032DF0BDE22B948C5A78 /* TanyaAI in Frameworks */ = {isa = PBXBuildFile; productRef = B58813AE6706DE8A257C0705 /* TanyaAI */; };
-		D7E0A77B08414873B1C39455 /* CardSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970DF068879F4D35DD82BD5F /* CardSurfaceTests.swift */; };
-		DAB4771BCB038537C72035A2 /* TanyaAIInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BA47D37D7FB4A6A6FF7207 /* TanyaAIInput.swift */; };
-		DB1659F3758010180A367A14 /* TanyaAIDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0DB05E2ADCF98A7F231FC0B /* TanyaAIDestination.swift */; };
-		DD741DCDA9BBC1A9D6C90015 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4714AEB6CB530F329A5CEABB /* Foundation.framework */; };
-		E598BDB27349A241CA7D5064 /* ComposerActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544C97CFAA8F2D6C4DD9EBA2 /* ComposerActionTests.swift */; };
-		E5C4B55178055F6E79210E40 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 2B5FCF111405AA7C1050ECB9 /* LaunchScreen.storyboard */; };
-		E5E417DE379824F7C338F08D /* SheetDemoContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CB3FC4309AE63E2640ADBB4 /* SheetDemoContent.swift */; };
-		E6C33A336C0319CCE284F82B /* DesignKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2F69ED3DA572950E9FD40A27 /* DesignKit */; };
-		E6F065246839A973EB24BDF5 /* SandboxMutualFundAccountContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F60DD40051A0889805FAD88 /* SandboxMutualFundAccountContext.swift */; };
-		EAEB41334E0B5C929DD05DF4 /* TanyaAIScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C492FFA8658574D2E15758A /* TanyaAIScreenViewModel.swift */; };
-		EE07160C457A850E7ACEE471 /* TanyaAIInitData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30CE5B9FC55A055BA6DC4E69 /* TanyaAIInitData.swift */; };
-		F3A32D648300411C6D14727F /* ScreenScaffoldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBD641D23A660F94B2B0E0D9 /* ScreenScaffoldTests.swift */; };
-		F4D56FA5292F0245707A2901 /* TanyaAIScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE65CB53447E3E5F2AE315CA /* TanyaAIScreen.swift */; };
-		F804B6BFF44D05FF809B17DE /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4714AEB6CB530F329A5CEABB /* Foundation.framework */; };
-		F8D9AD1908A1631AC7F5C183 /* MainCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF14FECDAA98CF9C4AF57FA7 /* MainCoordinator.swift */; };
-		FE9AB23174FB18FC34FD65AD /* AsyncWait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6738C1AB2BA1E27F5C8628AD /* AsyncWait.swift */; };
+		0265BC9D3B3852E8C7D51BF8 /* TanyaAIEntryCallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54594B67D0F4CD86383178F /* TanyaAIEntryCallback.swift */; };
+		08D90F0B44663351AD47C507 /* TanyaAIEntryUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60D433C9F261BFF5A46CC519 /* TanyaAIEntryUseCase.swift */; };
+		0B4F54B80EF43F8EAEA6CEC0 /* HeaderDemoContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5069589CF8BDC72F78732B81 /* HeaderDemoContent.swift */; };
+		0E9E810393698B24B7AEE199 /* FormFieldsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5287B227F783CB2FD9E70237 /* FormFieldsUITests.swift */; };
+		1136B0D909BE478ECE1CF192 /* TanyaAIRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F848C5C5CBD2E5E4BA456B03 /* TanyaAIRepository.swift */; };
+		13387F1E6490963AD1566B29 /* ComposerCaretTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B6D5AFD58B38318FAE6275 /* ComposerCaretTests.swift */; };
+		143C039A7854833DFCEE7AB6 /* TanyaAIScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDB109FABD7A9175211E4478 /* TanyaAIScreenViewModel.swift */; };
+		14D70219DF54449234063391 /* ScreenContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05006F41A9DA5A5D76C4555B /* ScreenContent.swift */; };
+		164810F5B110A5D19DC354DF /* TanyaAIScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4232742C815C72EFA038AA /* TanyaAIScreen.swift */; };
+		1AFEAA2B2CEFAB1C8225D852 /* RootScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95E39037756E6920D85CF9C /* RootScreen.swift */; };
+		1C81F8872B0FA2E7A9E15C52 /* WelcomeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27BED31D100040193EC1B371 /* WelcomeUITests.swift */; };
+		243F14E7AC314C2BBF9C68D2 /* SandboxOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E6338D96B25FE973BC8AED /* SandboxOptions.swift */; };
+		275F9F4B3CBD89AC9E693096 /* HostButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5E28690BC0BE1FDB4B90C77 /* HostButton.swift */; };
+		27F04E4EDA2CE78EA30AAF24 /* BottomSheetStateUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7535592DD8A80B362A15D31 /* BottomSheetStateUITests.swift */; };
+		2AC78EF2FD7697D09FB71413 /* HostWindowFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D7E6BEC74B0679DD062E9B /* HostWindowFixture.swift */; };
+		2CD6044A6B0E5F687BC6B757 /* StartingPointUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67434752FAF8BC42BFE65CA8 /* StartingPointUITests.swift */; };
+		2F8344F38F8E6DCA3743AF89 /* TanyaAIInitGreeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF360BA09285C7F14A1F92D6 /* TanyaAIInitGreeting.swift */; };
+		31A6F650A7177067A421CFFB /* HostNavigationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A86F3F9698985C537EFA1020 /* HostNavigationUITests.swift */; };
+		323599DB156675AE6855201A /* ScreenHeaderSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0F8E24C84D07E21146546D /* ScreenHeaderSurfaceTests.swift */; };
+		3B81C04979B4BA75AF8C4901 /* SandboxDocumentPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7D10FC09FA2ADA010D5205 /* SandboxDocumentPDF.swift */; };
+		41AECE266E9D7E8A8A6240C4 /* MutualFundDocumentUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A42D8B219E3D13C5E1DBE1 /* MutualFundDocumentUITests.swift */; };
+		43E8DA9C74EE90EC63C6173F /* SandboxHostServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F1C8373989C7CA7A156A29 /* SandboxHostServices.swift */; };
+		471B1DBE980D8A006E8B29F1 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F2CAD27C9C393A169C3755 /* Screen.swift */; };
+		47992EFD9AA8C54BEBEFA479 /* UINavigationController+PopGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AFAAB2EEE2BA8FF6ED5DC77 /* UINavigationController+PopGesture.swift */; };
+		489EAEC7C83566FE6796AEA7 /* PreloginScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BDCBFD9BCFCADCE40A1A2EA /* PreloginScreen.swift */; };
+		49948F277EA3CCFD1ECB400F /* ScreenContentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39BDD68D71F8A1415BED8F10 /* ScreenContentViewModel.swift */; };
+		4A9C893A93B0E44152303515 /* SandboxMutualFundDetailContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 121E44B0208FD64D64EBBF59 /* SandboxMutualFundDetailContext.swift */; };
+		4B93EB617224B5EC7E608F0E /* TanyaAIUseCaseChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6081C9A17407856A6998474E /* TanyaAIUseCaseChatTests.swift */; };
+		4F90B8547D8D8C071CDD284E /* SandboxHostTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC4E286BFE4646A473ED1A9D /* SandboxHostTests.swift */; };
+		5001916B40F281CAE9E0223D /* ComposerActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1289B02A17C295C5C66F9CC5 /* ComposerActionTests.swift */; };
+		501A2A49D507F309118916E9 /* SheetDemoContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5E2F3D17E63539CC2E60F84 /* SheetDemoContent.swift */; };
+		507B1EE16E23DC5C810F0AC9 /* TanyaAIInitShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4B1DD9FA611793F10DD132F /* TanyaAIInitShortcut.swift */; };
+		54ACF83DB230351187C08C20 /* TanyaAIChatService+LiveAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B40879D72344A4FAE423A89 /* TanyaAIChatService+LiveAgent.swift */; };
+		56AC53EFFDC5CDE715648D04 /* HeaderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2C5D67D4044D6135D16E663 /* HeaderUITests.swift */; };
+		596C03BB267FA45D5BC32EE6 /* TanyaAIUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 995B646C13D83894FCD0897D /* TanyaAIUseCase.swift */; };
+		5D3BCB72D6E610CA05325F6E /* SandboxStreamRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2363577A624837EF2A24579A /* SandboxStreamRequest.swift */; };
+		5EBC47299722E1B1E12FBC70 /* CardSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F27BF5C4F1358A16687683F /* CardSurfaceTests.swift */; };
+		6185483244BAFAE35B2439D7 /* SandboxGatewayFrames.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D2CB57653824D7511EFA65 /* SandboxGatewayFrames.swift */; };
+		675658BA58F8D492845697B8 /* BaseCallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1123DE2E632A773D565A3698 /* BaseCallback.swift */; };
+		6863EDC6C7AAF92F294251F1 /* DesignKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9B32918563BD239D59FF7E3D /* DesignKit */; };
+		6A92CF5DEB277FCC7083ADAE /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7142DF2A5E24B51B67DAF3E4 /* AppState.swift */; };
+		6B3B4378B847F1F4ACF90450 /* TanyaAIUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B4D4B34054DED3FAED4C30 /* TanyaAIUseCaseTests.swift */; };
+		6EC3D81576BBB2F4544E3761 /* ScreenScaffoldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D960A54441E8D41C953B73 /* ScreenScaffoldTests.swift */; };
+		719D537F201BA08F8EE88DDC /* SandboxMutualFundGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C708F53340935737A8B9F3F3 /* SandboxMutualFundGroup.swift */; };
+		74B704525B32A80878B1DE6F /* SandboxMutualFundService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3C52F7ED43388C533E00C4 /* SandboxMutualFundService.swift */; };
+		7713C5E181C7F260ABFB4395 /* SandboxMutualFundData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ADA6831A870F437F15C24 /* SandboxMutualFundData.swift */; };
+		789A5384E5608834601B0747 /* TanyaAIInitData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DEA1037A95DA75F4DF5E554 /* TanyaAIInitData.swift */; };
+		7D44C84BEDA656EA3FF30B04 /* MainScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90561A218193BBA895C2A155 /* MainScreen.swift */; };
+		7D9B868AF05D1C93311D703D /* MutualFundUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3C60558F3FDD6A24D55D0B /* MutualFundUITests.swift */; };
+		7F1FFE86D99EBCCE746BE342 /* DetailScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89CB77857113EAF5DD51A0BA /* DetailScreenViewModel.swift */; };
+		80CDD349C18943C15DF17B90 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2CAC0C634605F98DC1133B /* SceneDelegate.swift */; };
+		82DBCE7F0FEB9858C755FAB1 /* TanyaAIInitResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78A9CF46F8403CE91A8EEF8D /* TanyaAIInitResponseTests.swift */; };
+		8431FC5AF3585C16B96BC1F6 /* DetailCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE649DB37D9495F0765ACD9E /* DetailCoordinator.swift */; };
+		845709A7DEA806AA922663BF /* SandboxMutualFundTermsContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4990657C0014170116D9B1B /* SandboxMutualFundTermsContext.swift */; };
+		84626C64F63BDBF46F8A0324 /* FormDemoContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8F36E7F3973ACF31FB52A0 /* FormDemoContent.swift */; };
+		86329D179DDDABF548287EC4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB32480DA8029EB72BB456B /* Foundation.framework */; };
+		8842302B8FA2F5590B5ED2C4 /* TanyaAIChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D617321F9C242A1C6C46F3FA /* TanyaAIChatService.swift */; };
+		88714F0DF4BFDCA84E8D6F7C /* SheetDemoSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F016F5467020124CF25AB3 /* SheetDemoSheetContent.swift */; };
+		8B4509989C53678BA642D332 /* TanyaAIHistoryDummy.json in Resources */ = {isa = PBXBuildFile; fileRef = 080386B31EEAB4EC58B7A220 /* TanyaAIHistoryDummy.json */; };
+		8E3E000DB8F67C6E4DEC35A1 /* TanyaAIDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441E8B461CA17988300B8908 /* TanyaAIDestination.swift */; };
+		9307F8BE4A01BD367F5A2EF2 /* SandboxFixtureFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD3CDA519124FC5DEF7B085 /* SandboxFixtureFile.swift */; };
+		94199D0D7D2135A2BE92BEBF /* TanyaAIInitDummy.json in Resources */ = {isa = PBXBuildFile; fileRef = DB18464EB66FA7C0DED566B9 /* TanyaAIInitDummy.json */; };
+		94DE1574D8B437E06A8ED334 /* FormComponentsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21452720E80426F22645EF96 /* FormComponentsUITests.swift */; };
+		A12B5256FF58305BCE401F81 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB32480DA8029EB72BB456B /* Foundation.framework */; };
+		A4B6370FF66310610FF89CCE /* DetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B804B825848671ED3D81A628 /* DetailScreen.swift */; };
+		A95CC5ED681F3361A843F174 /* DesignKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA9E5E849193C328C7C54677 /* DesignKit */; };
+		AB8E4E305D30171DCE06765D /* SandboxReferenceLetterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC5B6BBAFDEB1D96A3A60FD /* SandboxReferenceLetterService.swift */; };
+		ACBD9DD7B8652E52043A8FFA /* SandboxCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E9DB835EB3CAAEF22D3DD8 /* SandboxCopyTests.swift */; };
+		AF994038F5196863EC591468 /* AsyncWait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 364A4CC282E45BCD325F7F92 /* AsyncWait.swift */; };
+		B45CAEB50B5CC1BD001453DC /* TanyaAICoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01D3353879935B3EC8C6FB3 /* TanyaAICoordinator.swift */; };
+		B7AB9BCB2FD0D02A643518FA /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 721A5E731DC067AEB55077B8 /* AppDelegate.swift */; };
+		BB56CC5E66AC33D8C22223DF /* TanyaAIScreenViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41B3763A5E8BEFFA25D3095 /* TanyaAIScreenViewModelTests.swift */; };
+		BE935ED5FC58EDD908CDB093 /* TanyaAIEntryUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4670F21D07ED7CD755A2571E /* TanyaAIEntryUseCaseTests.swift */; };
+		C1EC0FD77064453F958BC3B2 /* SandboxWireMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B482DABB71CC5EFE92FB0981 /* SandboxWireMessage.swift */; };
+		C4D392DCE2179C4AF2AEE325 /* BottomSheetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD3F0EC696C8A4B053D034E /* BottomSheetUITests.swift */; };
+		C4FEF2AFA501FFB4F61FF082 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CAF0A2B59078C215B30083EA /* LaunchScreen.storyboard */; };
+		CA5FC3776B813768D2E4BCBD /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 75164951FD545AB61DF206EE /* Localizable.strings */; };
+		CB7AB95CF96DB8C5DFF78C70 /* MainScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 234E7C7C65ED36F46EAFC239 /* MainScreenViewModel.swift */; };
+		CD0ECCFBB7BC9AD6DDD132E1 /* DetailDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F094E83532005BAAAFE95C /* DetailDestination.swift */; };
+		CFE1F5A0ACA4DF4F8FD519D3 /* TanyaAIInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 097EE59CBA78CF6DDD270B08 /* TanyaAIInput.swift */; };
+		D0A120FA8905F430FDF2B4E9 /* SandboxMutualFundPreparation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BA7257DE3792194966587CA /* SandboxMutualFundPreparation.swift */; };
+		D4019E5B3D99F461673F3898 /* PinEntryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFD667CA71372E13F5DCE92 /* PinEntryUITests.swift */; };
+		D7CB871E0E5FDF8AFC6625A9 /* FormDemoSheetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B074B3B769EE64A8DDBB6B46 /* FormDemoSheetContent.swift */; };
+		E146754664A5838AB48C40CF /* NetworkUnavailableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E72217F0389B15A203E4F4 /* NetworkUnavailableView.swift */; };
+		E21E184AF18DD9B391E4E3BF /* SandboxCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D99B7B0685DA59072DCB0E6 /* SandboxCopy.swift */; };
+		E7B1A8518832FC1A4C1EF46B /* TanyaAIInitResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21BB71A32B3733065E498E8 /* TanyaAIInitResponse.swift */; };
+		E9C4A5E7AB8FEBF857BE0D18 /* FormDemoField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CFE08E037E935EBE5824CD /* FormDemoField.swift */; };
+		EA5FC2F19B169B1C01BC951B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB32480DA8029EB72BB456B /* Foundation.framework */; };
+		EBA4BCB39642E2AF0B93FBC7 /* TanyaAI in Frameworks */ = {isa = PBXBuildFile; productRef = ECD6F48D33A67BD89CA177EF /* TanyaAI */; };
+		EED208B7FC7DC778D3CB60E9 /* TanyaAIUseCase+Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1036DF8D846BF0E674465120 /* TanyaAIUseCase+Chat.swift */; };
+		EEF809F4416DD442B0F1307D /* MainCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E380EB19AFD5C27F69A36BB /* MainCoordinator.swift */; };
+		F2152C770A69F8DB0A1866EC /* TanyaAI in Frameworks */ = {isa = PBXBuildFile; productRef = CB5DA469B2D3E3AEB2373A85 /* TanyaAI */; };
+		F6DB2B2682F0E03E5A1FCED5 /* FormDemoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D00AE2423240A7F19B0B7BF /* FormDemoModel.swift */; };
+		F78EE35643B1566B7F0BC2B9 /* FormDemoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36370F5AA7E06C65C5B7BC5D /* FormDemoSheet.swift */; };
+		F8C0FA85C31117DA89B42F1B /* ChatScrollUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D49E8EE27F1D4FA2ED7A2F9 /* ChatScrollUITests.swift */; };
+		FAADAD1AE9AA965941B7A76C /* SandboxMutualFundAccountContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A7E27EA880DADA58CB814A /* SandboxMutualFundAccountContext.swift */; };
+		FB6A2355FBB5C64C863FDC79 /* LiveAgentUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC13166D6385C9ABFA3B7BE /* LiveAgentUITests.swift */; };
+		FB773583C22F9535F05CC7D7 /* TanyaAIEntryOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38710B92297F5DB2E11D5E5 /* TanyaAIEntryOutput.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		7045C8E2D8F591800C1A292C /* PBXContainerItemProxy */ = {
+		8FC098AE5ADD094A0E6FEBBD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 956D95DDA2C3E755EDB53857 /* Project object */;
+			containerPortal = D01E3CEB6C300D6084DC9940 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 9BF23DC63CA09C1D8BD6EB49;
+			remoteGlobalIDString = 0271CE05B67E10EA1C57A5E1;
 			remoteInfo = TanyaAISandbox;
 		};
-		DDFFFCA1071D3BEC57F09F24 /* PBXContainerItemProxy */ = {
+		DBA608A4E2D3E7BD99AB627E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 956D95DDA2C3E755EDB53857 /* Project object */;
+			containerPortal = D01E3CEB6C300D6084DC9940 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 9BF23DC63CA09C1D8BD6EB49;
+			remoteGlobalIDString = 0271CE05B67E10EA1C57A5E1;
 			remoteInfo = TanyaAISandbox;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		08842B32FB5F71C6E5669F99 /* BottomSheetUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BottomSheetUITests.swift; sourceTree = "<group>"; };
-		08AC41ECE3959A4E7889104B /* TanyaAIRepository.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIRepository.swift; sourceTree = "<group>"; };
-		0939FAF003FF5345461FDBAC /* DetailScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailScreen.swift; sourceTree = "<group>"; };
-		0A20EB83F68BFF08AAA64BB1 /* ScreenContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenContent.swift; sourceTree = "<group>"; };
-		0C492FFA8658574D2E15758A /* TanyaAIScreenViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIScreenViewModel.swift; sourceTree = "<group>"; };
-		0D8D61F693CF9D96C1B265B8 /* SandboxMutualFundDetailContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundDetailContext.swift; sourceTree = "<group>"; };
-		0E51B18E552CF8981FE5D335 /* LiveAgentUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveAgentUITests.swift; sourceTree = "<group>"; };
-		165E41D25B1D79568F2F6F43 /* TanyaAIInitDummy.json */ = {isa = PBXFileReference; includeInIndex = 1; path = TanyaAIInitDummy.json; sourceTree = "<group>"; };
-		1A5C0D60D92EBAD238D31401 /* TanyaAIUseCaseChatTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIUseCaseChatTests.swift; sourceTree = "<group>"; };
-		217B8AADA33515C9357E45AF /* DetailDestination.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailDestination.swift; sourceTree = "<group>"; };
-		28337CA3139A120E3C748D7F /* AppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		2B5FCF111405AA7C1050ECB9 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
-		2C953C0DCA049FBF194EB5FF /* TanyaAIEntryUseCaseTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryUseCaseTests.swift; sourceTree = "<group>"; };
-		2CCF23C7A5E54C20A9252FE0 /* SandboxMutualFundTermsContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundTermsContext.swift; sourceTree = "<group>"; };
-		30CE5B9FC55A055BA6DC4E69 /* TanyaAIInitData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitData.swift; sourceTree = "<group>"; };
-		36AD44F24F672DD1C4A59864 /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		43EC89ED172685EBFC958F3B /* PreloginScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PreloginScreen.swift; sourceTree = "<group>"; };
-		441E0E86AF4B2067C12FFE3F /* SandboxReferenceLetterService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxReferenceLetterService.swift; sourceTree = "<group>"; };
-		4714AEB6CB530F329A5CEABB /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		481184F581DEE69066E8B98A /* NetworkUnavailableView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NetworkUnavailableView.swift; sourceTree = "<group>"; };
-		48BA47D37D7FB4A6A6FF7207 /* TanyaAIInput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInput.swift; sourceTree = "<group>"; };
-		4F60DD40051A0889805FAD88 /* SandboxMutualFundAccountContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundAccountContext.swift; sourceTree = "<group>"; };
-		4F8BCE26CE0622289E2E9F32 /* FormFieldsUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormFieldsUITests.swift; sourceTree = "<group>"; };
-		5186CA2DA2E887037E4CEC7F /* TanyaAIUseCaseTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIUseCaseTests.swift; sourceTree = "<group>"; };
-		53C5130B27804936A6568389 /* HeaderDemoContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeaderDemoContent.swift; sourceTree = "<group>"; };
-		544C97CFAA8F2D6C4DD9EBA2 /* ComposerActionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ComposerActionTests.swift; sourceTree = "<group>"; };
-		5634C9B7138FB9A97E3241A3 /* TanyaAIEntryCallback.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryCallback.swift; sourceTree = "<group>"; };
-		5973DC4C21D2EEFFE6905788 /* TanyaAICoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAICoordinator.swift; sourceTree = "<group>"; };
-		5C2CF1F26DF6BFC0ED3177FF /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
-		5C4129EF37CC26D8B94AA9AB /* ScreenHeaderSurfaceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenHeaderSurfaceTests.swift; sourceTree = "<group>"; };
-		5CE392E41B6870AAC8E705BE /* HeaderUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeaderUITests.swift; sourceTree = "<group>"; };
-		5F218C323AFE6F16870329D7 /* FormComponentsUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormComponentsUITests.swift; sourceTree = "<group>"; };
-		5FE9C8A55A22DB5080E33C4E /* TanyaAIInitResponseTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitResponseTests.swift; sourceTree = "<group>"; };
-		605A944D3E131A8012299002 /* SandboxGatewayFrames.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxGatewayFrames.swift; sourceTree = "<group>"; };
-		61AF824D354A1942D2463ADC /* TanyaAIChatService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIChatService.swift; sourceTree = "<group>"; };
-		62BF35489731207461368415 /* TanyaAIInitShortcut.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitShortcut.swift; sourceTree = "<group>"; };
-		648368249E3EE6A23B43F8DA /* DetailCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailCoordinator.swift; sourceTree = "<group>"; };
-		6637BF3AF40192E647C5C4D2 /* Tanya AI Sandbox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Tanya AI Sandbox.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		6738C1AB2BA1E27F5C8628AD /* AsyncWait.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AsyncWait.swift; sourceTree = "<group>"; };
-		6B0EE981C8BBD910EEC00FC1 /* TanyaAIChatService+LiveAgent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "TanyaAIChatService+LiveAgent.swift"; sourceTree = "<group>"; };
-		6CB3FC4309AE63E2640ADBB4 /* SheetDemoContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SheetDemoContent.swift; sourceTree = "<group>"; };
-		6D059FF4A21A38E28DB010E2 /* HostButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HostButton.swift; sourceTree = "<group>"; };
-		6EE3D3971B0B2CA548EBBE62 /* AppState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
-		742E54E9B4773C7273AEF90D /* MainScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainScreen.swift; sourceTree = "<group>"; };
-		762FB65676A3D5942F7B7FF9 /* SandboxMutualFundGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundGroup.swift; sourceTree = "<group>"; };
-		79858C17DF32C92D26DCB40C /* SandboxStreamRequest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxStreamRequest.swift; sourceTree = "<group>"; };
-		7AE0C13769FF63E57EC9233B /* TanyaAIScreenViewModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIScreenViewModelTests.swift; sourceTree = "<group>"; };
-		7B869DA5A3B097488211DB8D /* PinEntryUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinEntryUITests.swift; sourceTree = "<group>"; };
-		7E0EC96E8C5DBCC07D01A7AA /* TanyaAIEntryOutput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryOutput.swift; sourceTree = "<group>"; };
-		800E43E2D2E1D5E6295B0C18 /* MainScreenViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainScreenViewModel.swift; sourceTree = "<group>"; };
-		85CDA7F3BAE53AA3EFD21EBA /* TanyaAISandboxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TanyaAISandboxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		88BFD132E3C5AE0BB36DBE0F /* BaseCallback.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BaseCallback.swift; sourceTree = "<group>"; };
-		8D1F4FAC29185CD60DB134AA /* SandboxWireMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxWireMessage.swift; sourceTree = "<group>"; };
-		9376C4921688A9546704099C /* RootScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootScreen.swift; sourceTree = "<group>"; };
-		95239D7F2A49C66D4E90053D /* SandboxMutualFundData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundData.swift; sourceTree = "<group>"; };
-		970DF068879F4D35DD82BD5F /* CardSurfaceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardSurfaceTests.swift; sourceTree = "<group>"; };
-		98F1CCA554881AA0DAA07AC9 /* SandboxMutualFundService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundService.swift; sourceTree = "<group>"; };
-		9EA0E4931FE091EE9702A001 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		9EA160D3928A74BB66E5794F /* SandboxHostServices.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxHostServices.swift; sourceTree = "<group>"; };
-		A355077789CA5018F56C77EE /* TanyaAISandboxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TanyaAISandboxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A9979EC1A8A61A72DCA48D1A /* StartingPointUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StartingPointUITests.swift; sourceTree = "<group>"; };
-		B00F98ABF1DA1A73354B10A1 /* WelcomeUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WelcomeUITests.swift; sourceTree = "<group>"; };
-		B72D8CE4F445EFD6DE566A65 /* FormDemoModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoModel.swift; sourceTree = "<group>"; };
-		B77F3C195EFA5410399F5289 /* SheetDemoSheetContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SheetDemoSheetContent.swift; sourceTree = "<group>"; };
-		BC7A1F0310D102610DB2F66A /* TanyaAIUseCase.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIUseCase.swift; sourceTree = "<group>"; };
-		BC7F5B3598BA4F3CEEBABE3B /* FormDemoField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoField.swift; sourceTree = "<group>"; };
-		C2F60BBDF20CE119F68D0316 /* SandboxHostTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxHostTests.swift; sourceTree = "<group>"; };
-		C320446F93C2BB63100F02D6 /* id */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
-		C397B9269568221FC36FA0C2 /* TanyaAIInitResponse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitResponse.swift; sourceTree = "<group>"; };
-		C4AD2C307CB93428472C11D8 /* ScreenContentViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenContentViewModel.swift; sourceTree = "<group>"; };
-		C8D2C6BC5B66F0B38B511714 /* ComposerCaretTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ComposerCaretTests.swift; sourceTree = "<group>"; };
-		C9297AE37EB09974AF679478 /* UINavigationController+PopGesture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UINavigationController+PopGesture.swift"; sourceTree = "<group>"; };
-		CD7D8A7590E238FEEA000997 /* TanyaAIEntryUseCase.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryUseCase.swift; sourceTree = "<group>"; };
-		CE4270507D437CE6E0A427A8 /* MutualFundUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MutualFundUITests.swift; sourceTree = "<group>"; };
-		CF14FECDAA98CF9C4AF57FA7 /* MainCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainCoordinator.swift; sourceTree = "<group>"; };
-		CFD38E65358D53E9DF055FC8 /* SandboxMutualFundPreparation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundPreparation.swift; sourceTree = "<group>"; };
-		D38B6048C5BBDC06240FD0A3 /* BottomSheetStateUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BottomSheetStateUITests.swift; sourceTree = "<group>"; };
-		D545E2FC081624E8F53DCEDD /* SandboxCopyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxCopyTests.swift; sourceTree = "<group>"; };
-		D996CB42E4C68F495FDBBAF4 /* ChatScrollUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChatScrollUITests.swift; sourceTree = "<group>"; };
-		DBD641D23A660F94B2B0E0D9 /* ScreenScaffoldTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenScaffoldTests.swift; sourceTree = "<group>"; };
-		DD494556CC006C18BA5751BE /* FormDemoSheetContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoSheetContent.swift; sourceTree = "<group>"; };
-		DD8AD5927D7161AC90B59CBA /* FormDemoContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoContent.swift; sourceTree = "<group>"; };
-		DF6C41ABC498174FEB0F2E60 /* zh-Hans */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		E030D33095CCCAFE2BA65D1E /* SandboxCopy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxCopy.swift; sourceTree = "<group>"; };
-		E239488A9F058C3BD8DD70D4 /* HostNavigationUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HostNavigationUITests.swift; sourceTree = "<group>"; };
-		E470DD769CD1D336ABC056FB /* SandboxFixtureFile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxFixtureFile.swift; sourceTree = "<group>"; };
-		E924C71AF5313E25DD6DCFFF /* TanyaAIInitGreeting.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitGreeting.swift; sourceTree = "<group>"; };
-		EB6E24BB4A90B8E522938DB4 /* HostWindowFixture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HostWindowFixture.swift; sourceTree = "<group>"; };
-		F0DB05E2ADCF98A7F231FC0B /* TanyaAIDestination.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIDestination.swift; sourceTree = "<group>"; };
-		F53CCBA754B4203D439668C0 /* SandboxOptions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxOptions.swift; sourceTree = "<group>"; };
-		F5518807632017D21FFC6D30 /* TanyaAIUseCase+Chat.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "TanyaAIUseCase+Chat.swift"; sourceTree = "<group>"; };
-		F600AFBDDEB355CD548105A1 /* DetailScreenViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailScreenViewModel.swift; sourceTree = "<group>"; };
-		F89B67DF65B435A41DDFDDA7 /* TanyaAIHistoryDummy.json */ = {isa = PBXFileReference; includeInIndex = 1; path = TanyaAIHistoryDummy.json; sourceTree = "<group>"; };
-		F9C34344A44397559232048F /* Screen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Screen.swift; sourceTree = "<group>"; };
-		FCD6AD76FC58256AFEBD22B4 /* FormDemoSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoSheet.swift; sourceTree = "<group>"; };
-		FE65CB53447E3E5F2AE315CA /* TanyaAIScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIScreen.swift; sourceTree = "<group>"; };
+		02B4D4B34054DED3FAED4C30 /* TanyaAIUseCaseTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIUseCaseTests.swift; sourceTree = "<group>"; };
+		04F094E83532005BAAAFE95C /* DetailDestination.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailDestination.swift; sourceTree = "<group>"; };
+		05006F41A9DA5A5D76C4555B /* ScreenContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenContent.swift; sourceTree = "<group>"; };
+		080386B31EEAB4EC58B7A220 /* TanyaAIHistoryDummy.json */ = {isa = PBXFileReference; includeInIndex = 1; path = TanyaAIHistoryDummy.json; sourceTree = "<group>"; };
+		097EE59CBA78CF6DDD270B08 /* TanyaAIInput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInput.swift; sourceTree = "<group>"; };
+		0A7D10FC09FA2ADA010D5205 /* SandboxDocumentPDF.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxDocumentPDF.swift; sourceTree = "<group>"; };
+		0AFAAB2EEE2BA8FF6ED5DC77 /* UINavigationController+PopGesture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UINavigationController+PopGesture.swift"; sourceTree = "<group>"; };
+		1036DF8D846BF0E674465120 /* TanyaAIUseCase+Chat.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "TanyaAIUseCase+Chat.swift"; sourceTree = "<group>"; };
+		10D960A54441E8D41C953B73 /* ScreenScaffoldTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenScaffoldTests.swift; sourceTree = "<group>"; };
+		1123DE2E632A773D565A3698 /* BaseCallback.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BaseCallback.swift; sourceTree = "<group>"; };
+		121E44B0208FD64D64EBBF59 /* SandboxMutualFundDetailContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundDetailContext.swift; sourceTree = "<group>"; };
+		1289B02A17C295C5C66F9CC5 /* ComposerActionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ComposerActionTests.swift; sourceTree = "<group>"; };
+		1DB32480DA8029EB72BB456B /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		1E380EB19AFD5C27F69A36BB /* MainCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainCoordinator.swift; sourceTree = "<group>"; };
+		1F27BF5C4F1358A16687683F /* CardSurfaceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardSurfaceTests.swift; sourceTree = "<group>"; };
+		21452720E80426F22645EF96 /* FormComponentsUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormComponentsUITests.swift; sourceTree = "<group>"; };
+		22E9DB835EB3CAAEF22D3DD8 /* SandboxCopyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxCopyTests.swift; sourceTree = "<group>"; };
+		234E7C7C65ED36F46EAFC239 /* MainScreenViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainScreenViewModel.swift; sourceTree = "<group>"; };
+		2363577A624837EF2A24579A /* SandboxStreamRequest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxStreamRequest.swift; sourceTree = "<group>"; };
+		27BED31D100040193EC1B371 /* WelcomeUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WelcomeUITests.swift; sourceTree = "<group>"; };
+		2DEA1037A95DA75F4DF5E554 /* TanyaAIInitData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitData.swift; sourceTree = "<group>"; };
+		3367EC03CF6BB17BC18BACBF /* id */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
+		36370F5AA7E06C65C5B7BC5D /* FormDemoSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoSheet.swift; sourceTree = "<group>"; };
+		364A4CC282E45BCD325F7F92 /* AsyncWait.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AsyncWait.swift; sourceTree = "<group>"; };
+		3788B94D59907E924A272C85 /* TanyaAISandboxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TanyaAISandboxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		39BDD68D71F8A1415BED8F10 /* ScreenContentViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenContentViewModel.swift; sourceTree = "<group>"; };
+		441E8B461CA17988300B8908 /* TanyaAIDestination.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIDestination.swift; sourceTree = "<group>"; };
+		45E73F40A874D6FED1D8A3B0 /* Tanya AI Sandbox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Tanya AI Sandbox.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4670F21D07ED7CD755A2571E /* TanyaAIEntryUseCaseTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryUseCaseTests.swift; sourceTree = "<group>"; };
+		49F2CAD27C9C393A169C3755 /* Screen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Screen.swift; sourceTree = "<group>"; };
+		4BDCBFD9BCFCADCE40A1A2EA /* PreloginScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PreloginScreen.swift; sourceTree = "<group>"; };
+		4D4232742C815C72EFA038AA /* TanyaAIScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIScreen.swift; sourceTree = "<group>"; };
+		4FD3F0EC696C8A4B053D034E /* BottomSheetUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BottomSheetUITests.swift; sourceTree = "<group>"; };
+		5069589CF8BDC72F78732B81 /* HeaderDemoContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeaderDemoContent.swift; sourceTree = "<group>"; };
+		5287B227F783CB2FD9E70237 /* FormFieldsUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormFieldsUITests.swift; sourceTree = "<group>"; };
+		5B40879D72344A4FAE423A89 /* TanyaAIChatService+LiveAgent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "TanyaAIChatService+LiveAgent.swift"; sourceTree = "<group>"; };
+		5BA7257DE3792194966587CA /* SandboxMutualFundPreparation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundPreparation.swift; sourceTree = "<group>"; };
+		5C3C52F7ED43388C533E00C4 /* SandboxMutualFundService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundService.swift; sourceTree = "<group>"; };
+		6081C9A17407856A6998474E /* TanyaAIUseCaseChatTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIUseCaseChatTests.swift; sourceTree = "<group>"; };
+		60D433C9F261BFF5A46CC519 /* TanyaAIEntryUseCase.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryUseCase.swift; sourceTree = "<group>"; };
+		63D7E6BEC74B0679DD062E9B /* HostWindowFixture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HostWindowFixture.swift; sourceTree = "<group>"; };
+		67434752FAF8BC42BFE65CA8 /* StartingPointUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StartingPointUITests.swift; sourceTree = "<group>"; };
+		70F016F5467020124CF25AB3 /* SheetDemoSheetContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SheetDemoSheetContent.swift; sourceTree = "<group>"; };
+		7142DF2A5E24B51B67DAF3E4 /* AppState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		721A5E731DC067AEB55077B8 /* AppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		73CFE08E037E935EBE5824CD /* FormDemoField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoField.swift; sourceTree = "<group>"; };
+		78A9CF46F8403CE91A8EEF8D /* TanyaAIInitResponseTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitResponseTests.swift; sourceTree = "<group>"; };
+		7C4ADA6831A870F437F15C24 /* SandboxMutualFundData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundData.swift; sourceTree = "<group>"; };
+		7D49E8EE27F1D4FA2ED7A2F9 /* ChatScrollUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChatScrollUITests.swift; sourceTree = "<group>"; };
+		7EC13166D6385C9ABFA3B7BE /* LiveAgentUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveAgentUITests.swift; sourceTree = "<group>"; };
+		80B6D5AFD58B38318FAE6275 /* ComposerCaretTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ComposerCaretTests.swift; sourceTree = "<group>"; };
+		87293E7FFB705704F9AC9B0D /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		89CB77857113EAF5DD51A0BA /* DetailScreenViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailScreenViewModel.swift; sourceTree = "<group>"; };
+		8A0F8E24C84D07E21146546D /* ScreenHeaderSurfaceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenHeaderSurfaceTests.swift; sourceTree = "<group>"; };
+		8D8F36E7F3973ACF31FB52A0 /* FormDemoContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoContent.swift; sourceTree = "<group>"; };
+		8D99B7B0685DA59072DCB0E6 /* SandboxCopy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxCopy.swift; sourceTree = "<group>"; };
+		90561A218193BBA895C2A155 /* MainScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainScreen.swift; sourceTree = "<group>"; };
+		90A7E27EA880DADA58CB814A /* SandboxMutualFundAccountContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundAccountContext.swift; sourceTree = "<group>"; };
+		90E6338D96B25FE973BC8AED /* SandboxOptions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxOptions.swift; sourceTree = "<group>"; };
+		91391557D84B5458CC7FD5D8 /* TanyaAISandboxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TanyaAISandboxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		995B646C13D83894FCD0897D /* TanyaAIUseCase.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIUseCase.swift; sourceTree = "<group>"; };
+		9CFD667CA71372E13F5DCE92 /* PinEntryUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinEntryUITests.swift; sourceTree = "<group>"; };
+		9D00AE2423240A7F19B0B7BF /* FormDemoModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoModel.swift; sourceTree = "<group>"; };
+		9DC5B6BBAFDEB1D96A3A60FD /* SandboxReferenceLetterService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxReferenceLetterService.swift; sourceTree = "<group>"; };
+		A21BB71A32B3733065E498E8 /* TanyaAIInitResponse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitResponse.swift; sourceTree = "<group>"; };
+		A3A42D8B219E3D13C5E1DBE1 /* MutualFundDocumentUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MutualFundDocumentUITests.swift; sourceTree = "<group>"; };
+		A41B3763A5E8BEFFA25D3095 /* TanyaAIScreenViewModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIScreenViewModelTests.swift; sourceTree = "<group>"; };
+		A54594B67D0F4CD86383178F /* TanyaAIEntryCallback.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryCallback.swift; sourceTree = "<group>"; };
+		A86F3F9698985C537EFA1020 /* HostNavigationUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HostNavigationUITests.swift; sourceTree = "<group>"; };
+		AF360BA09285C7F14A1F92D6 /* TanyaAIInitGreeting.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitGreeting.swift; sourceTree = "<group>"; };
+		B074B3B769EE64A8DDBB6B46 /* FormDemoSheetContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FormDemoSheetContent.swift; sourceTree = "<group>"; };
+		B38710B92297F5DB2E11D5E5 /* TanyaAIEntryOutput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIEntryOutput.swift; sourceTree = "<group>"; };
+		B482DABB71CC5EFE92FB0981 /* SandboxWireMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxWireMessage.swift; sourceTree = "<group>"; };
+		B804B825848671ED3D81A628 /* DetailScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailScreen.swift; sourceTree = "<group>"; };
+		BBD3CDA519124FC5DEF7B085 /* SandboxFixtureFile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxFixtureFile.swift; sourceTree = "<group>"; };
+		C01D3353879935B3EC8C6FB3 /* TanyaAICoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAICoordinator.swift; sourceTree = "<group>"; };
+		C0D2CB57653824D7511EFA65 /* SandboxGatewayFrames.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxGatewayFrames.swift; sourceTree = "<group>"; };
+		C5E28690BC0BE1FDB4B90C77 /* HostButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HostButton.swift; sourceTree = "<group>"; };
+		C5E2F3D17E63539CC2E60F84 /* SheetDemoContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SheetDemoContent.swift; sourceTree = "<group>"; };
+		C6F1C8373989C7CA7A156A29 /* SandboxHostServices.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxHostServices.swift; sourceTree = "<group>"; };
+		C708F53340935737A8B9F3F3 /* SandboxMutualFundGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundGroup.swift; sourceTree = "<group>"; };
+		C7535592DD8A80B362A15D31 /* BottomSheetStateUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BottomSheetStateUITests.swift; sourceTree = "<group>"; };
+		CAF0A2B59078C215B30083EA /* LaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		CDB109FABD7A9175211E4478 /* TanyaAIScreenViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIScreenViewModel.swift; sourceTree = "<group>"; };
+		CE649DB37D9495F0765ACD9E /* DetailCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailCoordinator.swift; sourceTree = "<group>"; };
+		D4B1DD9FA611793F10DD132F /* TanyaAIInitShortcut.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIInitShortcut.swift; sourceTree = "<group>"; };
+		D617321F9C242A1C6C46F3FA /* TanyaAIChatService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIChatService.swift; sourceTree = "<group>"; };
+		DB18464EB66FA7C0DED566B9 /* TanyaAIInitDummy.json */ = {isa = PBXFileReference; includeInIndex = 1; path = TanyaAIInitDummy.json; sourceTree = "<group>"; };
+		DC2CAC0C634605F98DC1133B /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		DC4E286BFE4646A473ED1A9D /* SandboxHostTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxHostTests.swift; sourceTree = "<group>"; };
+		E2C5D67D4044D6135D16E663 /* HeaderUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeaderUITests.swift; sourceTree = "<group>"; };
+		EB2D112DEF492996D611224B /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E72217F0389B15A203E4F4 /* NetworkUnavailableView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NetworkUnavailableView.swift; sourceTree = "<group>"; };
+		F4990657C0014170116D9B1B /* SandboxMutualFundTermsContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxMutualFundTermsContext.swift; sourceTree = "<group>"; };
+		F848C5C5CBD2E5E4BA456B03 /* TanyaAIRepository.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TanyaAIRepository.swift; sourceTree = "<group>"; };
+		F95E39037756E6920D85CF9C /* RootScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootScreen.swift; sourceTree = "<group>"; };
+		FE087C5ED8704A1A623118BC /* zh-Hans */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE3C60558F3FDD6A24D55D0B /* MutualFundUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MutualFundUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		05D8FEFD97816A98E9C75D73 /* Frameworks */ = {
+		351A56AA0378DA18E7B50AC6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DD741DCDA9BBC1A9D6C90015 /* Foundation.framework in Frameworks */,
-				D58A032DF0BDE22B948C5A78 /* TanyaAI in Frameworks */,
-				E6C33A336C0319CCE284F82B /* DesignKit in Frameworks */,
+				86329D179DDDABF548287EC4 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		74488A6619DB799171B93BC2 /* Frameworks */ = {
+		5B937B2E8E7049449FCDB48E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F804B6BFF44D05FF809B17DE /* Foundation.framework in Frameworks */,
-				8825E387318278631A476514 /* TanyaAI in Frameworks */,
-				A989BD4E90324007AB814A21 /* DesignKit in Frameworks */,
+				EA5FC2F19B169B1C01BC951B /* Foundation.framework in Frameworks */,
+				EBA4BCB39642E2AF0B93FBC7 /* TanyaAI in Frameworks */,
+				6863EDC6C7AAF92F294251F1 /* DesignKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		923769BE22E0236C0E5A3945 /* Frameworks */ = {
+		E075CC10E66D756C0E536CA3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				128C38AB618FEFBFBBE1700F /* Foundation.framework in Frameworks */,
+				A12B5256FF58305BCE401F81 /* Foundation.framework in Frameworks */,
+				F2152C770A69F8DB0A1866EC /* TanyaAI in Frameworks */,
+				A95CC5ED681F3361A843F174 /* DesignKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		2B1FD3CE35F5E43368C89828 /* Resources */ = {
+		3C7E35412964B5B2000EA20A /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				ECAAC144479830FFEA6ACDF7 /* Localizable.strings */,
-				93E514C7BDFAD12142BE8AE2 /* Fixtures */,
+				45E73F40A874D6FED1D8A3B0 /* Tanya AI Sandbox.app */,
+				3788B94D59907E924A272C85 /* TanyaAISandboxUITests.xctest */,
+				91391557D84B5458CC7FD5D8 /* TanyaAISandboxTests.xctest */,
 			);
-			name = Resources;
-			path = Resources;
+			name = Products;
 			sourceTree = "<group>";
 		};
-		2E88F1DE23AB4F8C9ED70DDD /* TanyaAI */ = {
+		3CBA858470DE2F80ADC71593 /* FormDemo */ = {
 			isa = PBXGroup;
 			children = (
-				605A944D3E131A8012299002 /* SandboxGatewayFrames.swift */,
-				9EA160D3928A74BB66E5794F /* SandboxHostServices.swift */,
-				4F60DD40051A0889805FAD88 /* SandboxMutualFundAccountContext.swift */,
-				95239D7F2A49C66D4E90053D /* SandboxMutualFundData.swift */,
-				0D8D61F693CF9D96C1B265B8 /* SandboxMutualFundDetailContext.swift */,
-				762FB65676A3D5942F7B7FF9 /* SandboxMutualFundGroup.swift */,
-				CFD38E65358D53E9DF055FC8 /* SandboxMutualFundPreparation.swift */,
-				98F1CCA554881AA0DAA07AC9 /* SandboxMutualFundService.swift */,
-				2CCF23C7A5E54C20A9252FE0 /* SandboxMutualFundTermsContext.swift */,
-				441E0E86AF4B2067C12FFE3F /* SandboxReferenceLetterService.swift */,
-				79858C17DF32C92D26DCB40C /* SandboxStreamRequest.swift */,
-				8D1F4FAC29185CD60DB134AA /* SandboxWireMessage.swift */,
-				6B0EE981C8BBD910EEC00FC1 /* TanyaAIChatService+LiveAgent.swift */,
-				61AF824D354A1942D2463ADC /* TanyaAIChatService.swift */,
-				5973DC4C21D2EEFFE6905788 /* TanyaAICoordinator.swift */,
-				F0DB05E2ADCF98A7F231FC0B /* TanyaAIDestination.swift */,
-				5634C9B7138FB9A97E3241A3 /* TanyaAIEntryCallback.swift */,
-				7E0EC96E8C5DBCC07D01A7AA /* TanyaAIEntryOutput.swift */,
-				CD7D8A7590E238FEEA000997 /* TanyaAIEntryUseCase.swift */,
-				30CE5B9FC55A055BA6DC4E69 /* TanyaAIInitData.swift */,
-				E924C71AF5313E25DD6DCFFF /* TanyaAIInitGreeting.swift */,
-				C397B9269568221FC36FA0C2 /* TanyaAIInitResponse.swift */,
-				62BF35489731207461368415 /* TanyaAIInitShortcut.swift */,
-				48BA47D37D7FB4A6A6FF7207 /* TanyaAIInput.swift */,
-				08AC41ECE3959A4E7889104B /* TanyaAIRepository.swift */,
-				FE65CB53447E3E5F2AE315CA /* TanyaAIScreen.swift */,
-				0C492FFA8658574D2E15758A /* TanyaAIScreenViewModel.swift */,
-				F5518807632017D21FFC6D30 /* TanyaAIUseCase+Chat.swift */,
-				BC7A1F0310D102610DB2F66A /* TanyaAIUseCase.swift */,
-			);
-			name = TanyaAI;
-			path = TanyaAI;
-			sourceTree = "<group>";
-		};
-		34555B67F0DDA6C31463F8F3 /* FormDemo */ = {
-			isa = PBXGroup;
-			children = (
-				DD8AD5927D7161AC90B59CBA /* FormDemoContent.swift */,
-				BC7F5B3598BA4F3CEEBABE3B /* FormDemoField.swift */,
-				B72D8CE4F445EFD6DE566A65 /* FormDemoModel.swift */,
-				FCD6AD76FC58256AFEBD22B4 /* FormDemoSheet.swift */,
-				DD494556CC006C18BA5751BE /* FormDemoSheetContent.swift */,
+				8D8F36E7F3973ACF31FB52A0 /* FormDemoContent.swift */,
+				73CFE08E037E935EBE5824CD /* FormDemoField.swift */,
+				9D00AE2423240A7F19B0B7BF /* FormDemoModel.swift */,
+				36370F5AA7E06C65C5B7BC5D /* FormDemoSheet.swift */,
+				B074B3B769EE64A8DDBB6B46 /* FormDemoSheetContent.swift */,
 			);
 			name = FormDemo;
 			path = FormDemo;
 			sourceTree = "<group>";
 		};
-		66C557FABE6369E83E1A5E1E /* Products */ = {
+		40556DF41DCC2940670F151E /* TanyaAISandboxUITests */ = {
 			isa = PBXGroup;
 			children = (
-				6637BF3AF40192E647C5C4D2 /* Tanya AI Sandbox.app */,
-				A355077789CA5018F56C77EE /* TanyaAISandboxUITests.xctest */,
-				85CDA7F3BAE53AA3EFD21EBA /* TanyaAISandboxTests.xctest */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		68F55BDDFB8885F845781E86 /* TanyaAISandboxTests */ = {
-			isa = PBXGroup;
-			children = (
-				6738C1AB2BA1E27F5C8628AD /* AsyncWait.swift */,
-				970DF068879F4D35DD82BD5F /* CardSurfaceTests.swift */,
-				544C97CFAA8F2D6C4DD9EBA2 /* ComposerActionTests.swift */,
-				C8D2C6BC5B66F0B38B511714 /* ComposerCaretTests.swift */,
-				EB6E24BB4A90B8E522938DB4 /* HostWindowFixture.swift */,
-				D545E2FC081624E8F53DCEDD /* SandboxCopyTests.swift */,
-				C2F60BBDF20CE119F68D0316 /* SandboxHostTests.swift */,
-				5C4129EF37CC26D8B94AA9AB /* ScreenHeaderSurfaceTests.swift */,
-				DBD641D23A660F94B2B0E0D9 /* ScreenScaffoldTests.swift */,
-				2C953C0DCA049FBF194EB5FF /* TanyaAIEntryUseCaseTests.swift */,
-				5FE9C8A55A22DB5080E33C4E /* TanyaAIInitResponseTests.swift */,
-				7AE0C13769FF63E57EC9233B /* TanyaAIScreenViewModelTests.swift */,
-				1A5C0D60D92EBAD238D31401 /* TanyaAIUseCaseChatTests.swift */,
-				5186CA2DA2E887037E4CEC7F /* TanyaAIUseCaseTests.swift */,
-			);
-			name = TanyaAISandboxTests;
-			path = TanyaAISandboxTests;
-			sourceTree = "<group>";
-		};
-		705D692DFD1FCC789ABDD736 /* Main */ = {
-			isa = PBXGroup;
-			children = (
-				CF14FECDAA98CF9C4AF57FA7 /* MainCoordinator.swift */,
-				742E54E9B4773C7273AEF90D /* MainScreen.swift */,
-				800E43E2D2E1D5E6295B0C18 /* MainScreenViewModel.swift */,
-			);
-			name = Main;
-			path = Main;
-			sourceTree = "<group>";
-		};
-		74850663D33763B061A73724 /* Detail */ = {
-			isa = PBXGroup;
-			children = (
-				648368249E3EE6A23B43F8DA /* DetailCoordinator.swift */,
-				217B8AADA33515C9357E45AF /* DetailDestination.swift */,
-				0939FAF003FF5345461FDBAC /* DetailScreen.swift */,
-				F600AFBDDEB355CD548105A1 /* DetailScreenViewModel.swift */,
-			);
-			name = Detail;
-			path = Detail;
-			sourceTree = "<group>";
-		};
-		8C521568C0670EA8A2373556 /* TanyaAISandboxApp */ = {
-			isa = PBXGroup;
-			children = (
-				28337CA3139A120E3C748D7F /* AppDelegate.swift */,
-				74850663D33763B061A73724 /* Detail */,
-				34555B67F0DDA6C31463F8F3 /* FormDemo */,
-				53C5130B27804936A6568389 /* HeaderDemoContent.swift */,
-				B82C7A4295FC9EDBCAA33638 /* Host */,
-				705D692DFD1FCC789ABDD736 /* Main */,
-				E030D33095CCCAFE2BA65D1E /* SandboxCopy.swift */,
-				E470DD769CD1D336ABC056FB /* SandboxFixtureFile.swift */,
-				F53CCBA754B4203D439668C0 /* SandboxOptions.swift */,
-				36AD44F24F672DD1C4A59864 /* SceneDelegate.swift */,
-				6CB3FC4309AE63E2640ADBB4 /* SheetDemoContent.swift */,
-				B77F3C195EFA5410399F5289 /* SheetDemoSheetContent.swift */,
-				2E88F1DE23AB4F8C9ED70DDD /* TanyaAI */,
-				9EA0E4931FE091EE9702A001 /* Info.plist */,
-				2B5FCF111405AA7C1050ECB9 /* LaunchScreen.storyboard */,
-				2B1FD3CE35F5E43368C89828 /* Resources */,
-			);
-			name = TanyaAISandboxApp;
-			path = TanyaAISandboxApp;
-			sourceTree = "<group>";
-		};
-		93E514C7BDFAD12142BE8AE2 /* Fixtures */ = {
-			isa = PBXGroup;
-			children = (
-				F89B67DF65B435A41DDFDDA7 /* TanyaAIHistoryDummy.json */,
-				165E41D25B1D79568F2F6F43 /* TanyaAIInitDummy.json */,
-			);
-			name = Fixtures;
-			path = Fixtures;
-			sourceTree = "<group>";
-		};
-		A46BFA8C78DD07D60E44DD5B /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				4714AEB6CB530F329A5CEABB /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
-		A8B4F8AB8CCBD0503D81E161 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				A46BFA8C78DD07D60E44DD5B /* iOS */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		B82C7A4295FC9EDBCAA33638 /* Host */ = {
-			isa = PBXGroup;
-			children = (
-				6EE3D3971B0B2CA548EBBE62 /* AppState.swift */,
-				88BFD132E3C5AE0BB36DBE0F /* BaseCallback.swift */,
-				6D059FF4A21A38E28DB010E2 /* HostButton.swift */,
-				481184F581DEE69066E8B98A /* NetworkUnavailableView.swift */,
-				43EC89ED172685EBFC958F3B /* PreloginScreen.swift */,
-				9376C4921688A9546704099C /* RootScreen.swift */,
-				F9C34344A44397559232048F /* Screen.swift */,
-				0A20EB83F68BFF08AAA64BB1 /* ScreenContent.swift */,
-				C4AD2C307CB93428472C11D8 /* ScreenContentViewModel.swift */,
-				C9297AE37EB09974AF679478 /* UINavigationController+PopGesture.swift */,
-			);
-			name = Host;
-			path = Host;
-			sourceTree = "<group>";
-		};
-		EE49158EFC9A24280A2903F0 = {
-			isa = PBXGroup;
-			children = (
-				66C557FABE6369E83E1A5E1E /* Products */,
-				A8B4F8AB8CCBD0503D81E161 /* Frameworks */,
-				8C521568C0670EA8A2373556 /* TanyaAISandboxApp */,
-				F7EF0E3FB2AD185B2E1C88C4 /* TanyaAISandboxUITests */,
-				68F55BDDFB8885F845781E86 /* TanyaAISandboxTests */,
-			);
-			sourceTree = "<group>";
-		};
-		F7EF0E3FB2AD185B2E1C88C4 /* TanyaAISandboxUITests */ = {
-			isa = PBXGroup;
-			children = (
-				D38B6048C5BBDC06240FD0A3 /* BottomSheetStateUITests.swift */,
-				08842B32FB5F71C6E5669F99 /* BottomSheetUITests.swift */,
-				D996CB42E4C68F495FDBBAF4 /* ChatScrollUITests.swift */,
-				5F218C323AFE6F16870329D7 /* FormComponentsUITests.swift */,
-				4F8BCE26CE0622289E2E9F32 /* FormFieldsUITests.swift */,
-				5CE392E41B6870AAC8E705BE /* HeaderUITests.swift */,
-				E239488A9F058C3BD8DD70D4 /* HostNavigationUITests.swift */,
-				0E51B18E552CF8981FE5D335 /* LiveAgentUITests.swift */,
-				CE4270507D437CE6E0A427A8 /* MutualFundUITests.swift */,
-				7B869DA5A3B097488211DB8D /* PinEntryUITests.swift */,
-				A9979EC1A8A61A72DCA48D1A /* StartingPointUITests.swift */,
-				B00F98ABF1DA1A73354B10A1 /* WelcomeUITests.swift */,
+				C7535592DD8A80B362A15D31 /* BottomSheetStateUITests.swift */,
+				4FD3F0EC696C8A4B053D034E /* BottomSheetUITests.swift */,
+				7D49E8EE27F1D4FA2ED7A2F9 /* ChatScrollUITests.swift */,
+				21452720E80426F22645EF96 /* FormComponentsUITests.swift */,
+				5287B227F783CB2FD9E70237 /* FormFieldsUITests.swift */,
+				E2C5D67D4044D6135D16E663 /* HeaderUITests.swift */,
+				A86F3F9698985C537EFA1020 /* HostNavigationUITests.swift */,
+				7EC13166D6385C9ABFA3B7BE /* LiveAgentUITests.swift */,
+				A3A42D8B219E3D13C5E1DBE1 /* MutualFundDocumentUITests.swift */,
+				FE3C60558F3FDD6A24D55D0B /* MutualFundUITests.swift */,
+				9CFD667CA71372E13F5DCE92 /* PinEntryUITests.swift */,
+				67434752FAF8BC42BFE65CA8 /* StartingPointUITests.swift */,
+				27BED31D100040193EC1B371 /* WelcomeUITests.swift */,
 			);
 			name = TanyaAISandboxUITests;
 			path = TanyaAISandboxUITests;
 			sourceTree = "<group>";
 		};
+		4D62E368D6B8693E19228864 /* TanyaAI */ = {
+			isa = PBXGroup;
+			children = (
+				0A7D10FC09FA2ADA010D5205 /* SandboxDocumentPDF.swift */,
+				C0D2CB57653824D7511EFA65 /* SandboxGatewayFrames.swift */,
+				C6F1C8373989C7CA7A156A29 /* SandboxHostServices.swift */,
+				90A7E27EA880DADA58CB814A /* SandboxMutualFundAccountContext.swift */,
+				7C4ADA6831A870F437F15C24 /* SandboxMutualFundData.swift */,
+				121E44B0208FD64D64EBBF59 /* SandboxMutualFundDetailContext.swift */,
+				C708F53340935737A8B9F3F3 /* SandboxMutualFundGroup.swift */,
+				5BA7257DE3792194966587CA /* SandboxMutualFundPreparation.swift */,
+				5C3C52F7ED43388C533E00C4 /* SandboxMutualFundService.swift */,
+				F4990657C0014170116D9B1B /* SandboxMutualFundTermsContext.swift */,
+				9DC5B6BBAFDEB1D96A3A60FD /* SandboxReferenceLetterService.swift */,
+				2363577A624837EF2A24579A /* SandboxStreamRequest.swift */,
+				B482DABB71CC5EFE92FB0981 /* SandboxWireMessage.swift */,
+				5B40879D72344A4FAE423A89 /* TanyaAIChatService+LiveAgent.swift */,
+				D617321F9C242A1C6C46F3FA /* TanyaAIChatService.swift */,
+				C01D3353879935B3EC8C6FB3 /* TanyaAICoordinator.swift */,
+				441E8B461CA17988300B8908 /* TanyaAIDestination.swift */,
+				A54594B67D0F4CD86383178F /* TanyaAIEntryCallback.swift */,
+				B38710B92297F5DB2E11D5E5 /* TanyaAIEntryOutput.swift */,
+				60D433C9F261BFF5A46CC519 /* TanyaAIEntryUseCase.swift */,
+				2DEA1037A95DA75F4DF5E554 /* TanyaAIInitData.swift */,
+				AF360BA09285C7F14A1F92D6 /* TanyaAIInitGreeting.swift */,
+				A21BB71A32B3733065E498E8 /* TanyaAIInitResponse.swift */,
+				D4B1DD9FA611793F10DD132F /* TanyaAIInitShortcut.swift */,
+				097EE59CBA78CF6DDD270B08 /* TanyaAIInput.swift */,
+				F848C5C5CBD2E5E4BA456B03 /* TanyaAIRepository.swift */,
+				4D4232742C815C72EFA038AA /* TanyaAIScreen.swift */,
+				CDB109FABD7A9175211E4478 /* TanyaAIScreenViewModel.swift */,
+				1036DF8D846BF0E674465120 /* TanyaAIUseCase+Chat.swift */,
+				995B646C13D83894FCD0897D /* TanyaAIUseCase.swift */,
+			);
+			name = TanyaAI;
+			path = TanyaAI;
+			sourceTree = "<group>";
+		};
+		6C836C5B6B4E1BF98C76226D /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				1E380EB19AFD5C27F69A36BB /* MainCoordinator.swift */,
+				90561A218193BBA895C2A155 /* MainScreen.swift */,
+				234E7C7C65ED36F46EAFC239 /* MainScreenViewModel.swift */,
+			);
+			name = Main;
+			path = Main;
+			sourceTree = "<group>";
+		};
+		822F902789E0817879614C71 /* Host */ = {
+			isa = PBXGroup;
+			children = (
+				7142DF2A5E24B51B67DAF3E4 /* AppState.swift */,
+				1123DE2E632A773D565A3698 /* BaseCallback.swift */,
+				C5E28690BC0BE1FDB4B90C77 /* HostButton.swift */,
+				F1E72217F0389B15A203E4F4 /* NetworkUnavailableView.swift */,
+				4BDCBFD9BCFCADCE40A1A2EA /* PreloginScreen.swift */,
+				F95E39037756E6920D85CF9C /* RootScreen.swift */,
+				49F2CAD27C9C393A169C3755 /* Screen.swift */,
+				05006F41A9DA5A5D76C4555B /* ScreenContent.swift */,
+				39BDD68D71F8A1415BED8F10 /* ScreenContentViewModel.swift */,
+				0AFAAB2EEE2BA8FF6ED5DC77 /* UINavigationController+PopGesture.swift */,
+			);
+			name = Host;
+			path = Host;
+			sourceTree = "<group>";
+		};
+		8312A7FD6C4D47892BB01597 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				1DB32480DA8029EB72BB456B /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		8D90B84A755D2A0CB9F87CF5 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8312A7FD6C4D47892BB01597 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		95E9C8ACED195797255ABC06 /* TanyaAISandboxApp */ = {
+			isa = PBXGroup;
+			children = (
+				721A5E731DC067AEB55077B8 /* AppDelegate.swift */,
+				FBF19FC48C4E3B8D8DA31588 /* Detail */,
+				3CBA858470DE2F80ADC71593 /* FormDemo */,
+				5069589CF8BDC72F78732B81 /* HeaderDemoContent.swift */,
+				822F902789E0817879614C71 /* Host */,
+				6C836C5B6B4E1BF98C76226D /* Main */,
+				8D99B7B0685DA59072DCB0E6 /* SandboxCopy.swift */,
+				BBD3CDA519124FC5DEF7B085 /* SandboxFixtureFile.swift */,
+				90E6338D96B25FE973BC8AED /* SandboxOptions.swift */,
+				DC2CAC0C634605F98DC1133B /* SceneDelegate.swift */,
+				C5E2F3D17E63539CC2E60F84 /* SheetDemoContent.swift */,
+				70F016F5467020124CF25AB3 /* SheetDemoSheetContent.swift */,
+				4D62E368D6B8693E19228864 /* TanyaAI */,
+				87293E7FFB705704F9AC9B0D /* Info.plist */,
+				CAF0A2B59078C215B30083EA /* LaunchScreen.storyboard */,
+				A8CDFD152FC7246758C8F364 /* Resources */,
+			);
+			name = TanyaAISandboxApp;
+			path = TanyaAISandboxApp;
+			sourceTree = "<group>";
+		};
+		9DA1AFAEEE52C594C85359E0 /* TanyaAISandboxTests */ = {
+			isa = PBXGroup;
+			children = (
+				364A4CC282E45BCD325F7F92 /* AsyncWait.swift */,
+				1F27BF5C4F1358A16687683F /* CardSurfaceTests.swift */,
+				1289B02A17C295C5C66F9CC5 /* ComposerActionTests.swift */,
+				80B6D5AFD58B38318FAE6275 /* ComposerCaretTests.swift */,
+				63D7E6BEC74B0679DD062E9B /* HostWindowFixture.swift */,
+				22E9DB835EB3CAAEF22D3DD8 /* SandboxCopyTests.swift */,
+				DC4E286BFE4646A473ED1A9D /* SandboxHostTests.swift */,
+				8A0F8E24C84D07E21146546D /* ScreenHeaderSurfaceTests.swift */,
+				10D960A54441E8D41C953B73 /* ScreenScaffoldTests.swift */,
+				4670F21D07ED7CD755A2571E /* TanyaAIEntryUseCaseTests.swift */,
+				78A9CF46F8403CE91A8EEF8D /* TanyaAIInitResponseTests.swift */,
+				A41B3763A5E8BEFFA25D3095 /* TanyaAIScreenViewModelTests.swift */,
+				6081C9A17407856A6998474E /* TanyaAIUseCaseChatTests.swift */,
+				02B4D4B34054DED3FAED4C30 /* TanyaAIUseCaseTests.swift */,
+			);
+			name = TanyaAISandboxTests;
+			path = TanyaAISandboxTests;
+			sourceTree = "<group>";
+		};
+		A8CDFD152FC7246758C8F364 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				75164951FD545AB61DF206EE /* Localizable.strings */,
+				D4B55DCC63D54B4EC7F8A637 /* Fixtures */,
+			);
+			name = Resources;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D4B55DCC63D54B4EC7F8A637 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				080386B31EEAB4EC58B7A220 /* TanyaAIHistoryDummy.json */,
+				DB18464EB66FA7C0DED566B9 /* TanyaAIInitDummy.json */,
+			);
+			name = Fixtures;
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		D9640088D4113B7B847B9428 = {
+			isa = PBXGroup;
+			children = (
+				3C7E35412964B5B2000EA20A /* Products */,
+				8D90B84A755D2A0CB9F87CF5 /* Frameworks */,
+				95E9C8ACED195797255ABC06 /* TanyaAISandboxApp */,
+				40556DF41DCC2940670F151E /* TanyaAISandboxUITests */,
+				9DA1AFAEEE52C594C85359E0 /* TanyaAISandboxTests */,
+			);
+			sourceTree = "<group>";
+		};
+		FBF19FC48C4E3B8D8DA31588 /* Detail */ = {
+			isa = PBXGroup;
+			children = (
+				CE649DB37D9495F0765ACD9E /* DetailCoordinator.swift */,
+				04F094E83532005BAAAFE95C /* DetailDestination.swift */,
+				B804B825848671ED3D81A628 /* DetailScreen.swift */,
+				89CB77857113EAF5DD51A0BA /* DetailScreenViewModel.swift */,
+			);
+			name = Detail;
+			path = Detail;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		57F1EA727CE6DAE71AD4C08E /* TanyaAISandboxUITests */ = {
+		0271CE05B67E10EA1C57A5E1 /* TanyaAISandbox */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 122383DE4025BA3074F4C6AC /* Build configuration list for PBXNativeTarget "TanyaAISandboxUITests" */;
+			buildConfigurationList = 736BBAACA966DC32EA0602E1 /* Build configuration list for PBXNativeTarget "TanyaAISandbox" */;
 			buildPhases = (
-				D7909B0B54F018B2AD789E59 /* Sources */,
-				923769BE22E0236C0E5A3945 /* Frameworks */,
-				B41F9A6090E7FBEB15927E90 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				43D3BEB98A863421B80D2488 /* PBXTargetDependency */,
-			);
-			name = TanyaAISandboxUITests;
-			productName = TanyaAISandboxUITests;
-			productReference = A355077789CA5018F56C77EE /* TanyaAISandboxUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
-		91A6F09F9B2AE7E6CE9AD396 /* TanyaAISandboxTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 3CCAC5462B1DBD90ABC0CB34 /* Build configuration list for PBXNativeTarget "TanyaAISandboxTests" */;
-			buildPhases = (
-				FF2EB7FCB462A624EBA8AF5B /* Sources */,
-				74488A6619DB799171B93BC2 /* Frameworks */,
-				F1A91FE83C5094A217045CA6 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				9D186C9E9138B9E034165E0A /* PBXTargetDependency */,
-			);
-			name = TanyaAISandboxTests;
-			packageProductDependencies = (
-				1C902706AF42A03207E38B97 /* TanyaAI */,
-				2D9A2E41D277E473EBC09BF2 /* DesignKit */,
-			);
-			productName = TanyaAISandboxTests;
-			productReference = 85CDA7F3BAE53AA3EFD21EBA /* TanyaAISandboxTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		9BF23DC63CA09C1D8BD6EB49 /* TanyaAISandbox */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = AF01A8AB8D858F87A5FC7E13 /* Build configuration list for PBXNativeTarget "TanyaAISandbox" */;
-			buildPhases = (
-				E7D87BAF62D5C9B584651997 /* Sources */,
-				05D8FEFD97816A98E9C75D73 /* Frameworks */,
-				69C0D704125CB8A4D9CCEDE8 /* Resources */,
+				17A42150FBC85D386801826D /* Sources */,
+				5B937B2E8E7049449FCDB48E /* Frameworks */,
+				EEBC5EFB2B5666EC02E315A4 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -524,23 +490,63 @@
 			);
 			name = TanyaAISandbox;
 			packageProductDependencies = (
-				B58813AE6706DE8A257C0705 /* TanyaAI */,
-				2F69ED3DA572950E9FD40A27 /* DesignKit */,
+				ECD6F48D33A67BD89CA177EF /* TanyaAI */,
+				9B32918563BD239D59FF7E3D /* DesignKit */,
 			);
 			productName = TanyaAISandbox;
-			productReference = 6637BF3AF40192E647C5C4D2 /* Tanya AI Sandbox.app */;
+			productReference = 45E73F40A874D6FED1D8A3B0 /* Tanya AI Sandbox.app */;
 			productType = "com.apple.product-type.application";
+		};
+		90D56A78257D50ABBD5ABDBD /* TanyaAISandboxUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CF159666F1E52BE4A7B4BE31 /* Build configuration list for PBXNativeTarget "TanyaAISandboxUITests" */;
+			buildPhases = (
+				C470135649C9EE41000A3412 /* Sources */,
+				351A56AA0378DA18E7B50AC6 /* Frameworks */,
+				12E04883B75F6FC7009364B5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA8508BCAD7C0FB6F34C0D3A /* PBXTargetDependency */,
+			);
+			name = TanyaAISandboxUITests;
+			productName = TanyaAISandboxUITests;
+			productReference = 3788B94D59907E924A272C85 /* TanyaAISandboxUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		D372D5CC5EFDEE5DDA6AC366 /* TanyaAISandboxTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F7380D8F5E1DDFC7DF64FE5 /* Build configuration list for PBXNativeTarget "TanyaAISandboxTests" */;
+			buildPhases = (
+				428744C90C6A1567902384FE /* Sources */,
+				E075CC10E66D756C0E536CA3 /* Frameworks */,
+				8406FA44B2F1DEA6E425B65C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				771B9F719A100B79B6904C6E /* PBXTargetDependency */,
+			);
+			name = TanyaAISandboxTests;
+			packageProductDependencies = (
+				CB5DA469B2D3E3AEB2373A85 /* TanyaAI */,
+				AA9E5E849193C328C7C54677 /* DesignKit */,
+			);
+			productName = TanyaAISandboxTests;
+			productReference = 91391557D84B5458CC7FD5D8 /* TanyaAISandboxTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		956D95DDA2C3E755EDB53857 /* Project object */ = {
+		D01E3CEB6C300D6084DC9940 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 2660;
 				LastUpgradeCheck = 2660;
 			};
-			buildConfigurationList = 10326539F110DE88AEAEFE0A /* Build configuration list for PBXProject "TanyaAISandbox" */;
+			buildConfigurationList = CC930F10E410D7F8ECF322FB /* Build configuration list for PBXProject "TanyaAISandbox" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -550,183 +556,185 @@
 				"zh-Hans",
 				Base,
 			);
-			mainGroup = EE49158EFC9A24280A2903F0;
+			mainGroup = D9640088D4113B7B847B9428;
 			minimizedProjectReferenceProxies = 0;
 			packageReferences = (
-				9162D838D1D29294CB4F0748 /* XCLocalSwiftPackageReference "TanyaAI" */,
-				89DEC66289BFCF05CED2DCF1 /* XCLocalSwiftPackageReference "DesignKit" */,
+				7B85619B2C8C730EA4ABFBA1 /* XCLocalSwiftPackageReference "TanyaAI" */,
+				640F9CFEBB8522E82C264835 /* XCLocalSwiftPackageReference "DesignKit" */,
 			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 66C557FABE6369E83E1A5E1E /* Products */;
+			productRefGroup = 3C7E35412964B5B2000EA20A /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				9BF23DC63CA09C1D8BD6EB49 /* TanyaAISandbox */,
-				57F1EA727CE6DAE71AD4C08E /* TanyaAISandboxUITests */,
-				91A6F09F9B2AE7E6CE9AD396 /* TanyaAISandboxTests */,
+				0271CE05B67E10EA1C57A5E1 /* TanyaAISandbox */,
+				90D56A78257D50ABBD5ABDBD /* TanyaAISandboxUITests */,
+				D372D5CC5EFDEE5DDA6AC366 /* TanyaAISandboxTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		69C0D704125CB8A4D9CCEDE8 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				E5C4B55178055F6E79210E40 /* LaunchScreen.storyboard in Resources */,
-				50EE2A6A20FA606E3B3A1FC3 /* Localizable.strings in Resources */,
-				069E2873080376B6C91730F8 /* TanyaAIHistoryDummy.json in Resources */,
-				9AA62CFAFE87128E45A10749 /* TanyaAIInitDummy.json in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B41F9A6090E7FBEB15927E90 /* Resources */ = {
+		12E04883B75F6FC7009364B5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		F1A91FE83C5094A217045CA6 /* Resources */ = {
+		8406FA44B2F1DEA6E425B65C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EEBC5EFB2B5666EC02E315A4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4FEF2AFA501FFB4F61FF082 /* LaunchScreen.storyboard in Resources */,
+				CA5FC3776B813768D2E4BCBD /* Localizable.strings in Resources */,
+				8B4509989C53678BA642D332 /* TanyaAIHistoryDummy.json in Resources */,
+				94199D0D7D2135A2BE92BEBF /* TanyaAIInitDummy.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		D7909B0B54F018B2AD789E59 /* Sources */ = {
+		17A42150FBC85D386801826D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				370E3181B900654BCBC2DD8A /* BottomSheetStateUITests.swift in Sources */,
-				3A82585A1C90413CAB4DA44F /* BottomSheetUITests.swift in Sources */,
-				CDA6EAA57F5A2C8E4C722C8E /* ChatScrollUITests.swift in Sources */,
-				2C8878DA7F25F77FDEB4CEC3 /* FormComponentsUITests.swift in Sources */,
-				851526DC499CD51B715C5FB3 /* FormFieldsUITests.swift in Sources */,
-				3FA40F3B9B53F1A3A72F3306 /* HeaderUITests.swift in Sources */,
-				BF5C6E0A814A59D1991E9425 /* HostNavigationUITests.swift in Sources */,
-				B2F9DC0A4ACDA15229F351B9 /* LiveAgentUITests.swift in Sources */,
-				B053B3E6FEE172B99E32F52A /* MutualFundUITests.swift in Sources */,
-				4D9674B7E270B71F5AAC19BA /* PinEntryUITests.swift in Sources */,
-				B1863DE7C6779B067DB9CE72 /* StartingPointUITests.swift in Sources */,
-				BEDEDB7CC3F23BBA74EC43DF /* WelcomeUITests.swift in Sources */,
+				B7AB9BCB2FD0D02A643518FA /* AppDelegate.swift in Sources */,
+				8431FC5AF3585C16B96BC1F6 /* DetailCoordinator.swift in Sources */,
+				CD0ECCFBB7BC9AD6DDD132E1 /* DetailDestination.swift in Sources */,
+				A4B6370FF66310610FF89CCE /* DetailScreen.swift in Sources */,
+				7F1FFE86D99EBCCE746BE342 /* DetailScreenViewModel.swift in Sources */,
+				84626C64F63BDBF46F8A0324 /* FormDemoContent.swift in Sources */,
+				E9C4A5E7AB8FEBF857BE0D18 /* FormDemoField.swift in Sources */,
+				F6DB2B2682F0E03E5A1FCED5 /* FormDemoModel.swift in Sources */,
+				F78EE35643B1566B7F0BC2B9 /* FormDemoSheet.swift in Sources */,
+				D7CB871E0E5FDF8AFC6625A9 /* FormDemoSheetContent.swift in Sources */,
+				0B4F54B80EF43F8EAEA6CEC0 /* HeaderDemoContent.swift in Sources */,
+				6A92CF5DEB277FCC7083ADAE /* AppState.swift in Sources */,
+				675658BA58F8D492845697B8 /* BaseCallback.swift in Sources */,
+				275F9F4B3CBD89AC9E693096 /* HostButton.swift in Sources */,
+				E146754664A5838AB48C40CF /* NetworkUnavailableView.swift in Sources */,
+				489EAEC7C83566FE6796AEA7 /* PreloginScreen.swift in Sources */,
+				1AFEAA2B2CEFAB1C8225D852 /* RootScreen.swift in Sources */,
+				471B1DBE980D8A006E8B29F1 /* Screen.swift in Sources */,
+				14D70219DF54449234063391 /* ScreenContent.swift in Sources */,
+				49948F277EA3CCFD1ECB400F /* ScreenContentViewModel.swift in Sources */,
+				47992EFD9AA8C54BEBEFA479 /* UINavigationController+PopGesture.swift in Sources */,
+				EEF809F4416DD442B0F1307D /* MainCoordinator.swift in Sources */,
+				7D44C84BEDA656EA3FF30B04 /* MainScreen.swift in Sources */,
+				CB7AB95CF96DB8C5DFF78C70 /* MainScreenViewModel.swift in Sources */,
+				E21E184AF18DD9B391E4E3BF /* SandboxCopy.swift in Sources */,
+				9307F8BE4A01BD367F5A2EF2 /* SandboxFixtureFile.swift in Sources */,
+				243F14E7AC314C2BBF9C68D2 /* SandboxOptions.swift in Sources */,
+				80CDD349C18943C15DF17B90 /* SceneDelegate.swift in Sources */,
+				501A2A49D507F309118916E9 /* SheetDemoContent.swift in Sources */,
+				88714F0DF4BFDCA84E8D6F7C /* SheetDemoSheetContent.swift in Sources */,
+				3B81C04979B4BA75AF8C4901 /* SandboxDocumentPDF.swift in Sources */,
+				6185483244BAFAE35B2439D7 /* SandboxGatewayFrames.swift in Sources */,
+				43E8DA9C74EE90EC63C6173F /* SandboxHostServices.swift in Sources */,
+				FAADAD1AE9AA965941B7A76C /* SandboxMutualFundAccountContext.swift in Sources */,
+				7713C5E181C7F260ABFB4395 /* SandboxMutualFundData.swift in Sources */,
+				4A9C893A93B0E44152303515 /* SandboxMutualFundDetailContext.swift in Sources */,
+				719D537F201BA08F8EE88DDC /* SandboxMutualFundGroup.swift in Sources */,
+				D0A120FA8905F430FDF2B4E9 /* SandboxMutualFundPreparation.swift in Sources */,
+				74B704525B32A80878B1DE6F /* SandboxMutualFundService.swift in Sources */,
+				845709A7DEA806AA922663BF /* SandboxMutualFundTermsContext.swift in Sources */,
+				AB8E4E305D30171DCE06765D /* SandboxReferenceLetterService.swift in Sources */,
+				5D3BCB72D6E610CA05325F6E /* SandboxStreamRequest.swift in Sources */,
+				C1EC0FD77064453F958BC3B2 /* SandboxWireMessage.swift in Sources */,
+				54ACF83DB230351187C08C20 /* TanyaAIChatService+LiveAgent.swift in Sources */,
+				8842302B8FA2F5590B5ED2C4 /* TanyaAIChatService.swift in Sources */,
+				B45CAEB50B5CC1BD001453DC /* TanyaAICoordinator.swift in Sources */,
+				8E3E000DB8F67C6E4DEC35A1 /* TanyaAIDestination.swift in Sources */,
+				0265BC9D3B3852E8C7D51BF8 /* TanyaAIEntryCallback.swift in Sources */,
+				FB773583C22F9535F05CC7D7 /* TanyaAIEntryOutput.swift in Sources */,
+				08D90F0B44663351AD47C507 /* TanyaAIEntryUseCase.swift in Sources */,
+				789A5384E5608834601B0747 /* TanyaAIInitData.swift in Sources */,
+				2F8344F38F8E6DCA3743AF89 /* TanyaAIInitGreeting.swift in Sources */,
+				E7B1A8518832FC1A4C1EF46B /* TanyaAIInitResponse.swift in Sources */,
+				507B1EE16E23DC5C810F0AC9 /* TanyaAIInitShortcut.swift in Sources */,
+				CFE1F5A0ACA4DF4F8FD519D3 /* TanyaAIInput.swift in Sources */,
+				1136B0D909BE478ECE1CF192 /* TanyaAIRepository.swift in Sources */,
+				164810F5B110A5D19DC354DF /* TanyaAIScreen.swift in Sources */,
+				143C039A7854833DFCEE7AB6 /* TanyaAIScreenViewModel.swift in Sources */,
+				EED208B7FC7DC778D3CB60E9 /* TanyaAIUseCase+Chat.swift in Sources */,
+				596C03BB267FA45D5BC32EE6 /* TanyaAIUseCase.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E7D87BAF62D5C9B584651997 /* Sources */ = {
+		428744C90C6A1567902384FE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CB206F74DBC76CCF9DDBEE16 /* AppDelegate.swift in Sources */,
-				7C436EE8381A1F86B88E08BD /* DetailCoordinator.swift in Sources */,
-				27504A9545A5A3B3FA3E50F6 /* DetailDestination.swift in Sources */,
-				8A432C146C4BD26218D7AB3E /* DetailScreen.swift in Sources */,
-				A03B017E81A57DA990678A03 /* DetailScreenViewModel.swift in Sources */,
-				B08B3891F6EBC83ADFAF043B /* FormDemoContent.swift in Sources */,
-				7B982D4F64D423D90F6BAAE1 /* FormDemoField.swift in Sources */,
-				5B347CAEE7E3371E23583601 /* FormDemoModel.swift in Sources */,
-				35E125F2962276D18E7C194D /* FormDemoSheet.swift in Sources */,
-				09FAEFE637D1D746DE979C88 /* FormDemoSheetContent.swift in Sources */,
-				692015DDFB3B98F504FAA17A /* HeaderDemoContent.swift in Sources */,
-				2B90BBB4810A01995D86223D /* AppState.swift in Sources */,
-				86CA751011EE28769EE9F96C /* BaseCallback.swift in Sources */,
-				719A309E6B5935069C0402B0 /* HostButton.swift in Sources */,
-				07E5A79A80FF93289F1EF2B4 /* NetworkUnavailableView.swift in Sources */,
-				CEE9A48E8F6A41C1F68BB71C /* PreloginScreen.swift in Sources */,
-				1E6D20AB8AACC64BB6D02C4B /* RootScreen.swift in Sources */,
-				35D516CA632AD78B23168747 /* Screen.swift in Sources */,
-				4B668BC85FC3BDE8AD3B7EF0 /* ScreenContent.swift in Sources */,
-				20E2419CCA29462A227F6AE4 /* ScreenContentViewModel.swift in Sources */,
-				9372353B7488644E5971D89B /* UINavigationController+PopGesture.swift in Sources */,
-				F8D9AD1908A1631AC7F5C183 /* MainCoordinator.swift in Sources */,
-				CC4E15DC43DDE21998174A77 /* MainScreen.swift in Sources */,
-				9E37F7D625CD5939D4DBE606 /* MainScreenViewModel.swift in Sources */,
-				A902AF6FD7EFD998E0391E84 /* SandboxCopy.swift in Sources */,
-				3F70F4098EDC37BE89006C61 /* SandboxFixtureFile.swift in Sources */,
-				0133FF8AF992CB1C89A34F9F /* SandboxOptions.swift in Sources */,
-				2C61FEDF7D9A9FC8B5A312BD /* SceneDelegate.swift in Sources */,
-				E5E417DE379824F7C338F08D /* SheetDemoContent.swift in Sources */,
-				849EE3721F7B2A5834E3F9C6 /* SheetDemoSheetContent.swift in Sources */,
-				16B2FB47A96C17799127E49A /* SandboxGatewayFrames.swift in Sources */,
-				1A4FBB8747F45868BCC8BF65 /* SandboxHostServices.swift in Sources */,
-				E6F065246839A973EB24BDF5 /* SandboxMutualFundAccountContext.swift in Sources */,
-				CA02209CE2D4D85B7E573609 /* SandboxMutualFundData.swift in Sources */,
-				A6230B930041425EAB86983A /* SandboxMutualFundDetailContext.swift in Sources */,
-				7780AAAB65F505E0AB201C23 /* SandboxMutualFundGroup.swift in Sources */,
-				BA119924C28506781BE858CD /* SandboxMutualFundPreparation.swift in Sources */,
-				A57FB1B2D9BAB3EDC42D3D76 /* SandboxMutualFundService.swift in Sources */,
-				B50257617E80FFEE13B0B5D1 /* SandboxMutualFundTermsContext.swift in Sources */,
-				2B45547136A32C4FFEFFE034 /* SandboxReferenceLetterService.swift in Sources */,
-				7114C0F59BE1726E6BC5E7EB /* SandboxStreamRequest.swift in Sources */,
-				1B5BD3671066FD9F1F47B240 /* SandboxWireMessage.swift in Sources */,
-				4E5D250D90137B07637C27B3 /* TanyaAIChatService+LiveAgent.swift in Sources */,
-				B627B1CF5990F94A84039ABE /* TanyaAIChatService.swift in Sources */,
-				AE8412AD95A3B875F0CBA74C /* TanyaAICoordinator.swift in Sources */,
-				DB1659F3758010180A367A14 /* TanyaAIDestination.swift in Sources */,
-				879591C7094F28CEB32612A3 /* TanyaAIEntryCallback.swift in Sources */,
-				3B10CFBE3FA61C481AED5B80 /* TanyaAIEntryOutput.swift in Sources */,
-				3DC30DCFED7BC5920D8DDDD1 /* TanyaAIEntryUseCase.swift in Sources */,
-				EE07160C457A850E7ACEE471 /* TanyaAIInitData.swift in Sources */,
-				0EE3258FDBA793C172CF639A /* TanyaAIInitGreeting.swift in Sources */,
-				278AD62FC92BB7C38F5D4A40 /* TanyaAIInitResponse.swift in Sources */,
-				2CA9DDC6CBF05F9A4F0AE5CD /* TanyaAIInitShortcut.swift in Sources */,
-				DAB4771BCB038537C72035A2 /* TanyaAIInput.swift in Sources */,
-				C7B8A6F3379DB30F35A53424 /* TanyaAIRepository.swift in Sources */,
-				F4D56FA5292F0245707A2901 /* TanyaAIScreen.swift in Sources */,
-				EAEB41334E0B5C929DD05DF4 /* TanyaAIScreenViewModel.swift in Sources */,
-				94C1DA39C247715D985C7FF9 /* TanyaAIUseCase+Chat.swift in Sources */,
-				334995D836E3D7E7FE970BAE /* TanyaAIUseCase.swift in Sources */,
+				AF994038F5196863EC591468 /* AsyncWait.swift in Sources */,
+				5EBC47299722E1B1E12FBC70 /* CardSurfaceTests.swift in Sources */,
+				5001916B40F281CAE9E0223D /* ComposerActionTests.swift in Sources */,
+				13387F1E6490963AD1566B29 /* ComposerCaretTests.swift in Sources */,
+				2AC78EF2FD7697D09FB71413 /* HostWindowFixture.swift in Sources */,
+				ACBD9DD7B8652E52043A8FFA /* SandboxCopyTests.swift in Sources */,
+				4F90B8547D8D8C071CDD284E /* SandboxHostTests.swift in Sources */,
+				323599DB156675AE6855201A /* ScreenHeaderSurfaceTests.swift in Sources */,
+				6EC3D81576BBB2F4544E3761 /* ScreenScaffoldTests.swift in Sources */,
+				BE935ED5FC58EDD908CDB093 /* TanyaAIEntryUseCaseTests.swift in Sources */,
+				82DBCE7F0FEB9858C755FAB1 /* TanyaAIInitResponseTests.swift in Sources */,
+				BB56CC5E66AC33D8C22223DF /* TanyaAIScreenViewModelTests.swift in Sources */,
+				4B93EB617224B5EC7E608F0E /* TanyaAIUseCaseChatTests.swift in Sources */,
+				6B3B4378B847F1F4ACF90450 /* TanyaAIUseCaseTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		FF2EB7FCB462A624EBA8AF5B /* Sources */ = {
+		C470135649C9EE41000A3412 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FE9AB23174FB18FC34FD65AD /* AsyncWait.swift in Sources */,
-				D7E0A77B08414873B1C39455 /* CardSurfaceTests.swift in Sources */,
-				E598BDB27349A241CA7D5064 /* ComposerActionTests.swift in Sources */,
-				578B8710A4A05D96B54594BF /* ComposerCaretTests.swift in Sources */,
-				ACCAEED3FD8AEBAA6C6FD679 /* HostWindowFixture.swift in Sources */,
-				7A48CEFBEAD39C078FE1763D /* SandboxCopyTests.swift in Sources */,
-				4BF75973F33E4C9C3B3295DA /* SandboxHostTests.swift in Sources */,
-				CB726311349901B236BE5D0A /* ScreenHeaderSurfaceTests.swift in Sources */,
-				F3A32D648300411C6D14727F /* ScreenScaffoldTests.swift in Sources */,
-				0C7A534A1CB697E5268BE998 /* TanyaAIEntryUseCaseTests.swift in Sources */,
-				AA2B93987D3939FA77DD2C8B /* TanyaAIInitResponseTests.swift in Sources */,
-				6B0262BE2164048B4E9C36B3 /* TanyaAIScreenViewModelTests.swift in Sources */,
-				9FA997A79997368ECF62020B /* TanyaAIUseCaseChatTests.swift in Sources */,
-				C2DC3D84D5DC6435DA00DAEC /* TanyaAIUseCaseTests.swift in Sources */,
+				27F04E4EDA2CE78EA30AAF24 /* BottomSheetStateUITests.swift in Sources */,
+				C4D392DCE2179C4AF2AEE325 /* BottomSheetUITests.swift in Sources */,
+				F8C0FA85C31117DA89B42F1B /* ChatScrollUITests.swift in Sources */,
+				94DE1574D8B437E06A8ED334 /* FormComponentsUITests.swift in Sources */,
+				0E9E810393698B24B7AEE199 /* FormFieldsUITests.swift in Sources */,
+				56AC53EFFDC5CDE715648D04 /* HeaderUITests.swift in Sources */,
+				31A6F650A7177067A421CFFB /* HostNavigationUITests.swift in Sources */,
+				FB6A2355FBB5C64C863FDC79 /* LiveAgentUITests.swift in Sources */,
+				41AECE266E9D7E8A8A6240C4 /* MutualFundDocumentUITests.swift in Sources */,
+				7D9B868AF05D1C93311D703D /* MutualFundUITests.swift in Sources */,
+				D4019E5B3D99F461673F3898 /* PinEntryUITests.swift in Sources */,
+				2CD6044A6B0E5F687BC6B757 /* StartingPointUITests.swift in Sources */,
+				1C81F8872B0FA2E7A9E15C52 /* WelcomeUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		43D3BEB98A863421B80D2488 /* PBXTargetDependency */ = {
+		771B9F719A100B79B6904C6E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TanyaAISandbox;
-			target = 9BF23DC63CA09C1D8BD6EB49 /* TanyaAISandbox */;
-			targetProxy = 7045C8E2D8F591800C1A292C /* PBXContainerItemProxy */;
+			target = 0271CE05B67E10EA1C57A5E1 /* TanyaAISandbox */;
+			targetProxy = 8FC098AE5ADD094A0E6FEBBD /* PBXContainerItemProxy */;
 		};
-		9D186C9E9138B9E034165E0A /* PBXTargetDependency */ = {
+		AA8508BCAD7C0FB6F34C0D3A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TanyaAISandbox;
-			target = 9BF23DC63CA09C1D8BD6EB49 /* TanyaAISandbox */;
-			targetProxy = DDFFFCA1071D3BEC57F09F24 /* PBXContainerItemProxy */;
+			target = 0271CE05B67E10EA1C57A5E1 /* TanyaAISandbox */;
+			targetProxy = DBA608A4E2D3E7BD99AB627E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		ECAAC144479830FFEA6ACDF7 /* Localizable.strings */ = {
+		75164951FD545AB61DF206EE /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
-				5C2CF1F26DF6BFC0ED3177FF /* en */,
-				C320446F93C2BB63100F02D6 /* id */,
-				DF6C41ABC498174FEB0F2E60 /* zh-Hans */,
+				EB2D112DEF492996D611224B /* en */,
+				3367EC03CF6BB17BC18BACBF /* id */,
+				FE087C5ED8704A1A623118BC /* zh-Hans */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -734,7 +742,58 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
-		411071937CB46CB6AABBEAD4 /* Debug */ = {
+		186529A5FDDF9CED6ACEBD13 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tanyaai.sandbox.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = TanyaAISandbox;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		3B623AD1740AED404C5AC5BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tanyaai.sandbox.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tanya AI Sandbox.app/Tanya AI Sandbox";
+			};
+			name = Debug;
+		};
+		614922DD0D29FD7D2E651B8B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TanyaAISandboxApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.tanyaai.sandbox;
+				PRODUCT_NAME = "Tanya AI Sandbox";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		66A6E0A1BC75B2F32856D41A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -795,7 +854,7 @@
 			};
 			name = Debug;
 		};
-		54258646BAFBC05D86CFE259 /* Release */ = {
+		B5DAFA8EC75DFFD6C2EB5568 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -849,23 +908,7 @@
 			};
 			name = Release;
 		};
-		701782525599F64F42BA069E /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.tanyaai.sandbox.tests;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tanya AI Sandbox.app/Tanya AI Sandbox";
-			};
-			name = Debug;
-		};
-		8526C0C4DE8577589B043E33 /* Release */ = {
+		BC24931E585162F17980823D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
@@ -885,26 +928,7 @@
 			};
 			name = Release;
 		};
-		904C7B458F3E325C0843C502 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = TanyaAISandboxApp/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.tanyaai.sandbox;
-				PRODUCT_NAME = "Tanya AI Sandbox";
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		9BEDF47E64925FE272B8474F /* Debug */ = {
+		C5DFE3277AFF88B9553F325A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
@@ -919,23 +943,7 @@
 			};
 			name = Debug;
 		};
-		B4F6004C0BCF5DDB2154F2CE /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.tanyaai.sandbox.uitests;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = TanyaAISandbox;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		D210753F1D78EACEB96CE908 /* Release */ = {
+		D35921FCF7F83129B4D75572 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -955,38 +963,38 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		10326539F110DE88AEAEFE0A /* Build configuration list for PBXProject "TanyaAISandbox" */ = {
+		3F7380D8F5E1DDFC7DF64FE5 /* Build configuration list for PBXNativeTarget "TanyaAISandboxTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				411071937CB46CB6AABBEAD4 /* Debug */,
-				54258646BAFBC05D86CFE259 /* Release */,
+				D35921FCF7F83129B4D75572 /* Release */,
+				3B623AD1740AED404C5AC5BB /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		122383DE4025BA3074F4C6AC /* Build configuration list for PBXNativeTarget "TanyaAISandboxUITests" */ = {
+		736BBAACA966DC32EA0602E1 /* Build configuration list for PBXNativeTarget "TanyaAISandbox" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B4F6004C0BCF5DDB2154F2CE /* Release */,
-				9BEDF47E64925FE272B8474F /* Debug */,
+				BC24931E585162F17980823D /* Release */,
+				614922DD0D29FD7D2E651B8B /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		3CCAC5462B1DBD90ABC0CB34 /* Build configuration list for PBXNativeTarget "TanyaAISandboxTests" */ = {
+		CC930F10E410D7F8ECF322FB /* Build configuration list for PBXProject "TanyaAISandbox" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D210753F1D78EACEB96CE908 /* Release */,
-				701782525599F64F42BA069E /* Debug */,
+				66A6E0A1BC75B2F32856D41A /* Debug */,
+				B5DAFA8EC75DFFD6C2EB5568 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AF01A8AB8D858F87A5FC7E13 /* Build configuration list for PBXNativeTarget "TanyaAISandbox" */ = {
+		CF159666F1E52BE4A7B4BE31 /* Build configuration list for PBXNativeTarget "TanyaAISandboxUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				8526C0C4DE8577589B043E33 /* Release */,
-				904C7B458F3E325C0843C502 /* Debug */,
+				186529A5FDDF9CED6ACEBD13 /* Release */,
+				C5DFE3277AFF88B9553F325A /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -994,38 +1002,38 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		89DEC66289BFCF05CED2DCF1 /* XCLocalSwiftPackageReference "DesignKit" */ = {
+		640F9CFEBB8522E82C264835 /* XCLocalSwiftPackageReference "DesignKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/DesignKit;
 		};
-		9162D838D1D29294CB4F0748 /* XCLocalSwiftPackageReference "TanyaAI" */ = {
+		7B85619B2C8C730EA4ABFBA1 /* XCLocalSwiftPackageReference "TanyaAI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/TanyaAI;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		1C902706AF42A03207E38B97 /* TanyaAI */ = {
+		9B32918563BD239D59FF7E3D /* DesignKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 9162D838D1D29294CB4F0748 /* XCLocalSwiftPackageReference "TanyaAI" */;
+			package = 640F9CFEBB8522E82C264835 /* XCLocalSwiftPackageReference "DesignKit" */;
+			productName = DesignKit;
+		};
+		AA9E5E849193C328C7C54677 /* DesignKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 640F9CFEBB8522E82C264835 /* XCLocalSwiftPackageReference "DesignKit" */;
+			productName = DesignKit;
+		};
+		CB5DA469B2D3E3AEB2373A85 /* TanyaAI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7B85619B2C8C730EA4ABFBA1 /* XCLocalSwiftPackageReference "TanyaAI" */;
 			productName = TanyaAI;
 		};
-		2D9A2E41D277E473EBC09BF2 /* DesignKit */ = {
+		ECD6F48D33A67BD89CA177EF /* TanyaAI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 89DEC66289BFCF05CED2DCF1 /* XCLocalSwiftPackageReference "DesignKit" */;
-			productName = DesignKit;
-		};
-		2F69ED3DA572950E9FD40A27 /* DesignKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 89DEC66289BFCF05CED2DCF1 /* XCLocalSwiftPackageReference "DesignKit" */;
-			productName = DesignKit;
-		};
-		B58813AE6706DE8A257C0705 /* TanyaAI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9162D838D1D29294CB4F0748 /* XCLocalSwiftPackageReference "TanyaAI" */;
+			package = 7B85619B2C8C730EA4ABFBA1 /* XCLocalSwiftPackageReference "TanyaAI" */;
 			productName = TanyaAI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = 956D95DDA2C3E755EDB53857 /* Project object */;
+	rootObject = D01E3CEB6C300D6084DC9940 /* Project object */;
 }

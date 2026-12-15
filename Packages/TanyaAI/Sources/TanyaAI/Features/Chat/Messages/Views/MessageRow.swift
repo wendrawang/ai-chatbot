@@ -42,7 +42,7 @@ private extension MessageRow {
             AttachmentMessageRow(
                 question: question,
                 file: file,
-                onOpen: actions.onOpenAttachment,
+                onOpen: actions.onPreviewFile,
                 onRetry: actions.onRetryAttachment
             )
         case .text(let text) where question.isFailed:
