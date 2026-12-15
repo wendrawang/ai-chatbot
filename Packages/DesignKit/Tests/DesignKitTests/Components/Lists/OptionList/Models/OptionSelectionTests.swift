@@ -9,8 +9,8 @@ import Testing
 
 @testable import DesignKit
 
-/// Satu pilihan langsung selesai dan mengganti pilihan lama; banyak pilihan menyalakan dan mematikan centang sampai
-/// dikonfirmasi, dan hasilnya urut sesuai daftar. Konfirmasi hanya menghitung centang yang masih ada di daftar.
+/// Satu pilihan dan menu langsung selesai dan mengganti pilihan lama; banyak pilihan menyalakan dan mematikan centang
+/// sampai dikonfirmasi, dan hasilnya urut sesuai daftar. Konfirmasi hanya menghitung centang yang masih ada di daftar.
 struct OptionSelectionTests {
     private let items = ["a", "b", "c"].map { OptionItem(id: $0, title: $0.uppercased()) }
 
@@ -20,6 +20,14 @@ struct OptionSelectionTests {
         let isFinished = selection.toggle("c")
         #expect(isFinished)
         #expect(selection.ordered(in: items) == ["c"])
+    }
+
+    @Test
+    func aNavigationChoiceFinishesAtOnceLikeASingleChoice() {
+        var selection = OptionSelection(mode: .navigation, selectedIDs: [])
+        let isFinished = selection.toggle("b")
+        #expect(isFinished)
+        #expect(selection.ordered(in: items) == ["b"])
     }
 
     @Test

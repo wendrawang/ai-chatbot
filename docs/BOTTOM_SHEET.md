@@ -83,6 +83,7 @@ Aturan pemasangan:
 | --- | --- | --- |
 | Daftar satu pilihan | Siap | `OptionList`, ketuk = selesai |
 | Daftar banyak pilihan | Siap | `OptionList(mode: .multiple)`; tombol konfirmasi menempel di bawah sheet |
+| Daftar menu | Siap | `OptionList(mode: .navigation)`, ketuk = selesai, chevron kanan tanpa status terpilih (sheet lampiran) |
 | Daftar yang datanya menyusul | Siap | `items: nil` = spinner; daftar datang kemudian tanpa kehilangan centang |
 | Pilihan sebelumnya langsung terlihat | Siap | `selectedIDs` dari pemakai |
 | Isi statis: teks, kartu, tombol | Siap | Tinggi mengikuti isi |
