@@ -35,7 +35,9 @@ final class MutualFundServiceDouble: MutualFundService {
     /// Dipanggil sebelum `submit` menjawab, untuk meniru perubahan percakapan saat request berjalan.
     var beforeSubmit: (() async -> Void)?
     var downloadResult: Result<Data, Error> = .success(MutualFundFixture.documentData)
-    /// Dipanggil saat `download` menunggu host, untuk memeriksa kartu selama dokumen diunduh.
+    /// Dipanggil sekali saat `download` berikutnya menunggu host, untuk memeriksa kartu selama dokumen diunduh.
+    /// Dikosongkan sebelum dipanggil, jadi closure yang menangkap fixture tidak menahan service (retain cycle) setelah
+    /// test selesai, dan unduhan di dalam closure tidak memanggilnya lagi.
     var beforeDownload: (() async -> Void)?
     private(set) var calls: [String] = []
     private(set) var preparedRequests: [MutualFundPurchaseRequest] = []
@@ -142,7 +144,9 @@ final class MutualFundServiceDouble: MutualFundService {
 
     func download(_ document: MutualFundDocument) async throws -> Data {
         downloadedDocuments.append(document)
-        await beforeDownload?()
+        let hook = beforeDownload
+        beforeDownload = nil
+        await hook?()
         return try downloadResult.get()
     }
 

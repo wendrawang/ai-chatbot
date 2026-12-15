@@ -43,7 +43,6 @@ struct MutualFundDocumentLifetimeTests {
         let product = try #require(MutualFundFixture.products.first)
         var reopened: URL?
         fixture.service.beforeDownload = {
-            fixture.service.beforeDownload = nil
             fixture.flow.backToCatalog()
             fixture.flow.choose(product)
             reopened = await fixture.flow.openDocument(MutualFundFixture.prospectus)

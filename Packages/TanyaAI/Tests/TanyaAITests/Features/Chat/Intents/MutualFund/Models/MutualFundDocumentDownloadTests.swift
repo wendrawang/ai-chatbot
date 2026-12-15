@@ -62,7 +62,6 @@ struct MutualFundDocumentDownloadTests {
         var concurrent: URL?
         fixture.service.beforeDownload = {
             downloading = fixture.flow.downloadingDocumentID
-            fixture.service.beforeDownload = nil
             concurrent = await fixture.flow.openDocument(factSheet)
         }
         let file = await fixture.flow.openDocument(MutualFundFixture.prospectus)
